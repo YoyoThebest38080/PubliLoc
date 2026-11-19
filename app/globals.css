@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+
+:root {
+  --theme-primary: #056839;
+  --theme-primary-hover: #044e2b;
+  --theme-primary-light: #ecfdf5;
+  --theme-primary-foreground: #ffffff;
+  --theme-primary-border: #a7f3d0;
+  --theme-accent: #d97706;
+  --theme-accent-light: #fef3c7;
+  --theme-accent-foreground: #92400e;
+  --theme-ring: #056839;
+}
+
+/* Accessibility: Skip to Content link */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  background: #056839;
+  color: #ffffff;
+  padding: 0.75rem 1.25rem;
+  z-index: 9999;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: 0.375rem;
+  text-decoration: none;
+  transition: top 0.15s ease-out;
+}
+
+.skip-link:focus {
+  top: 1rem;
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* Accessible focus ring across all interactive controls */
+:focus-visible {
+  outline: 2px solid var(--theme-ring, #056839);
+  outline-offset: 2px;
+}
+
+/* High contrast mode adjustments */
+[data-theme='contraste'] {
+  --theme-primary: #000000;
+  --theme-primary-hover: #18181b;
+  --theme-primary-light: #fef08a;
+  --theme-primary-foreground: #ffffff;
+  --theme-primary-border: #000000;
+  --theme-accent: #a16207;
+  --theme-accent-light: #fef08a;
+  --theme-accent-foreground: #000000;
+  --theme-ring: #000000;
+}
+
+[data-theme='contraste'] a:focus-visible,
+[data-theme='contraste'] button:focus-visible,
+[data-theme='contraste'] input:focus-visible,
+[data-theme='contraste'] select:focus-visible,
+[data-theme='contraste'] textarea:focus-visible {
+  outline: 3px solid #000000 !important;
+  outline-offset: 3px !important;
+}

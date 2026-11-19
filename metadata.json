@@ -1,0 +1,6 @@
+{
+  "name": "PubliLoc",
+  "description": "Application de gestion et de réservation de salles et d'équipements pour une collectivité.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

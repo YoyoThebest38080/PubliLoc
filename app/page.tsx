@@ -18,7 +18,7 @@ import { Card, CardContent } from '@/src/ui/components/Card';
 import { Button } from '@/src/ui/components/Button';
 import { StatusBadge } from '@/src/ui/components/StatusBadge';
 import { apiClient } from '@/src/frontend/services/api-client';
-import { useTheme } from '@/src/ui/theme/ThemeProvider';
+import { useCommuneConfig, formatShortCommuneName } from '@/src/ui/commune/CommuneConfigProvider';
 import {
   Search,
   Building2,
@@ -67,8 +67,8 @@ function normalizeRoom(r: any): RoomData {
     nom: r.nom,
     description: r.description,
     adresse: r.adresse,
-    codePostal: r.code_postal ?? r.codePostal ?? '38080',
-    ville: r.ville ?? "L'Isle-d'Abeau",
+    codePostal: r.code_postal ?? r.codePostal ?? '',
+    ville: r.ville ?? '',
     capaciteDebout: Number(r.capacite_debout ?? r.capaciteDebout ?? 0),
     capaciteAssise: Number(r.capacite_assise ?? r.capaciteAssise ?? 0),
     surfaceM2: Number(r.surface_m2 ?? r.surfaceM2 ?? 0),
@@ -98,7 +98,8 @@ interface RoomTariffState {
 }
 
 export default function HomePage() {
-  const { currentTheme } = useTheme();
+  const { commune } = useCommuneConfig();
+  const shortCommuneName = formatShortCommuneName(commune.nomCommune);
   const [rooms, setRooms] = useState<RoomData[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -235,7 +236,7 @@ export default function HomePage() {
         <div className="relative z-20 px-6 py-12 sm:px-12 sm:py-16 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--theme-primary)]/20 border border-[var(--theme-primary-border)] text-emerald-300 text-xs font-semibold mb-4">
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Service Public &bull; {currentTheme.municipalEntity.name}</span>
+            <span>Service Public &bull; {commune.nomCommune}</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
@@ -443,7 +444,7 @@ export default function HomePage() {
 
                     <div className="flex items-center justify-between gap-3 pt-1">
                       <span className="text-xxs text-slate-600 italic">
-                        *Tarif résident L&apos;Isle-d&apos;Abeau
+                        *Tarif résident {shortCommuneName}
                       </span>
                       <Link href={`/salles/${room.id}`} prefetch={true}>
                         <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}>
@@ -469,7 +470,7 @@ export default function HomePage() {
             Comment réserver une salle municipale ?
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 mt-2">
-            La commune de L&apos;Isle-d&apos;Abeau met en œuvre un processus transparent et encadré par le règlement intérieur communal.
+            {commune.nomCommune} met en œuvre un processus transparent et encadré par le règlement intérieur communal.
           </p>
         </div>
 

@@ -16,7 +16,9 @@ import {
   mfaChallengeSchema,
   mfaEnableSchema,
   mfaDisableSchema,
+  quickLoginSchema,
 } from './auth.schemas';
+import { isQuickLoginEnabled } from './quick-login.config';
 import { mfaService, MfaService } from './mfa.service';
 import { validateRequestBody } from '../../middlewares/validation.middleware';
 import {
@@ -123,6 +125,50 @@ export class AuthController {
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
       return handleControllerError(error, correlationId, 'AuthController.login');
+    }
+  }
+
+  /**
+   * Connexion rapide hors production (strictement inexistante en production -> 404)
+   * POST /api/auth/quick-login
+   */
+  async quickLogin(req: NextRequest): Promise<NextResponse> {
+    const correlationId = getOrCreateCorrelationId(req);
+
+    if (!isQuickLoginEnabled()) {
+      const response = NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Ressource introuvable',
+          },
+        },
+        { status: 404 }
+      );
+      return withCorrelationHeader(response, correlationId);
+    }
+
+    try {
+      const clientIp = req.headers.get('x-forwarded-for') || '127.0.0.1';
+      checkRateLimit(clientIp);
+
+      const input = await validateRequestBody(req, quickLoginSchema);
+      const authResult = await this.service.quickLogin(input.role_id, correlationId);
+
+      const response = NextResponse.json({
+        success: true,
+        data: authResult,
+      });
+
+      if (authResult.token) {
+        this.setAuthCookie(response, authResult.token);
+      }
+
+      response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+      return withCorrelationHeader(response, correlationId);
+    } catch (error: unknown) {
+      return handleControllerError(error, correlationId, 'AuthController.quickLogin');
     }
   }
 

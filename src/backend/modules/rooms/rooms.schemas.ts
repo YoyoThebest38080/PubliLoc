@@ -30,9 +30,9 @@ export const createRoomSchema = z
       .min(1, "L'adresse ne peut être vide")
       .max(255, "L'adresse ne peut excéder 255 caractères")
       .trim(),
-    code_postal: z.string().max(10).default('38080').optional(),
+    code_postal: z.string().max(10).optional(),
     codePostal: z.string().max(10).optional(),
-    ville: z.string().max(100).default("L'Isle-d'Abeau").optional(),
+    ville: z.string().max(100).optional(),
     capacite_debout: z.coerce.number().int().min(0, 'La capacité debout doit être positive ou nulle').default(0).optional(),
     capaciteDebout: z.coerce.number().int().min(0, 'La capacité debout doit être positive ou nulle').optional(),
     capacite_assise: z.coerce.number().int().min(0, 'La capacité assise doit être positive ou nulle').default(0).optional(),
@@ -83,8 +83,8 @@ export const createRoomSchema = z
       nom: data.nom,
       description: data.description ?? null,
       adresse: data.adresse,
-      code_postal: data.code_postal ?? data.codePostal ?? '38080',
-      ville: data.ville ?? "L'Isle-d'Abeau",
+      code_postal: data.code_postal ?? data.codePostal,
+      ville: data.ville,
       latitude: data.latitude ?? null,
       longitude: data.longitude ?? null,
       capacite_debout: debout,

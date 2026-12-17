@@ -352,7 +352,7 @@ const PDP_FIELD_DEFINITIONS: Record<string, ProviderFieldDef[]> = {
       key: 'siret',
       label: 'Numéro SIRET de la collectivité',
       type: 'text',
-      placeholder: 'ex: 21380193400010',
+      placeholder: 'ex: 21000000000010',
       helpText: 'SIRET à 14 chiffres de la structure raccordée sur Chorus Pro',
     },
     {
@@ -374,7 +374,7 @@ const PDP_FIELD_DEFINITIONS: Record<string, ProviderFieldDef[]> = {
       key: 'identifiantTechnique',
       label: 'Identifiant du compte technique Chorus Pro',
       type: 'text',
-      placeholder: 'ex: TECH_COMMUNE_IDA',
+      placeholder: 'ex: TECH_COLLECTIVITE',
       helpText: 'Identifiant du compte technique rattaché à la fiche structure Chorus Pro',
     },
     {
@@ -422,7 +422,7 @@ const PDP_FIELD_DEFINITIONS: Record<string, ProviderFieldDef[]> = {
       key: 'identifiantCompte',
       label: 'Identifiant de compte / contrat Seres',
       type: 'text',
-      placeholder: 'ex: SERES-DOCA-38080',
+      placeholder: 'ex: SERES-DOCA-00001',
       helpText: 'Numéro de compte ou de convention communiqué lors de l’onboarding',
     },
     {
@@ -524,14 +524,14 @@ const PDP_FIELD_DEFINITIONS: Record<string, ProviderFieldDef[]> = {
       key: 'database',
       label: 'Nom de la base de données Odoo',
       type: 'text',
-      placeholder: 'ex: commune_ida_prod',
+      placeholder: 'ex: collectivite_prod',
       helpText: 'Identifiant technique de la base de données Odoo',
     },
     {
       key: 'login',
       label: 'Identifiant / Login utilisateur Odoo',
       type: 'text',
-      placeholder: 'ex: facturation@mairie-ida.fr',
+      placeholder: 'ex: facturation@collectivite.fr',
       helpText: 'Adresse email du compte de service Odoo',
     },
     {
@@ -1304,7 +1304,7 @@ export default function AdminFacturationPage() {
                         <Input
                           id={nomEntiteId}
                           label="Nom de l'entité publique émettrice"
-                          placeholder="Ex: Commune de L'Isle-d'Abeau"
+                          placeholder="Ex: Commune de Ma Ville"
                           value={templateForm.nomEntite}
                           onChange={(e) =>
                             setTemplateForm((prev) => ({ ...prev, nomEntite: e.target.value }))
@@ -1315,7 +1315,7 @@ export default function AdminFacturationPage() {
                         <Input
                           id={siretId}
                           label="Numéro SIRET (14 chiffres)"
-                          placeholder="Ex: 21380193400010"
+                          placeholder="Ex: 21000000000010"
                           value={templateForm.siret}
                           onChange={(e) =>
                             setTemplateForm((prev) => ({ ...prev, siret: e.target.value }))
@@ -1337,7 +1337,7 @@ export default function AdminFacturationPage() {
                           <Input
                             id={adresse1Id}
                             label="Adresse (Ligne 1)"
-                            placeholder="Ex: 12 Rue de l'Hôtel de Ville"
+                            placeholder="Ex: 1 Place de la Mairie"
                             value={templateForm.adresseLigne1}
                             onChange={(e) =>
                               setTemplateForm((prev) => ({ ...prev, adresseLigne1: e.target.value }))
@@ -1359,7 +1359,7 @@ export default function AdminFacturationPage() {
                           <Input
                             id={codePostalId}
                             label="Code postal"
-                            placeholder="Ex: 38080"
+                            placeholder="Ex: 75001"
                             value={templateForm.codePostal}
                             onChange={(e) =>
                               setTemplateForm((prev) => ({ ...prev, codePostal: e.target.value }))
@@ -1371,7 +1371,7 @@ export default function AdminFacturationPage() {
                             <Input
                               id={villeId}
                               label="Ville"
-                              placeholder="Ex: L'Isle-d'Abeau"
+                              placeholder="Ex: Ma Ville"
                               value={templateForm.ville}
                               onChange={(e) =>
                                 setTemplateForm((prev) => ({ ...prev, ville: e.target.value }))
@@ -1393,7 +1393,7 @@ export default function AdminFacturationPage() {
                           id={emailContactId}
                           type="email"
                           label="Email de contact facturation"
-                          placeholder="facturation@mairie-ida.fr"
+                          placeholder="facturation@collectivite.fr"
                           value={templateForm.emailContact}
                           onChange={(e) =>
                             setTemplateForm((prev) => ({ ...prev, emailContact: e.target.value }))
@@ -1403,7 +1403,7 @@ export default function AdminFacturationPage() {
                         <Input
                           id={telContactId}
                           label="Téléphone du service financier"
-                          placeholder="04 74 18 20 00"
+                          placeholder="01 23 45 67 89"
                           value={templateForm.telephoneContact}
                           onChange={(e) =>
                             setTemplateForm((prev) => ({ ...prev, telephoneContact: e.target.value }))

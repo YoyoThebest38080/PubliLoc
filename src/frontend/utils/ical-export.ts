@@ -31,6 +31,11 @@ export interface IcalRoomSlot {
   dateFin: string | Date;
 }
 
+export interface IcalCommuneConfig {
+  nomCommune?: string;
+  codePostal?: string;
+}
+
 export interface IcalReservation {
   id: string;
   reference: string;
@@ -126,14 +131,20 @@ export function foldIcalLine(line: string): string {
 /**
  * Construit la chaîne de lieu complète (Nom de salle + Adresse).
  */
-export function buildLocationString(slot: IcalRoomSlot): string {
+export function buildLocationString(
+  slot: IcalRoomSlot,
+  commune?: IcalCommuneConfig
+): string {
   const nom = slot.roomNom || 'Salle municipale';
   const parts: string[] = [nom];
 
   if (slot.roomAdresse) {
     parts.push(slot.roomAdresse);
   }
-  const cpVille = [slot.roomCodePostal || '38080', slot.roomVille || "L'Isle-d'Abeau"]
+  const cpVille = [
+    slot.roomCodePostal || commune?.codePostal || '',
+    slot.roomVille || commune?.nomCommune || '',
+  ]
     .filter(Boolean)
     .join(' ');
   if (cpVille) {
@@ -150,7 +161,8 @@ function generateVEvent(
   reservation: IcalReservation,
   slot: IcalRoomSlot,
   slotIndex: number,
-  nowUtcStr: string
+  nowUtcStr: string,
+  commune?: IcalCommuneConfig
 ): string[] {
   const uid = `publiloc-${reservation.reference}-${slot.id || slotIndex}@publiloc.fr`;
   const dtStart = formatIcalDateTime(slot.dateDebut);
@@ -160,14 +172,15 @@ function generateVEvent(
     slot.roomNom ? ` (${slot.roomNom})` : ''
   }`;
 
+  const communeLabel = commune?.nomCommune?.trim() || 'Collectivité';
   const description = [
     `Réservation municipale confirmée : ${reservation.reference}`,
     `Nature de l'événement : ${reservation.natureEvenement || 'Non spécifiée'}`,
     `Statut : ${reservation.statut === 'VALIDEE' ? 'Validée' : 'Terminée'}`,
-    `Commune de L'Isle-d'Abeau — Service Gestion des Salles`,
+    `${communeLabel} — Service Gestion des Salles`,
   ].join('\n');
 
-  const location = buildLocationString(slot);
+  const location = buildLocationString(slot, commune);
 
   const lines = [
     'BEGIN:VEVENT',
@@ -192,7 +205,8 @@ function generateVEvent(
  */
 export function generateReservationIcal(
   reservation: IcalReservation,
-  currentUserId: string
+  currentUserId: string,
+  commune?: IcalCommuneConfig
 ): string {
   // 1. Contrôle d'accès RBAC usager
   validateReservationOwnership(reservation, currentUserId);
@@ -213,10 +227,13 @@ export function generateReservationIcal(
   }
 
   const nowUtcStr = formatIcalDateTime(new Date());
+  const prodEntity = commune?.nomCommune?.trim()
+    ? `Gestion Salles Communales ${commune.nomCommune.trim()}`
+    : 'Gestion Salles Communales';
 
   const lines: string[] = [
     'BEGIN:VCALENDAR',
-    'PRODID:-//PubliLoc//Gestion Salles Communales L\'Isle-d\'Abeau//FR',
+    `PRODID:-//PubliLoc//${prodEntity}//FR`,
     'VERSION:2.0',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
@@ -225,7 +242,7 @@ export function generateReservationIcal(
   ];
 
   slots.forEach((slot, index) => {
-    const veventLines = generateVEvent(reservation, slot, index, nowUtcStr);
+    const veventLines = generateVEvent(reservation, slot, index, nowUtcStr, commune);
     lines.push(...veventLines);
   });
 
@@ -240,7 +257,8 @@ export function generateReservationIcal(
  */
 export function generateAllEligibleReservationsIcal(
   reservations: IcalReservation[],
-  currentUserId: string
+  currentUserId: string,
+  commune?: IcalCommuneConfig
 ): string {
   if (!currentUserId) {
     throw new Error('Authentification requise pour exporter le calendrier des réservations.');
@@ -258,10 +276,13 @@ export function generateAllEligibleReservationsIcal(
   }
 
   const nowUtcStr = formatIcalDateTime(new Date());
+  const prodEntity = commune?.nomCommune?.trim()
+    ? `Gestion Salles Communales ${commune.nomCommune.trim()}`
+    : 'Gestion Salles Communales';
 
   const lines: string[] = [
     'BEGIN:VCALENDAR',
-    'PRODID:-//PubliLoc//Gestion Salles Communales L\'Isle-d\'Abeau//FR',
+    `PRODID:-//PubliLoc//${prodEntity}//FR`,
     'VERSION:2.0',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
@@ -274,7 +295,7 @@ export function generateAllEligibleReservationsIcal(
   for (const reservation of eligibleReservations) {
     const slots = reservation.reservationRooms || [];
     slots.forEach((slot, index) => {
-      const veventLines = generateVEvent(reservation, slot, index, nowUtcStr);
+      const veventLines = generateVEvent(reservation, slot, index, nowUtcStr, commune);
       lines.push(...veventLines);
       totalSlotsExported++;
     });

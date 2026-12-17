@@ -22,7 +22,7 @@ import {
   X,
   BarChart3,
 } from 'lucide-react';
-import { useTheme } from '../theme/ThemeProvider';
+import { useCommuneConfig } from '../commune/CommuneConfigProvider';
 import { apiClient } from '@/src/frontend/services/api-client';
 
 export interface AdminSidebarProps {
@@ -32,7 +32,7 @@ export interface AdminSidebarProps {
 
 export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebarProps = {}) {
   const pathname = usePathname();
-  const { currentTheme } = useTheme();
+  const { commune } = useCommuneConfig();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [userRole, setUserRole] = useState<string | null>(null);
   const [pendingCount, setPendingCount] = useState<number | null>(null);
@@ -322,7 +322,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
                   Espace Gestionnaire
                 </h2>
                 <p className="text-xxs text-slate-500 truncate">
-                  {currentTheme.municipalEntity.name}
+                  {commune.nomCommune}
                 </p>
               </div>
             </div>
@@ -447,7 +447,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
                     Espace Gestionnaire
                   </h2>
                   <p className="text-xxs text-slate-500 truncate">
-                    {currentTheme.municipalEntity.name}
+                    {commune.nomCommune}
                   </p>
                 </div>
               </div>

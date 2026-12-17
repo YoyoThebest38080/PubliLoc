@@ -25,7 +25,7 @@ import { ValidationError, AppError, NotFoundError } from '../../errors/app-error
 import { HttpStatus } from '../../errors/http-status';
 
 export const OSM_USER_AGENT =
-  'PubliLoc/1.0 (+https://publiloc.fr; contact: technique@publiloc.fr; Mairie de L-Isle-d-Abeau)';
+  'PubliLoc/1.0 (+https://publiloc.fr; contact: technique@publiloc.fr)';
 
 // Durée de validité du cache : 1 an (365 jours en millisecondes)
 export const TILE_CACHE_TTL_MS = 365 * 24 * 60 * 60 * 1000;

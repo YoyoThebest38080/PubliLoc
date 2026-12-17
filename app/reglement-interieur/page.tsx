@@ -1,6 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+/**
+ * Règlement intérieur des salles — alimenté dynamiquement depuis /api/commune/config (commune_config)
+ */
+
+import React from 'react';
 import { PublicLayout } from '@/src/ui/layout/PublicLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/ui/components/Card';
 import { Button } from '@/src/ui/components/Button';
@@ -11,54 +15,13 @@ import {
   Clock,
   Key,
   Shield,
-  Volume2,
-  Flame,
 } from 'lucide-react';
-import { useTheme } from '@/src/ui/theme/ThemeProvider';
-
-interface CommunePublicData {
-  nomCommune: string;
-  telephone: string;
-  emailContact: string;
-  conditionsGeneralesTexte: string;
-  reglementGeneralDocId: string | null;
-}
+import { useCommuneConfig } from '@/src/ui/commune/CommuneConfigProvider';
 
 export default function ReglementInterieurPage() {
-  const { currentTheme } = useTheme();
-  const [data, setData] = useState<CommunePublicData>({
-    nomCommune: currentTheme.municipalEntity.name,
-    telephone: '04 74 18 20 00',
-    emailContact: 'gestion.salles@mairie-ida.fr',
-    conditionsGeneralesTexte:
-      "Les présentes conditions générales régissent l'occupation temporaire des salles et équipements municipaux de la Ville de L'Isle-d'Abeau conformément aux délibérations du Conseil Municipal.",
-    reglementGeneralDocId: null,
-  });
+  const { commune } = useCommuneConfig();
 
-  useEffect(() => {
-    let isMounted = true;
-    fetch('/api/commune/config', {
-      headers: { Accept: 'application/json' },
-      cache: 'no-store',
-    })
-      .then(res => res.json())
-      .then(body => {
-        if (!isMounted || !body?.success || !body?.data) return;
-        const d = body.data;
-        setData({
-          nomCommune: d.nomCommune || currentTheme.municipalEntity.name,
-          telephone: d.telephone || '04 74 18 20 00',
-          emailContact: d.emailContact || 'gestion.salles@mairie-ida.fr',
-          conditionsGeneralesTexte: d.conditionsGeneralesTexte || '',
-          reglementGeneralDocId: d.reglementGeneralDocId || null,
-        });
-      })
-      .catch(() => {});
-
-    return () => {
-      isMounted = false;
-    };
-  }, [currentTheme.municipalEntity.name]);
+  const defaultConditionsText = `Les présentes conditions générales régissent l'occupation temporaire des salles et équipements municipaux de ${commune.nomCommune} conformément aux délibérations du Conseil Municipal.`;
 
   return (
     <PublicLayout
@@ -78,12 +41,12 @@ export default function ReglementInterieurPage() {
             Règlement Intérieur d&apos;Occupation des Salles Communales
           </h1>
           <p className="text-sm text-slate-600">
-            Conditions générales d&apos;utilisation, règles de sécurité, modalités d&apos;états des lieux et restitution des clés à {data.nomCommune}.
+            Conditions générales d&apos;utilisation, règles de sécurité, modalités d&apos;états des lieux et restitution des clés &mdash; {commune.nomCommune}.
           </p>
         </div>
 
         {/* Download PDF Card if document configured */}
-        {data.reglementGeneralDocId && (
+        {commune.reglementGeneralDocId && (
           <div className="p-5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[var(--theme-primary)] text-white flex items-center justify-center shrink-0">
@@ -99,7 +62,7 @@ export default function ReglementInterieurPage() {
               </div>
             </div>
             <a
-              href={`/api/documents/${data.reglementGeneralDocId}/download`}
+              href={`/api/documents/${commune.reglementGeneralDocId}/download`}
               download
               target="_blank"
               rel="noopener noreferrer"
@@ -121,15 +84,13 @@ export default function ReglementInterieurPage() {
           </CardHeader>
           <CardContent className="p-6 pt-0 space-y-4 text-xs text-slate-700 leading-relaxed">
             <p>
-              Le présent règlement fixe les règles applicables aux locations et mises à disposition des salles, espaces polyvalents et matériels communaux de <strong>{data.nomCommune}</strong> au bénéfice des particuliers, associations et entreprises.
+              Le présent règlement fixe les règles applicables aux locations et mises à disposition des salles, espaces polyvalents et matériels communaux de <strong>{commune.nomCommune}</strong> au bénéfice des particuliers, associations et entreprises.
             </p>
-            {data.conditionsGeneralesTexte && (
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
-                <p className="whitespace-pre-wrap text-slate-700 text-xs leading-relaxed">
-                  {data.conditionsGeneralesTexte}
-                </p>
-              </div>
-            )}
+            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+              <p className="whitespace-pre-wrap text-slate-700 text-xs leading-relaxed">
+                {commune.conditionsGeneralesTexte || defaultConditionsText}
+              </p>
+            </div>
           </CardContent>
         </Card>
 

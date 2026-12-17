@@ -128,8 +128,9 @@ describe('RGAA Accessibility - Priority Citizen Pages & Components', () => {
   });
 
   it('7. app/connexion/page.tsx : Formulaire, alertes et case à cocher accessibles', () => {
-    const filePath = path.join(rootDir, 'app/connexion/page.tsx');
-    const content = fs.readFileSync(filePath, 'utf8');
+    const pageContent = fs.readFileSync(path.join(rootDir, 'app/connexion/page.tsx'), 'utf8');
+    const clientContent = fs.readFileSync(path.join(rootDir, 'app/connexion/LoginClient.tsx'), 'utf8');
+    const content = `${pageContent}\n${clientContent}`;
 
     // Rôle alerte sur le message d'erreur
     assert.ok(

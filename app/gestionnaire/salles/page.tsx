@@ -12,6 +12,7 @@ import { Modal } from '@/src/ui/components/Modal';
 import { useToast } from '@/src/ui/components/Toast';
 import { apiClient } from '@/src/frontend/services/api-client';
 import { Pagination } from '@/src/ui/components/Pagination';
+import { useCommuneConfig, formatShortCommuneName } from '@/src/ui/commune/CommuneConfigProvider';
 import {
   Plus,
   ShieldCheck,
@@ -79,8 +80,8 @@ const DEFAULT_ROOM_FORM: RoomFormData = {
   nom: '',
   description: '',
   adresse: '',
-  codePostal: '38080',
-  ville: "L'Isle-d'Abeau",
+  codePostal: '',
+  ville: '',
   capaciteDebout: '0',
   capaciteAssise: '50',
   surfaceM2: '100',
@@ -99,8 +100,8 @@ function normalizeRoom(r: any): RoomData {
     nom: r.nom,
     description: r.description ?? null,
     adresse: r.adresse,
-    codePostal: r.code_postal ?? r.codePostal ?? '38080',
-    ville: r.ville ?? "L'Isle-d'Abeau",
+    codePostal: r.code_postal ?? r.codePostal ?? '',
+    ville: r.ville ?? '',
     capaciteDebout: Number(r.capacite_debout ?? r.capaciteDebout ?? 0),
     capaciteAssise: Number(r.capacite_assise ?? r.capaciteAssise ?? 0),
     surfaceM2: Number(r.surface_m2 ?? r.surfaceM2 ?? 0),
@@ -122,6 +123,8 @@ interface RoomTariffState {
 
 export default function RoomsManagementPage() {
   const toast = useToast();
+  const { commune } = useCommuneConfig();
+  const defaultCity = formatShortCommuneName(commune.nomCommune);
   const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
   const [userRole, setUserRole] = useState<string | null>(null);
   const [rooms, setRooms] = useState<RoomData[]>([]);
@@ -382,8 +385,8 @@ export default function RoomsManagementPage() {
       nom: editFormData.nom.trim(),
       description: editFormData.description.trim() ? editFormData.description.trim() : null,
       adresse: editFormData.adresse.trim(),
-      codePostal: editFormData.codePostal.trim() || '38080',
-      ville: editFormData.ville.trim() || "L'Isle-d'Abeau",
+      codePostal: editFormData.codePostal.trim() || commune.codePostal || '',
+      ville: editFormData.ville.trim() || defaultCity,
       surfaceM2: parseFloat(editFormData.surfaceM2),
       capaciteAssise: parseInt(editFormData.capaciteAssise, 10) || 0,
       capaciteDebout: parseInt(editFormData.capaciteDebout, 10) || 0,
@@ -444,7 +447,11 @@ export default function RoomsManagementPage() {
 
   // Open Create Room Modal
   const handleOpenCreateModal = () => {
-    setCreateFormData(DEFAULT_ROOM_FORM);
+    setCreateFormData({
+      ...DEFAULT_ROOM_FORM,
+      codePostal: commune.codePostal || '',
+      ville: defaultCity,
+    });
     setCreateFormErrors({});
     setCreateApiError(null);
     setIsCreateOpen(true);
@@ -469,8 +476,8 @@ export default function RoomsManagementPage() {
       nom: createFormData.nom.trim(),
       description: createFormData.description.trim() ? createFormData.description.trim() : null,
       adresse: createFormData.adresse.trim(),
-      codePostal: createFormData.codePostal.trim() || '38080',
-      ville: createFormData.ville.trim() || "L'Isle-d'Abeau",
+      codePostal: createFormData.codePostal.trim() || commune.codePostal || '',
+      ville: createFormData.ville.trim() || defaultCity,
       surfaceM2: parseFloat(createFormData.surfaceM2),
       capaciteAssise: parseInt(createFormData.capaciteAssise, 10) || 0,
       capaciteDebout: parseInt(createFormData.capaciteDebout, 10) || 0,

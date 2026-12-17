@@ -17,6 +17,7 @@ import { Alert } from '@/src/ui/components/Alert';
 import { RoomAvailabilityCalendar } from '@/src/ui/components/RoomAvailabilityCalendar';
 import { useToast } from '@/src/ui/components/Toast';
 import { apiClient } from '@/src/frontend/services/api-client';
+import { useCommuneConfig, formatShortCommuneName } from '@/src/ui/commune/CommuneConfigProvider';
 import {
   MapPin,
   CheckCircle2,
@@ -155,8 +156,8 @@ function normalizeRoom(r: any): RoomData {
     nom: r.nom,
     description: r.description,
     adresse: r.adresse,
-    codePostal: r.code_postal ?? r.codePostal ?? '38080',
-    ville: r.ville ?? "L'Isle-d'Abeau",
+    codePostal: r.code_postal ?? r.codePostal ?? '',
+    ville: r.ville ?? '',
     latitude:
       r.latitude !== null && r.latitude !== undefined && !isNaN(Number(r.latitude))
         ? Number(r.latitude)
@@ -181,6 +182,8 @@ function normalizeRoom(r: any): RoomData {
 export default function RoomDetailPage() {
   const params = useParams();
   const toast = useToast();
+  const { commune } = useCommuneConfig();
+  const shortCommuneName = formatShortCommuneName(commune.nomCommune);
 
   const codeOrId = (params?.id as string) || '';
 
@@ -1008,7 +1011,7 @@ export default function RoomDetailPage() {
                 Présentation du lieu
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {room.description || 'Espace communal mis à disposition par la Ville de L’Isle-d’Abeau.'}
+                {room.description || `Espace communal mis à disposition par ${commune.nomCommune}.`}
               </p>
             </div>
 
@@ -1175,7 +1178,7 @@ export default function RoomDetailPage() {
                   <>
                     <div className="p-3 bg-white rounded-xl border border-slate-200">
                       <p className="text-xxs font-bold text-[var(--theme-primary)] uppercase">
-                        Résidents L&apos;Isle-d&apos;Abeau &amp; Assos
+                        Résidents {shortCommuneName} &amp; Assos
                       </p>
                       <div className="flex items-baseline justify-between mt-1">
                         {tariffs.residentDayPrice !== null ? (
@@ -1351,7 +1354,7 @@ export default function RoomDetailPage() {
                 value={applicantType}
                 onChange={e => setApplicantType(e.target.value)}
                 options={[
-                  { value: 'Particulier résident', label: 'Particulier résidant à L’Isle-d’Abeau' },
+                  { value: 'Particulier résident', label: `Particulier résidant à ${shortCommuneName}` },
                   { value: 'Association loi 1901', label: 'Association communale loi 1901' },
                   { value: 'Entreprise', label: 'Entreprise / Professionnel' },
                   { value: 'Particulier extérieur', label: 'Particulier extérieur' },

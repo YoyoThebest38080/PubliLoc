@@ -213,11 +213,11 @@ export class ChorusProService {
 
     const comm = res.rows[0];
     return {
-      nom: comm?.nom_commune ? `Mairie de ${comm.nom_commune}` : 'Commune de Publiloc',
+      nom: comm?.nom_commune?.trim() || 'Collectivité Territoriale',
       siret: config.siret,
-      adresse: comm?.adresse || '12 Rue de l’Hôtel de Ville',
-      codePostal: comm?.code_postal || '38080',
-      ville: comm?.nom_commune || "L'Isle-d'Abeau",
+      adresse: comm?.adresse?.trim() || '',
+      codePostal: comm?.code_postal?.trim() || '',
+      ville: comm?.nom_commune?.trim() || '',
     };
   }
 
@@ -263,8 +263,8 @@ export class ChorusProService {
       organisationNom: row.organisation_nom || null,
       siret: row.numero_siret || null,
       adresse: row.adresse_ligne1 || 'Adresse non renseignée',
-      codePostal: row.code_postal || '38080',
-      ville: row.ville || "L'Isle-d'Abeau",
+      codePostal: row.code_postal || '',
+      ville: row.ville || '',
       email: row.email,
     };
   }

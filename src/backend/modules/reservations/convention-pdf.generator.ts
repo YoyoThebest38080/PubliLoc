@@ -10,6 +10,15 @@
 
 import { ReservationWithDetails } from './reservations.types';
 
+export interface ConventionCommuneInfo {
+  nomCommune?: string;
+  codePostal?: string;
+  adresse?: string;
+  siret?: string;
+  telephone?: string;
+  emailContact?: string;
+}
+
 function sanitizeForPdf(str: string): string {
   if (!str) return '';
   return str
@@ -41,16 +50,24 @@ function formatCents(cents: number | null | undefined): string {
  * Génère le flux binaire d'un document PDF A4 récapitulant les informations
  * officielles de la convention d'occupation temporaire validée.
  */
-export function generateConventionPdf(reservation: ReservationWithDetails): Buffer {
+export function generateConventionPdf(
+  reservation: ReservationWithDetails,
+  commune?: ConventionCommuneInfo
+): Buffer {
   const streamLines: string[] = [];
 
   // Bannière d'en-tête (fond bleu pastel, liseré bleu institutionnel)
   streamLines.push('0.94 0.96 0.98 rg 45 745 505 60 re f');
   streamLines.push('0.15 0.35 0.65 RG 1.5 w 45 745 505 60 re s');
 
+  const headerCommuneTitle = (commune?.nomCommune?.trim() || 'COLLECTIVITE TERRITORIALE').toUpperCase();
+  const refLine = commune?.siret?.trim()
+    ? `Reference convention : CONV-${reservation.reference} | SIRET : ${commune.siret.trim()}`
+    : `Reference convention : CONV-${reservation.reference}`;
+
   // Titres institutionnels
   streamLines.push(
-    `BT /F1 13 Tf 0.1 0.25 0.55 rg 60 782 Td (${sanitizeForPdf("VILLE DE L'ISLE-D'ABEAU")}) Tj ET`
+    `BT /F1 13 Tf 0.1 0.25 0.55 rg 60 782 Td (${sanitizeForPdf(headerCommuneTitle)}) Tj ET`
   );
   streamLines.push(
     `BT /F1 10.5 Tf 0.15 0.25 0.45 rg 60 766 Td (${sanitizeForPdf(
@@ -58,9 +75,7 @@ export function generateConventionPdf(reservation: ReservationWithDetails): Buff
     )}) Tj ET`
   );
   streamLines.push(
-    `BT /F2 8.5 Tf 0.3 0.35 0.4 rg 60 752 Td (${sanitizeForPdf(
-      `Reference convention : CONV-${reservation.reference}`
-    )}) Tj ET`
+    `BT /F2 8.5 Tf 0.3 0.35 0.4 rg 60 752 Td (${sanitizeForPdf(refLine)}) Tj ET`
   );
 
   let y = 720;

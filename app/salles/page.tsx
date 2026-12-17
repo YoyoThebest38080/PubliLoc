@@ -13,6 +13,7 @@ import { StatusBadge } from '@/src/ui/components/StatusBadge';
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/src/ui/components/Table';
 import { Pagination } from '@/src/ui/components/Pagination';
 import { apiClient } from '@/src/frontend/services/api-client';
+import { useCommuneConfig } from '@/src/ui/commune/CommuneConfigProvider';
 import {
   Search,
   SlidersHorizontal,
@@ -61,8 +62,8 @@ function normalizeRoom(r: any): RoomData {
     nom: r.nom,
     description: r.description,
     adresse: r.adresse,
-    codePostal: r.code_postal ?? r.codePostal ?? '38080',
-    ville: r.ville ?? "L'Isle-d'Abeau",
+    codePostal: r.code_postal ?? r.codePostal ?? '',
+    ville: r.ville ?? '',
     capaciteDebout: Number(r.capacite_debout ?? r.capaciteDebout ?? 0),
     capaciteAssise: Number(r.capacite_assise ?? r.capaciteAssise ?? 0),
     surfaceM2: Number(r.surface_m2 ?? r.surfaceM2 ?? 0),
@@ -93,6 +94,7 @@ interface RoomTariffState {
 }
 
 export default function SallesListPage() {
+  const { commune } = useCommuneConfig();
   const [rooms, setRooms] = useState<RoomData[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -319,7 +321,7 @@ export default function SallesListPage() {
               Catalogue des Salles &amp; Espaces Municipaux
             </h1>
             <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-              Consultez l&apos;ensemble du parc communal de la Ville de L&apos;Isle-d&apos;Abeau. Chaque équipement est soumis aux délibérations tarifaires du Conseil Municipal.
+              Consultez l&apos;ensemble du parc communal ({commune.nomCommune}). Chaque équipement est soumis aux délibérations tarifaires du Conseil Municipal.
             </p>
           </div>
 
@@ -551,7 +553,7 @@ export default function SallesListPage() {
                           </Link>
                         </h3>
                         <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
-                          {room.description || 'Espace communal géré par la mairie de L’Isle-d’Abeau.'}
+                          {room.description || `Espace communal géré par ${commune.nomCommune}.`}
                         </p>
                       </div>
 

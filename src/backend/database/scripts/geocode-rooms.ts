@@ -70,7 +70,7 @@ export class FetchGeocodingHttpClient implements IGeocodingHttpClient {
         signal: controller.signal,
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'PubliLoc-Commune-Isle-dAbeau/1.0 (contact@mairie-ida.fr)',
+          'User-Agent': 'PubliLoc-Geocoder/1.0 (+https://publiloc.fr)',
         },
       });
 

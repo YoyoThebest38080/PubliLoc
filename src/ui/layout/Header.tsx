@@ -13,6 +13,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from '../theme/ThemeProvider';
+import { useCommuneConfig, formatShortCommuneName } from '../commune/CommuneConfigProvider';
 import { apiClient } from '@/src/frontend/services/api-client';
 import {
   Landmark,
@@ -36,6 +37,7 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { currentTheme, setThemeId, isHighContrast } = useTheme();
+  const { commune } = useCommuneConfig();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   interface CurrentUserInfo {
@@ -135,8 +137,11 @@ export function Header() {
     if (!currentUser) return '';
     if (userRole === 'ADMINISTRATEUR') return 'Administrateur';
     if (userRole === 'GESTIONNAIRE') return 'Gestionnaire Mairie';
-    return currentUser.profile?.organisationNom || "Résident L'Isle-d'Abeau";
-  }, [currentUser, userRole]);
+    return (
+      currentUser.profile?.organisationNom ||
+      `Résident ${formatShortCommuneName(commune.nomCommune)}`
+    );
+  }, [currentUser, userRole, commune.nomCommune]);
 
   const handleLogout = async () => {
     try {
@@ -195,7 +200,7 @@ export function Header() {
                   </span>
                 </div>
                 <span className="text-xxs text-slate-500 font-medium line-clamp-1">
-                  {currentTheme.municipalEntity.name}
+                  {commune.nomCommune}
                 </span>
               </div>
             </Link>
@@ -531,7 +536,7 @@ export function Header() {
         isOpen={isThemeModalOpen}
         onClose={() => setIsThemeModalOpen(false)}
         title="Système de Thèmes Graphiques PubliLoc"
-        description="PubliLoc dispose d'une architecture supportant 8 thèmes visuels. Le thème par défaut est inspiré de L'Isle-d'Abeau."
+        description="PubliLoc dispose d'une architecture multi-thèmes personnalisable pour adapter le portail à l'identité visuelle de votre collectivité."
         size="xl"
       >
         <ThemeSwitcher />

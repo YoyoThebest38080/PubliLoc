@@ -1,6 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+/**
+ * Déclaration d'accessibilité RGAA 4.1 — alimentée dynamiquement depuis /api/commune/config (commune_config)
+ */
+
+import React from 'react';
 import { PublicLayout } from '@/src/ui/layout/PublicLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/ui/components/Card';
 import {
@@ -9,55 +13,16 @@ import {
   CheckCircle,
   HelpCircle,
   Keyboard,
-  ExternalLink,
 } from 'lucide-react';
-import { useTheme } from '@/src/ui/theme/ThemeProvider';
-
-interface CommunePublicData {
-  nomCommune: string;
-  emailContact: string;
-  accessibiliteTexte: string;
-  accessibiliteStatut: string;
-}
+import { useCommuneConfig } from '@/src/ui/commune/CommuneConfigProvider';
 
 export default function AccessibilitePage() {
-  const { currentTheme } = useTheme();
-  const [data, setData] = useState<CommunePublicData>({
-    nomCommune: currentTheme.municipalEntity.name,
-    emailContact: 'accessibilite@mairie-ida.fr',
-    accessibiliteTexte:
-      "La Ville de L'Isle-d'Abeau s'engage à rendre ses services numériques accessibles conformément à l'article 47 de la loi n° 2005-102 du 11 février 2005. À cette fin, elle applique le Référentiel Général d'Amélioration de l'Accessibilité (RGAA 4.1). La présente déclaration s'applique au portail PubliLoc.",
-    accessibiliteStatut: 'partiellement_conforme',
-  });
-
-  useEffect(() => {
-    let isMounted = true;
-    fetch('/api/commune/config', {
-      headers: { Accept: 'application/json' },
-      cache: 'no-store',
-    })
-      .then(res => res.json())
-      .then(body => {
-        if (!isMounted || !body?.success || !body?.data) return;
-        const d = body.data;
-        setData({
-          nomCommune: d.nomCommune || currentTheme.municipalEntity.name,
-          emailContact: d.emailContact || 'gestion.salles@mairie-ida.fr',
-          accessibiliteTexte: d.accessibiliteTexte || '',
-          accessibiliteStatut: d.accessibiliteStatut || 'partiellement_conforme',
-        });
-      })
-      .catch(() => {});
-
-    return () => {
-      isMounted = false;
-    };
-  }, [currentTheme.municipalEntity.name]);
+  const { commune } = useCommuneConfig();
 
   const statutLabel =
-    data.accessibiliteStatut === 'totalement_conforme'
+    commune.accessibiliteStatut === 'totalement_conforme'
       ? 'Totalement conforme'
-      : data.accessibiliteStatut === 'non_conforme'
+      : commune.accessibiliteStatut === 'non_conforme'
       ? 'Non conforme'
       : 'Partiellement conforme';
 
@@ -116,15 +81,15 @@ export default function AccessibilitePage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 pt-0 space-y-4 text-xs text-slate-700 leading-relaxed">
-            {data.accessibiliteTexte ? (
+            {commune.accessibiliteTexte ? (
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
                 <p className="whitespace-pre-wrap text-slate-700 text-xs leading-relaxed">
-                  {data.accessibiliteTexte}
+                  {commune.accessibiliteTexte}
                 </p>
               </div>
             ) : (
               <p>
-                La Ville de <strong>{data.nomCommune}</strong> s&apos;engage à rendre son service numérique accessible à l&apos;ensemble des citoyennes et citoyens, quels que soient leurs appareils, technologies d&apos;assistance ou aptitudes physiques et cognitives.
+                <strong>{commune.nomCommune}</strong> s&apos;engage à rendre son service numérique accessible conformément à l&apos;article 47 de la loi n° 2005-102 du 11 février 2005 et applique le Référentiel Général d&apos;Amélioration de l&apos;Accessibilité (RGAA 4.1) pour l&apos;ensemble des citoyennes et citoyens.
               </p>
             )}
           </CardContent>
@@ -177,10 +142,10 @@ export default function AccessibilitePage() {
             </p>
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
               <p className="font-semibold text-slate-900 text-xs">
-                Référent Accessibilité Numérique &bull; Mairie de {data.nomCommune}
+                Référent Accessibilité Numérique &bull; {commune.nomCommune}
               </p>
               <p className="text-slate-600 text-xs">
-                Courriel : <strong>{data.emailContact}</strong>
+                Courriel : <strong>{commune.emailContact || 'Non renseigné'}</strong>
               </p>
               <p className="text-xxs text-slate-500 pt-1">
                 Voie de recours : Si vous n&apos;obtenez pas de réponse satisfaisante, vous pouvez saisir le Défenseur des droits (formulaire en ligne sur defenseurdesdroits.fr ou téléphone au 09 69 39 00 00).

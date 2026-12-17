@@ -6,10 +6,10 @@ export const THEMES: ThemeDefinition[] = [
   // =========================================================================
   {
     id: 'lisledabeau',
-    name: "L'Isle-d'Abeau (Dauphiné)",
+    name: 'Émeraude & Patrimoine (Défaut)',
     subtitle: 'Identité municipale & nature préservée',
     description:
-      "Inspiré de la commune de L'Isle-d'Abeau (Isère). Alliance d'un vert végétal émeraude rappelant les collines et étangs de la Bourbre, avec une touche d'or patrimonial dauphinois.",
+      "Thème institutionnel par défaut : alliance d'un vert végétal émeraude évoquant les espaces naturels communaux et d'une touche d'or patrimonial.",
     isDefault: true,
     previewColors: {
       primary: '#056839',
@@ -56,9 +56,9 @@ export const THEMES: ThemeDefinition[] = [
       footerStyle: 'dark',
     },
     municipalEntity: {
-      name: "Ville de L'Isle-d'Abeau",
-      department: 'Isère (38)',
-      region: 'Auvergne-Rhône-Alpes',
+      name: 'Ma Collectivité',
+      department: 'Collectivité Territoriale',
+      region: 'République Française',
       tagline: 'Espaces & équipements au service des habitants et associations',
     },
   },
@@ -518,9 +518,9 @@ export const THEMES: ThemeDefinition[] = [
       footerStyle: 'dark',
     },
     municipalEntity: {
-      name: "Mairie de L'Isle-d'Abeau",
-      department: 'Isère (38)',
-      region: 'Auvergne-Rhône-Alpes',
+      name: 'Ma Collectivité',
+      department: 'Collectivité Territoriale',
+      region: 'République Française',
       tagline: 'Service public communal & valorisation patrimoniale',
     },
   },
@@ -746,10 +746,10 @@ export const THEMES: ThemeDefinition[] = [
       footerStyle: 'dark',
     },
     municipalEntity: {
-      name: 'Pays Dauphinois & Patrimoine',
-      department: 'Isère Rhodanienne (38)',
-      region: 'Auvergne-Rhône-Alpes',
-      tagline: 'Histoire, pierre dorée, terre cuite et art de vivre dauphinois',
+      name: 'Territoire & Patrimoine',
+      department: 'Collectivité Territoriale',
+      region: 'République Française',
+      tagline: 'Histoire, pierre dorée, terre cuite et patrimoine local',
     },
   },
   {

@@ -105,6 +105,16 @@ describe('scripts/check-prod-env', () => {
     assert.ok(result.errors.some((e) => e.includes('GCS_PROJECT_ID')));
   });
 
+  it('refuse ENABLE_QUICK_LOGIN=true en production', () => {
+    const result = validateProdEnv(
+      buildValidProdEnv({
+        ENABLE_QUICK_LOGIN: 'true',
+      })
+    );
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some((e) => e.includes('ENABLE_QUICK_LOGIN')));
+  });
+
   it('n’affiche jamais les valeurs des secrets dans le rapport ni en sortie CLI', () => {
     const secretJwt = 'SECRET_JWT_ULTRA_CONFIDENTIEL_DO_NOT_LEAK_123456789';
     const secretEnc = '0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0';

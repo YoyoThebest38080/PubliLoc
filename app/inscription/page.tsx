@@ -10,11 +10,20 @@ import { Input } from '@/src/ui/components/Input';
 import { RadioGroup } from '@/src/ui/components/RadioGroup';
 import { Checkbox } from '@/src/ui/components/Checkbox';
 import { useToast } from '@/src/ui/components/Toast';
+import { useCommuneConfig, formatShortCommuneName } from '@/src/ui/commune/CommuneConfigProvider';
 import { Upload, ArrowRight, UserPlus } from 'lucide-react';
 
 export default function RegisterPage() {
   const router = useRouter();
   const toast = useToast();
+  const { commune } = useCommuneConfig();
+  const shortCommuneName = formatShortCommuneName(commune.nomCommune);
+  const sampleAddressPlaceholder = commune.codePostal
+    ? `Ex: 8 Rue de la République, ${commune.codePostal} ${shortCommuneName}`
+    : `Ex: 8 Rue de la République, ${shortCommuneName}`;
+  const sampleProofFilename = commune.codePostal
+    ? `Justificatif_domicile_${commune.codePostal}.pdf`
+    : 'Justificatif_domicile.pdf';
 
   const [accountType, setAccountType] = useState('particulier');
   const [fullName, setFullName] = useState('');
@@ -39,7 +48,7 @@ export default function RegisterPage() {
       setIsLoading(false);
       toast.success(
         'Compte créé avec succès !',
-        'Votre compte demandeur a été activé. Vous bénéficiez des tarifs résidents de L’Isle-d’Abeau.'
+        `Votre compte demandeur a été activé. Vous bénéficiez des tarifs résidents (${commune.nomCommune}).`
       );
       router.push('/mon-compte');
     }, 800);
@@ -69,7 +78,7 @@ export default function RegisterPage() {
           <CardHeader>
             <CardTitle>Profil du demandeur</CardTitle>
             <CardDescription>
-              Sélectionnez votre situation auprès de la commune de L&apos;Isle-d&apos;Abeau.
+              Sélectionnez votre situation auprès de {commune.nomCommune}.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6">
@@ -85,7 +94,7 @@ export default function RegisterPage() {
                   {
                     value: 'particulier',
                     label: 'Particulier résident',
-                    description: 'Habitant de L’Isle-d’Abeau',
+                    description: `Habitant de ${shortCommuneName}`,
                   },
                   {
                     value: 'association',
@@ -105,14 +114,14 @@ export default function RegisterPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
                   <Input
                     label="Nom officiel de l'association"
-                    placeholder="Ex: Club Athlétique Lilôt"
+                    placeholder="Ex: Association Sportive Locale"
                     isRequired
                     value={associationName}
                     onChange={e => setAssociationName(e.target.value)}
                   />
                   <Input
                     label="Numéro RNA / SIREN"
-                    placeholder="Ex: W381001234"
+                    placeholder="Ex: W012345678"
                     isRequired
                     value={rnaNumber}
                     onChange={e => setRnaNumber(e.target.value)}
@@ -150,7 +159,7 @@ export default function RegisterPage() {
                 />
                 <Input
                   label="Adresse postale complète"
-                  placeholder="Ex: 8 Rue du Dauphiné, 38080 L'Isle-d'Abeau"
+                  placeholder={sampleAddressPlaceholder}
                   isRequired
                   value={address}
                   onChange={e => setAddress(e.target.value)}
@@ -170,12 +179,12 @@ export default function RegisterPage() {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       setHasUploadedDoc(true);
-                      toast.info('Document simulé ajouté', 'Facture_electricite_38080.pdf');
+                      toast.info('Document simulé ajouté', sampleProofFilename);
                     }
                   }}
                   onClick={() => {
                     setHasUploadedDoc(true);
-                    toast.info('Document simulé ajouté', 'Facture_electricite_38080.pdf');
+                    toast.info('Document simulé ajouté', sampleProofFilename);
                   }}
                   className={`p-6 border-2 border-dashed rounded-xl flex flex-col items-center justify-center text-center cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--theme-ring,var(--theme-primary))] ${
                     hasUploadedDoc
@@ -205,7 +214,7 @@ export default function RegisterPage() {
                       <Link href="/reglement-interieur" target="_blank" rel="noopener noreferrer" className="text-[var(--theme-primary)] underline font-semibold">
                         règlement général d&apos;utilisation des salles communales
                       </Link>{' '}
-                      de L&apos;Isle-d&apos;Abeau.
+                      ({commune.nomCommune}).
                     </span>
                   }
                   checked={acceptTerms}

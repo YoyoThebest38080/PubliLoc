@@ -1,6 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+/**
+ * Politique de données personnelles & RGPD — alimentée dynamiquement depuis /api/commune/config (commune_config)
+ */
+
+import React from 'react';
 import Link from 'next/link';
 import { PublicLayout } from '@/src/ui/layout/PublicLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/ui/components/Card';
@@ -13,48 +17,14 @@ import {
   Clock,
   Mail,
   FileText,
-  AlertCircle,
   CheckCircle2,
 } from 'lucide-react';
-import { useTheme } from '@/src/ui/theme/ThemeProvider';
-
-interface CommunePublicData {
-  nomCommune: string;
-  emailContact: string;
-  donneesPersonnellesTexte: string;
-}
+import { useCommuneConfig } from '@/src/ui/commune/CommuneConfigProvider';
 
 export default function DonneesPersonnellesPage() {
-  const { currentTheme } = useTheme();
-  const [data, setData] = useState<CommunePublicData>({
-    nomCommune: currentTheme.municipalEntity.name,
-    emailContact: 'dpo@mairie-ida.fr',
-    donneesPersonnellesTexte:
-      "La Ville de L'Isle-d'Abeau accorde la plus haute importance à la protection et à la confidentialité de vos données à caractère personnel. En application du Règlement Général sur la Protection des Données (RGPD 2016/679) et de la loi Informatique et Libertés du 6 janvier 1978 modifiée, les informations recueillies sur le portail PubliLoc sont strictement réservées aux services municipaux pour l'instruction de vos demandes de location et la facturation.",
-  });
+  const { commune } = useCommuneConfig();
 
-  useEffect(() => {
-    let isMounted = true;
-    fetch('/api/commune/config', {
-      headers: { Accept: 'application/json' },
-      cache: 'no-store',
-    })
-      .then(res => res.json())
-      .then(body => {
-        if (!isMounted || !body?.success || !body?.data) return;
-        const d = body.data;
-        setData({
-          nomCommune: d.nomCommune || currentTheme.municipalEntity.name,
-          emailContact: d.emailContact || 'gestion.salles@mairie-ida.fr',
-          donneesPersonnellesTexte: d.donneesPersonnellesTexte || '',
-        });
-      })
-      .catch(() => {});
-
-    return () => {
-      isMounted = false;
-    };
-  }, [currentTheme.municipalEntity.name]);
+  const defaultPrivacyText = `${commune.nomCommune} accorde la plus haute importance à la protection et à la confidentialité de vos données à caractère personnel. En application du Règlement Général sur la Protection des Données (RGPD 2016/679) et de la loi Informatique et Libertés du 6 janvier 1978 modifiée, les informations recueillies sur le portail PubliLoc sont strictement réservées aux services municipaux pour l'instruction de vos demandes de location et la facturation.`;
 
   return (
     <PublicLayout
@@ -106,15 +76,13 @@ export default function DonneesPersonnellesPage() {
           </CardHeader>
           <CardContent className="p-6 pt-0 space-y-4 text-xs text-slate-700 leading-relaxed">
             <p>
-              Le responsable du traitement des données est la collectivité <strong>{data.nomCommune}</strong>, représentée par son Maire en exercice.
+              Le responsable du traitement des données est la collectivité <strong>{commune.nomCommune}</strong>, représentée par son exécutif en exercice.
             </p>
-            {data.donneesPersonnellesTexte && (
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
-                <p className="whitespace-pre-wrap text-slate-700 text-xs leading-relaxed">
-                  {data.donneesPersonnellesTexte}
-                </p>
-              </div>
-            )}
+            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+              <p className="whitespace-pre-wrap text-slate-700 text-xs leading-relaxed">
+                {commune.donneesPersonnellesTexte || defaultPrivacyText}
+              </p>
+            </div>
           </CardContent>
         </Card>
 
@@ -187,7 +155,10 @@ export default function DonneesPersonnellesPage() {
               </p>
               <div className="flex items-center gap-2 text-slate-600 text-xs">
                 <Mail className="w-4 h-4 text-indigo-600" />
-                <span>Courriel officiel : <strong>{data.emailContact}</strong></span>
+                <span>
+                  Courriel officiel :{' '}
+                  <strong>{commune.emailContact || 'Non renseigné'}</strong>
+                </span>
               </div>
               <p className="text-xxs text-slate-500 pt-1">
                 Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés, vous pouvez adresser une réclamation en ligne auprès de la CNIL (www.cnil.fr).

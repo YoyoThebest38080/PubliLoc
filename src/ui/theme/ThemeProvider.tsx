@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react';
 import { ThemeDefinition, ThemeId } from './theme.types';
 import { THEMES, DEFAULT_THEME_ID, getThemeById } from './themes.config';
+import { CommuneConfigProvider } from '../commune/CommuneConfigProvider';
 
 interface ThemeContextType {
   currentTheme: ThemeDefinition;
@@ -163,9 +164,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider value={contextValue}>
-      <div className="min-h-screen w-full transition-colors duration-200">
-        {children}
-      </div>
+      <CommuneConfigProvider>
+        <div className="min-h-screen w-full transition-colors duration-200">
+          {children}
+        </div>
+      </CommuneConfigProvider>
     </ThemeContext.Provider>
   );
 }

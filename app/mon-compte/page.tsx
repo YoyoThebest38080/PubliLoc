@@ -11,6 +11,7 @@ import { Switch } from '@/src/ui/components/Switch';
 import { useToast } from '@/src/ui/components/Toast';
 import { apiClient } from '@/src/frontend/services/api-client';
 import { formatProfileType } from '@/src/frontend/utils/format';
+import { useCommuneConfig, formatShortCommuneName } from '@/src/ui/commune/CommuneConfigProvider';
 import {
   ShieldCheck,
   FileCheck,
@@ -47,6 +48,7 @@ interface LoadedUserData {
 export default function UserAccountPage() {
   const toast = useToast();
   const router = useRouter();
+  const { commune } = useCommuneConfig();
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [userData, setUserData] = useState<LoadedUserData | null>(null);
@@ -54,8 +56,8 @@ export default function UserAccountPage() {
 
   const [phone, setPhone] = useState<string>('');
   const [address, setAddress] = useState<string>('');
-  const [postalCode, setPostalCode] = useState<string>('38080');
-  const [city, setCity] = useState<string>("L'Isle-d'Abeau");
+  const [postalCode, setPostalCode] = useState<string>('');
+  const [city, setCity] = useState<string>('');
   const [notifyEmail, setNotifyEmail] = useState<boolean>(true);
   const [notifySms, setNotifySms] = useState<boolean>(true);
   const [isExporting, setIsExporting] = useState<boolean>(false);
@@ -71,8 +73,8 @@ export default function UserAccountPage() {
           setUserData(u);
           setPhone(u.profile?.telephone || '');
           setAddress(u.profile?.adresseLigne1 || '');
-          setPostalCode(u.profile?.codePostal || '38080');
-          setCity(u.profile?.ville || "L'Isle-d'Abeau");
+          setPostalCode(u.profile?.codePostal || commune.codePostal || '');
+          setCity(u.profile?.ville || formatShortCommuneName(commune.nomCommune));
         } else {
           router.push('/connexion');
         }
@@ -426,7 +428,9 @@ export default function UserAccountPage() {
                 <span>Besoin d&apos;assistance ?</span>
               </div>
               <p className="text-xxs text-slate-600 leading-relaxed">
-                Le service Fêtes &amp; Cérémonies de L&apos;Isle-d&apos;Abeau est joignable au 04 74 18 20 00 pour toute question relative à votre dossier.
+                Le service gestionnaire de {commune.nomCommune} est joignable
+                {commune.telephone ? ` au ${commune.telephone}` : ''}
+                {commune.emailContact ? ` (${commune.emailContact})` : ''} pour toute question relative à votre dossier.
               </p>
             </div>
           </div>

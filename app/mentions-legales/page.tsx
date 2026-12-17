@@ -1,60 +1,24 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+/**
+ * Mentions légales — alimentées dynamiquement depuis /api/commune/config (commune_config)
+ */
+
+import React from 'react';
 import { PublicLayout } from '@/src/ui/layout/PublicLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/ui/components/Card';
 import { Landmark, Shield, FileText, Phone, Mail, MapPin, Building, Server } from 'lucide-react';
-import { useTheme } from '@/src/ui/theme/ThemeProvider';
-
-interface CommunePublicData {
-  nomCommune: string;
-  codePostal: string;
-  siret: string;
-  adresse: string;
-  telephone: string;
-  emailContact: string;
-  mentionsLegalesTexte: string;
-}
+import { useCommuneConfig } from '@/src/ui/commune/CommuneConfigProvider';
 
 export default function MentionsLegalesPage() {
-  const { currentTheme } = useTheme();
-  const [data, setData] = useState<CommunePublicData>({
-    nomCommune: currentTheme.municipalEntity.name,
-    codePostal: '38080',
-    siret: '21380193400010',
-    adresse: "12 Rue de l'Hôtel de Ville",
-    telephone: '04 74 18 20 00',
-    emailContact: 'gestion.salles@mairie-ida.fr',
-    mentionsLegalesTexte:
-      "Éditeur de la plateforme : Mairie de L'Isle-d'Abeau, 12 Rue de l'Hôtel de Ville, 38080 L'Isle-d'Abeau. SIRET : 21380193400010. Directeur de la publication : Le Maire de L'Isle-d'Abeau. Hébergement : Infrastructure sécurisée Cloud PubliLoc certifiée ISO 27001 / HDS.",
-  });
+  const { commune } = useCommuneConfig();
 
-  useEffect(() => {
-    let isMounted = true;
-    fetch('/api/commune/config', {
-      headers: { Accept: 'application/json' },
-      cache: 'no-store',
-    })
-      .then(res => res.json())
-      .then(body => {
-        if (!isMounted || !body?.success || !body?.data) return;
-        const d = body.data;
-        setData({
-          nomCommune: d.nomCommune || currentTheme.municipalEntity.name,
-          codePostal: d.codePostal || '38080',
-          siret: d.siret || '21380193400010',
-          adresse: d.adresse || "12 Rue de l'Hôtel de Ville",
-          telephone: d.telephone || '04 74 18 20 00',
-          emailContact: d.emailContact || 'gestion.salles@mairie-ida.fr',
-          mentionsLegalesTexte: d.mentionsLegalesTexte || '',
-        });
-      })
-      .catch(() => {});
-
-    return () => {
-      isMounted = false;
-    };
-  }, [currentTheme.municipalEntity.name]);
+  const fullAddress = [
+    commune.adresse,
+    [commune.codePostal, commune.nomCommune].filter(Boolean).join(' '),
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <PublicLayout
@@ -93,33 +57,33 @@ export default function MentionsLegalesPage() {
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
               <p className="font-bold text-slate-900 text-sm flex items-center gap-2">
                 <Landmark className="w-4 h-4 text-[var(--theme-primary)]" />
-                {data.nomCommune}
+                {commune.nomCommune}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>{data.adresse}, {data.codePostal} {data.nomCommune}</span>
+                  <span>{fullAddress || 'Non renseignée'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Shield className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>Numéro SIRET : {data.siret}</span>
+                  <span>Numéro SIRET : {commune.siret || 'Non renseigné'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>Téléphone : {data.telephone}</span>
+                  <span>Téléphone : {commune.telephone || 'Non renseigné'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Mail className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>Courriel : {data.emailContact}</span>
+                  <span>Courriel : {commune.emailContact || 'Non renseigné'}</span>
                 </div>
               </div>
             </div>
 
-            {data.mentionsLegalesTexte && (
+            {commune.mentionsLegalesTexte && (
               <div className="p-4 bg-slate-50/50 border border-slate-200 rounded-xl space-y-2">
                 <p className="font-semibold text-slate-800 text-xs">Texte réglementaire communal :</p>
                 <p className="whitespace-pre-wrap text-slate-600 text-xs leading-relaxed">
-                  {data.mentionsLegalesTexte}
+                  {commune.mentionsLegalesTexte}
                 </p>
               </div>
             )}
@@ -136,7 +100,7 @@ export default function MentionsLegalesPage() {
           </CardHeader>
           <CardContent className="p-6 pt-0 text-xs text-slate-700 leading-relaxed space-y-2">
             <p>
-              Le directeur de la publication est le représentant légal de la collectivité, en sa qualité de Maire de <strong>{data.nomCommune}</strong>.
+              Le directeur de la publication est le représentant légal de la collectivité, en sa qualité de Maire / Président de <strong>{commune.nomCommune}</strong>.
             </p>
             <p className="text-slate-500">
               Responsable de la rédaction et de la validation des contenus éditoriaux : Service Fêtes, Cérémonies et Logistique Événementielle.

@@ -10,6 +10,7 @@ import { Textarea } from '@/src/ui/components/Textarea';
 import { Select } from '@/src/ui/components/Select';
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/src/ui/components/Table';
 import { useTheme } from '@/src/ui/theme/ThemeProvider';
+import { useCommuneConfig, notifyCommuneConfigUpdated } from '@/src/ui/commune/CommuneConfigProvider';
 import { useToast } from '@/src/ui/components/Toast';
 import { apiClient } from '@/src/frontend/services/api-client';
 import {
@@ -94,6 +95,7 @@ interface AdminCommuneData {
 
 export default function AdminSettingsPage() {
   const { currentTheme } = useTheme();
+  const { commune } = useCommuneConfig();
   const toast = useToast();
 
   const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
@@ -101,18 +103,14 @@ export default function AdminSettingsPage() {
 
   // Configuration Communale (Coordonnées, Horaires & Textes Légaux)
   const [communeForm, setCommuneForm] = useState<AdminCommuneData>({
-    nomCommune: "Ville de L'Isle-d'Abeau",
-    codePostal: '38080',
-    siret: '21380193400010',
-    adresse: "12 Rue de l'Hôtel de Ville",
-    telephone: '04 74 18 20 00',
-    emailContact: 'gestion.salles@mairie-ida.fr',
-    horairesAccueil: [
-      { jours: 'Lundi au Jeudi', heures: '8h30 - 12h00 & 13h30 - 17h30' },
-      { jours: 'Vendredi', heures: '8h30 - 12h00 & 13h30 - 16h30' },
-      { jours: 'Samedi matin', heures: 'Permanence état civil (sur RDV)' },
-    ],
-    horairesRemarques: 'Remise des clés des salles le vendredi entre 14h00 et 16h00 au service Festivités.',
+    nomCommune: '',
+    codePostal: '',
+    siret: '',
+    adresse: '',
+    telephone: '',
+    emailContact: '',
+    horairesAccueil: [],
+    horairesRemarques: '',
     mentionsLegalesTexte: '',
     donneesPersonnellesTexte: '',
     accessibiliteTexte: '',
@@ -326,6 +324,7 @@ export default function AdminSettingsPage() {
           'Configuration communale enregistrée',
           'Les coordonnées, horaires et textes légaux ont été mis à jour dans le système.'
         );
+        notifyCommuneConfigUpdated();
         await fetchCommuneConfig();
       } else {
         toast.error('Erreur', res.error?.message || 'Échec de la sauvegarde communale.');
@@ -393,9 +392,9 @@ export default function AdminSettingsPage() {
     };
   }, []);
 
-  const [municipalityName, setMunicipalityName] = useState(currentTheme.municipalEntity.name);
+  const [municipalityName, setMunicipalityName] = useState(commune.nomCommune);
   const [department, setDepartment] = useState(currentTheme.municipalEntity.department);
-  const [serviceEmail, setServiceEmail] = useState('fetes.ceremonies@mairie-ida.fr');
+  const [serviceEmail, setServiceEmail] = useState(commune.emailContact || 'contact@collectivite.fr');
   const [instructionDelayDays, setInstructionDelayDays] = useState('3');
 
   const handleSaveConfig = (e: React.FormEvent) => {
@@ -409,13 +408,13 @@ export default function AdminSettingsPage() {
   const auditLogs = [
     {
       date: '09/09/2026 14:12',
-      actor: 'Admin DSI (admin.dsi@mairie-ida.fr)',
+      actor: 'Administrateur DSI',
       action: 'Modification du thème graphique actif',
       ip: '192.168.10.42',
     },
     {
       date: '09/09/2026 11:30',
-      actor: 'Agent Fêtes (agent.fetes@mairie-ida.fr)',
+      actor: 'Agent Gestionnaire Salles',
       action: 'Validation de la réservation RES-2026-0042',
       ip: '192.168.10.15',
     },
@@ -561,7 +560,7 @@ export default function AdminSettingsPage() {
                   {currentTheme.subtitle || currentTheme.description}
                 </p>
                 <div className="text-xxs text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
-                  <span>Collectivité : <strong className="text-slate-700">{currentTheme.municipalEntity.name}</strong></span>
+                  <span>Collectivité : <strong className="text-slate-700">{communeForm.nomCommune || commune.nomCommune}</strong></span>
                   <span>Typographie : <strong className="text-slate-700">{currentTheme.typography.headingFont}</strong></span>
                 </div>
               </div>
@@ -630,7 +629,7 @@ export default function AdminSettingsPage() {
           </CardHeader>
           <CardContent className="p-6">
             <form onSubmit={handleSaveCommuneConfig} className="space-y-6">
-              {/* Sous-section 1 : Coordonnées de l'Hôtel de Ville */}
+              {/* Sous-section 1 : Coordonnées officielles de la collectivité */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                   <MapPin className="w-4 h-4 text-slate-500" />
@@ -656,7 +655,7 @@ export default function AdminSettingsPage() {
                     isRequired
                   />
                   <Input
-                    label="Adresse postale de l'Hôtel de Ville"
+                    label="Adresse postale de la mairie / siège"
                     value={communeForm.adresse}
                     onChange={e => setCommuneForm(prev => ({ ...prev, adresse: e.target.value }))}
                     isRequired

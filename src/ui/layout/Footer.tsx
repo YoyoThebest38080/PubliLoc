@@ -6,86 +6,37 @@
  * Conformité :
  * - Harmonisation visuelle avec le Header (palette claire bg-slate-50 / border-slate-200)
  * - Relocalisation du badge d'accessibilité RGAA 4.1 dans le bloc principal
- * - Contact et horaires d'accueil dynamiques alimentés par commune_config
+ * - Contact et horaires d'accueil dynamiques alimentés par /api/commune/config (commune_config)
  * =============================================================================
  */
 
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { useTheme } from '../theme/ThemeProvider';
+import { useCommuneConfig } from '../commune/CommuneConfigProvider';
 import { Landmark, Phone, Mail, Clock, MapPin, ShieldCheck } from 'lucide-react';
 
-interface OpeningSlot {
-  jours: string;
-  heures: string;
-}
-
-interface PublicCommuneData {
-  nomCommune: string;
-  codePostal: string;
-  adresse: string;
-  telephone: string;
-  emailContact: string;
-  horairesAccueil: OpeningSlot[];
-  horairesRemarques: string;
-}
-
-const DEFAULT_OPENING_HOURS: OpeningSlot[] = [
-  { jours: 'Lundi au Jeudi', heures: '8h30 - 12h00 & 13h30 - 17h30' },
-  { jours: 'Vendredi', heures: '8h30 - 12h00 & 13h30 - 16h30' },
-  { jours: 'Samedi matin', heures: 'Permanence état civil (sur RDV)' },
-];
+const ACCESSIBILITY_STATUS_LABELS: Record<string, string> = {
+  totalement_conforme: 'totalement conforme',
+  partiellement_conforme: 'partiellement conforme',
+  non_conforme: 'non conforme',
+};
 
 export function Footer() {
   const { currentTheme } = useTheme();
+  const { commune } = useCommuneConfig();
 
-  const [communeData, setCommuneData] = useState<PublicCommuneData>({
-    nomCommune: currentTheme.municipalEntity.name,
-    codePostal: '38080',
-    adresse: "12 Rue de l'Hôtel de Ville",
-    telephone: '04 74 18 20 00',
-    emailContact: 'gestion.salles@mairie-ida.fr',
-    horairesAccueil: DEFAULT_OPENING_HOURS,
-    horairesRemarques:
-      'Remise des clés des salles le vendredi entre 14h00 et 16h00 au service Festivités.',
-  });
+  const accessibilityLabel =
+    ACCESSIBILITY_STATUS_LABELS[commune.accessibiliteStatut] || 'partiellement conforme';
 
-  useEffect(() => {
-    let isMounted = true;
-    fetch('/api/commune/config', {
-      headers: { Accept: 'application/json' },
-      cache: 'no-store',
-    })
-      .then(res => res.json())
-      .then(body => {
-        if (!isMounted || !body?.success || !body?.data) return;
-        const d = body.data;
-        setCommuneData({
-          nomCommune: d.nomCommune || currentTheme.municipalEntity.name,
-          codePostal: d.codePostal || '38080',
-          adresse: d.adresse || "12 Rue de l'Hôtel de Ville",
-          telephone: d.telephone || '04 74 18 20 00',
-          emailContact: d.emailContact || 'gestion.salles@mairie-ida.fr',
-          horairesAccueil:
-            Array.isArray(d.horairesAccueil) && d.horairesAccueil.length > 0
-              ? d.horairesAccueil
-              : DEFAULT_OPENING_HOURS,
-          horairesRemarques:
-            d.horairesRemarques !== undefined && d.horairesRemarques !== null
-              ? d.horairesRemarques
-              : 'Remise des clés des salles le vendredi entre 14h00 et 16h00 au service Festivités.',
-        });
-      })
-      .catch(() => {
-        // En cas de non-disponibilité temporaire, les valeurs par défaut restent en place
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [currentTheme.municipalEntity.name]);
+  const fullAddress = [
+    commune.adresse,
+    [commune.codePostal, commune.nomCommune].filter(Boolean).join(' '),
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <footer className="bg-slate-50 text-slate-600 text-xs border-t border-slate-200">
@@ -98,28 +49,36 @@ export function Footer() {
               <Landmark className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-sm text-slate-900">{communeData.nomCommune}</h3>
-              <p className="text-xxs text-slate-500 font-medium">{currentTheme.municipalEntity.department}</p>
+              <h3 className="font-bold text-sm text-slate-900">{commune.nomCommune}</h3>
+              {commune.codePostal && (
+                <p className="text-xxs text-slate-500 font-medium">
+                  Code postal {commune.codePostal}
+                </p>
+              )}
             </div>
           </div>
           <p className="text-xxs text-slate-500 leading-relaxed">
             {currentTheme.municipalEntity.tagline}
           </p>
           <div className="space-y-1.5 pt-2 text-xxs text-slate-600">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-              <span>
-                {communeData.adresse}, {communeData.codePostal} {communeData.nomCommune}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Phone className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-              <span>{communeData.telephone} (Standard Mairie)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Mail className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-              <span>{communeData.emailContact}</span>
-            </div>
+            {fullAddress && (
+              <div className="flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span>{fullAddress}</span>
+              </div>
+            )}
+            {commune.telephone && (
+              <div className="flex items-center gap-2">
+                <Phone className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span>{commune.telephone} (Standard Mairie)</span>
+              </div>
+            )}
+            {commune.emailContact && (
+              <div className="flex items-center gap-2">
+                <Mail className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span>{commune.emailContact}</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -130,14 +89,20 @@ export function Footer() {
             <span>Accueil &amp; Permanences</span>
           </h4>
           <ul className="space-y-1.5 text-xxs text-slate-600">
-            {communeData.horairesAccueil.map((slot, idx) => (
-              <li key={idx}>
-                <strong className="text-slate-900 font-semibold">{slot.jours} :</strong> {slot.heures}
+            {commune.horairesAccueil.length > 0 ? (
+              commune.horairesAccueil.map((slot, idx) => (
+                <li key={idx}>
+                  <strong className="text-slate-900 font-semibold">{slot.jours} :</strong> {slot.heures}
+                </li>
+              ))
+            ) : (
+              <li className="text-slate-500 italic">
+                Horaires consultables auprès de l&apos;accueil de la collectivité.
               </li>
-            ))}
-            {communeData.horairesRemarques && (
+            )}
+            {commune.horairesRemarques && (
               <li className="pt-2 text-slate-500 border-t border-slate-200/80 italic">
-                {communeData.horairesRemarques}
+                {commune.horairesRemarques}
               </li>
             )}
           </ul>
@@ -214,7 +179,7 @@ export function Footer() {
           <div className="mt-4 flex items-center gap-2.5 bg-white border border-emerald-300/80 p-2.5 rounded-lg shadow-2xs text-slate-700">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
             <span className="text-xxs leading-tight">
-              Accessibilité : <strong className="font-semibold text-slate-900">partiellement conforme</strong> (RGAA 4.1)
+              Accessibilité : <strong className="font-semibold text-slate-900">{accessibilityLabel}</strong> (RGAA 4.1)
             </span>
           </div>
         </div>
@@ -224,7 +189,7 @@ export function Footer() {
       <div className="border-t border-slate-200/80 bg-slate-100/90 py-4 px-4 sm:px-8 text-xxs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-center sm:text-left">
-            &copy; 2026 PubliLoc &mdash; Système d&apos;Information et de Réservation Communale de {communeData.nomCommune}. Tous droits réservés.
+            &copy; 2026 PubliLoc &mdash; Système d&apos;Information et de Réservation Communale de {commune.nomCommune}. Tous droits réservés.
           </p>
           <div className="flex items-center gap-1.5 shrink-0">
             <span>Conception &amp; Réalisation :</span>

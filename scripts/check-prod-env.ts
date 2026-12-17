@@ -269,6 +269,12 @@ export function validateProdEnv(
     errors.push('GEMINI_API_KEY : valeur d\'exemple (.env.example) refusée si la variable est définie.');
   }
 
+  const enableQuickLogin = (envMap.ENABLE_QUICK_LOGIN || '').trim().toLowerCase();
+  if (enableQuickLogin === 'true' || enableQuickLogin === '1') {
+    checkedVars.push('ENABLE_QUICK_LOGIN');
+    errors.push('ENABLE_QUICK_LOGIN : doit être absent ou valoir "false" en production.');
+  }
+
   return {
     valid: errors.length === 0,
     errors,

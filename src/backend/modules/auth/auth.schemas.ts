@@ -146,3 +146,13 @@ export const changePasswordSchema = z.object({
 
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
+/**
+ * Schéma de connexion rapide hors production (uniquement les rôles autorisés, snake_case)
+ */
+export const quickLoginSchema = z.object({
+  role_id: z.enum(['CITOYEN', 'GESTIONNAIRE', 'ADMINISTRATEUR'], {
+    error: 'Le profil de connexion rapide est invalide',
+  }),
+});
+
+export type QuickLoginInput = z.infer<typeof quickLoginSchema>;

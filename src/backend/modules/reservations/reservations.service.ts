@@ -691,7 +691,40 @@ export class ReservationsService {
       const existingDoc = await this.documentsRepo.findByReference(convReference);
 
       if (!existingDoc) {
-        const pdfBuffer = generateConventionPdf(updated);
+        let communeInfo: {
+          nomCommune?: string;
+          codePostal?: string;
+          adresse?: string;
+          siret?: string;
+          telephone?: string;
+          emailContact?: string;
+        } | undefined;
+        try {
+          const commRes = await query<{
+            nom_commune: string;
+            code_postal: string;
+            adresse: string | null;
+            siret: string | null;
+            telephone: string | null;
+            email_contact: string | null;
+          }>(
+            'SELECT nom_commune, code_postal, adresse, siret, telephone, email_contact FROM commune_config WHERE id = 1 LIMIT 1;'
+          );
+          const c = commRes.rows[0];
+          if (c) {
+            communeInfo = {
+              nomCommune: c.nom_commune,
+              codePostal: c.code_postal,
+              adresse: c.adresse ?? undefined,
+              siret: c.siret ?? undefined,
+              telephone: c.telephone ?? undefined,
+              emailContact: c.email_contact ?? undefined,
+            };
+          }
+        } catch {
+          // Repli neutre dans generateConventionPdf si commune_config indisponible
+        }
+        const pdfBuffer = generateConventionPdf(updated, communeInfo);
         const filename = `convention_${updated.reference.toLowerCase()}.pdf`;
         const storage = this.getStorage();
 

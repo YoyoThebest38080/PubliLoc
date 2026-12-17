@@ -262,7 +262,13 @@ export class RoomsRepository implements IRoomsRepository {
         reglement_interieur_doc_id,
         actif
       ) VALUES (
-        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18
+        $1,
+        $2,
+        $3,
+        $4,
+        COALESCE(NULLIF(TRIM($5), ''), (SELECT code_postal FROM commune_config WHERE id = 1 LIMIT 1), ''),
+        COALESCE(NULLIF(TRIM($6), ''), (SELECT nom_commune FROM commune_config WHERE id = 1 LIMIT 1), ''),
+        $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18
       )
       RETURNING
         id,
@@ -293,8 +299,8 @@ export class RoomsRepository implements IRoomsRepository {
       data.nom.trim(),
       data.description ?? null,
       data.adresse.trim(),
-      data.code_postal ?? '38080',
-      data.ville ?? "L'Isle-d'Abeau",
+      data.code_postal ?? '',
+      data.ville ?? '',
       data.latitude ?? null,
       data.longitude ?? null,
       data.capacite_debout ?? 0,

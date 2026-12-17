@@ -28,6 +28,7 @@ import {
 import { IDocumentsRepository, documentsRepository } from '../documents/documents.repository';
 import { ISignaturesRepository, signaturesRepository } from '../signatures/signatures.repository';
 import { mfaService, MfaService } from './mfa.service';
+import { getQuickLoginAccountEmail, isQuickLoginEnabled } from './quick-login.config';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -351,6 +352,81 @@ export class AuthService {
         role: safeUser.roleId,
         scope,
         mustChangePassword,
+      },
+    });
+
+    return {
+      user: safeUser,
+      token,
+      expiresIn,
+    };
+  }
+
+  /**
+   * Connexion rapide sans identifiants réservée exclusivement aux environnements hors production.
+   * Double contrôle de sécurité : retourne 404 dès que la fonctionnalité est désactivée ou en production.
+   */
+  async quickLogin(
+    roleId: UserRole,
+    correlationId?: string,
+    envMap: Record<string, string | undefined> = process.env
+  ): Promise<AuthResponseDto> {
+    if (!isQuickLoginEnabled(envMap)) {
+      throw new NotFoundError('Ressource introuvable');
+    }
+
+    const demoEmail = getQuickLoginAccountEmail(roleId).toLowerCase().trim();
+    const userWithProfile = await this.repository.findByEmail(demoEmail);
+
+    if (!userWithProfile) {
+      logger.warn('Connexion rapide impossible : compte de démonstration absent en base', {
+        correlationId,
+        context: 'AuthService.quickLogin',
+        meta: { roleId },
+      });
+      throw new NotFoundError(
+        "Ce compte de démonstration n'est pas encore présent en base. Exécutez 'npm run seed:demo' sur le serveur."
+      );
+    }
+
+    const { user } = userWithProfile;
+
+    if (user.role_id !== roleId) {
+      logger.warn('Connexion rapide refusée : incohérence entre le rôle demandé et le compte en base', {
+        correlationId,
+        context: 'AuthService.quickLogin',
+        meta: { requestedRole: roleId, actualRole: user.role_id, userId: user.id },
+      });
+      throw new ForbiddenError('Le profil associé à ce compte de démonstration ne correspond pas au rôle demandé');
+    }
+
+    if (user.statut !== 'ACTIF') {
+      logger.warn('Connexion rapide refusée : compte de démonstration non actif', {
+        correlationId,
+        context: 'AuthService.quickLogin',
+        meta: { userId: user.id, statut: user.statut },
+      });
+      throw new ForbiddenError('Ce compte de démonstration est inactif ou suspendu');
+    }
+
+    await this.repository.updateLastLogin(user.id);
+
+    const safeUser = this.toSafeUserDto(userWithProfile);
+    const { token, expiresIn } = this.generateToken({
+      sub: safeUser.id,
+      email: safeUser.email,
+      role: safeUser.roleId,
+      statut: safeUser.statut,
+      scope: 'FULL',
+      mustChangePassword: false,
+    });
+
+    logger.info('Connexion rapide hors production effectuée', {
+      correlationId,
+      context: 'AuthService.quickLogin',
+      meta: {
+        userId: safeUser.id,
+        role: safeUser.roleId,
       },
     });
 

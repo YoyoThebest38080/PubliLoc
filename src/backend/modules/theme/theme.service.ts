@@ -128,9 +128,9 @@ export function mapDbThemeToThemeDefinition(row: DbTheme): ThemeDefinition {
     typography,
     components,
     municipalEntity: css.municipalEntity || {
-      name: "Ville de L'Isle-d'Abeau",
-      department: 'Isère (38)',
-      region: 'Auvergne-Rhône-Alpes',
+      name: 'Ma Collectivité',
+      department: 'Collectivité Territoriale',
+      region: 'République Française',
       tagline: 'Cadre de vie, proximité et dynamisme communal',
     },
   };

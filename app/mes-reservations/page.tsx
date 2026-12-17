@@ -21,6 +21,7 @@ import {
   triggerIcalDownload,
   buildIcalFileName,
 } from '@/src/frontend/utils/ical-export';
+import { useCommuneConfig } from '@/src/ui/commune/CommuneConfigProvider';
 import {
   Calendar,
   Clock,
@@ -242,6 +243,7 @@ function normalizeReservation(r: any): NormalizedReservation {
 
 export default function MyReservationsPage() {
   const toast = useToast();
+  const { commune } = useCommuneConfig();
   const [reservations, setReservations] = useState<NormalizedReservation[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -490,7 +492,10 @@ export default function MyReservationsPage() {
   const handleExportIcal = (res: NormalizedReservation) => {
     try {
       const userId = currentUserId || res.userId;
-      const icsContent = generateReservationIcal(res, userId);
+      const icsContent = generateReservationIcal(res, userId, {
+        nomCommune: commune.nomCommune,
+        codePostal: commune.codePostal,
+      });
       const fileName = buildIcalFileName('reservation', res.reference);
       triggerIcalDownload(icsContent, fileName);
       toast.success(
@@ -509,7 +514,10 @@ export default function MyReservationsPage() {
         toast.error('Export calendrier impossible', 'Identifiant usager introuvable.');
         return;
       }
-      const icsContent = generateAllEligibleReservationsIcal(reservations, userId);
+      const icsContent = generateAllEligibleReservationsIcal(reservations, userId, {
+        nomCommune: commune.nomCommune,
+        codePostal: commune.codePostal,
+      });
       const fileName = buildIcalFileName('global');
       triggerIcalDownload(icsContent, fileName);
       toast.success(
@@ -581,7 +589,7 @@ export default function MyReservationsPage() {
               Mes Réservations &amp; Demandes d&apos;Espaces
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Suivez l&apos;état d&apos;instruction de vos dossiers auprès du service Fêtes &amp; Cérémonies de L&apos;Isle-d&apos;Abeau.
+              Suivez l&apos;état d&apos;instruction de vos dossiers auprès du service gestionnaire ({commune.nomCommune}).
             </p>
           </div>
 

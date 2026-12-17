@@ -108,13 +108,23 @@ describe('iCalendar Export Unit Tests (RFC 5545)', () => {
       );
     });
 
-    it('devrait gérer l\'absence d\'adresse détaillée avec repli sur la commune', () => {
-      const location = buildLocationString({
+    it('devrait gérer l\'absence d\'adresse détaillée avec repli sur la configuration communale transmise', () => {
+      const location = buildLocationString(
+        {
+          roomNom: 'Salle du Conseil',
+          dateDebut: '2026-10-15T09:00:00.000Z',
+          dateFin: '2026-10-15T12:00:00.000Z',
+        },
+        { codePostal: '69001', nomCommune: 'Ville de Lyon' }
+      );
+      assert.strictEqual(location, 'Salle du Conseil, 69001 Ville de Lyon');
+
+      const locationWithoutCommune = buildLocationString({
         roomNom: 'Salle du Conseil',
         dateDebut: '2026-10-15T09:00:00.000Z',
         dateFin: '2026-10-15T12:00:00.000Z',
       });
-      assert.strictEqual(location, "Salle du Conseil, 38080 L'Isle-d'Abeau");
+      assert.strictEqual(locationWithoutCommune, 'Salle du Conseil');
     });
   });
 
@@ -181,11 +191,14 @@ describe('iCalendar Export Unit Tests (RFC 5545)', () => {
 
   describe('6. Génération complète d\'un fichier .ics individuel', () => {
     it('devrait produire un document iCalendar conforme RFC 5545 avec toutes les métadonnées requises', () => {
-      const ics = generateReservationIcal(validReservation, currentUserId);
+      const ics = generateReservationIcal(validReservation, currentUserId, {
+        nomCommune: 'Commune de Valmont',
+        codePostal: '69100',
+      });
 
       // Structure globale VCALENDAR
       assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'));
-      assert.ok(ics.includes('PRODID:-//PubliLoc//Gestion Salles Communales L\'Isle-d\'Abeau//FR\r\n'));
+      assert.ok(ics.includes('PRODID:-//PubliLoc//Gestion Salles Communales Commune de Valmont//FR\r\n'));
       assert.ok(ics.includes('VERSION:2.0\r\n'));
       assert.ok(ics.includes('CALSCALE:GREGORIAN\r\n'));
       assert.ok(ics.includes('METHOD:PUBLISH\r\n'));

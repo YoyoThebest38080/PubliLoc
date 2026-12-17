@@ -223,8 +223,8 @@ describe('Déduplication des Thèmes — app/admin/page.tsx', () => {
       'Le nom du thème actif doit être affiché'
     );
     assert.ok(
-      content.includes('{currentTheme.municipalEntity.name}'),
-      'La collectivité associée doit être affichée'
+      content.includes('{communeForm.nomCommune || commune.nomCommune}'),
+      'La collectivité associée doit être affichée dynamiquement depuis la configuration communale'
     );
     assert.ok(
       content.includes('{currentTheme.typography.headingFont}'),

@@ -73,8 +73,8 @@ export default function UserAccountPage() {
           setUserData(u);
           setPhone(u.profile?.telephone || '');
           setAddress(u.profile?.adresseLigne1 || '');
-          setPostalCode(u.profile?.codePostal || commune.codePostal || '');
-          setCity(u.profile?.ville || formatShortCommuneName(commune.nomCommune));
+          setPostalCode(u.profile?.codePostal || '');
+          setCity(u.profile?.ville || '');
         } else {
           router.push('/connexion');
         }
@@ -286,12 +286,12 @@ export default function UserAccountPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Input
                       label="Code postal"
-                      value={postalCode}
+                      value={postalCode || commune.codePostal || ''}
                       onChange={e => setPostalCode(e.target.value)}
                     />
                     <Input
                       label="Commune de résidence"
-                      value={city}
+                      value={city || formatShortCommuneName(commune.nomCommune)}
                       onChange={e => setCity(e.target.value)}
                     />
                   </div>

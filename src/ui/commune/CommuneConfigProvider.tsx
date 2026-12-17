@@ -131,7 +131,46 @@ export function CommuneConfigProvider({ children }: { children: React.ReactNode 
   }, []);
 
   useEffect(() => {
-    void fetchConfig();
+    let active = true;
+
+    const loadInitial = async () => {
+      try {
+        const res = await fetch('/api/commune/config', {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        });
+        if (!res.ok || !active) return;
+        const body = await res.json();
+        if (active && body?.success && body?.data) {
+          const d = body.data;
+          setCommune({
+            nomCommune: d.nomCommune || DEFAULT_COMMUNE_CONFIG.nomCommune,
+            codePostal: d.codePostal || '',
+            siret: d.siret || '',
+            adresse: d.adresse || '',
+            telephone: d.telephone || '',
+            emailContact: d.emailContact || '',
+            logoDocId: d.logoDocId ?? null,
+            activeThemeId: d.activeThemeId || DEFAULT_COMMUNE_CONFIG.activeThemeId,
+            horairesAccueil: Array.isArray(d.horairesAccueil) ? d.horairesAccueil : [],
+            horairesRemarques: d.horairesRemarques || '',
+            mentionsLegalesTexte: d.mentionsLegalesTexte || '',
+            donneesPersonnellesTexte: d.donneesPersonnellesTexte || '',
+            accessibiliteTexte: d.accessibiliteTexte || '',
+            accessibiliteStatut: d.accessibiliteStatut || 'partiellement_conforme',
+            conditionsGeneralesTexte: d.conditionsGeneralesTexte || '',
+            reglementGeneralDocId: d.reglementGeneralDocId ?? null,
+          });
+          setIsLoaded(true);
+        }
+      } catch {
+        // En cas d'indisponibilité réseau temporaire, conserve l'état courant
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+
+    void loadInitial();
 
     const handleUpdated = () => {
       void fetchConfig();
@@ -140,9 +179,13 @@ export function CommuneConfigProvider({ children }: { children: React.ReactNode 
     if (typeof window !== 'undefined') {
       window.addEventListener(COMMUNE_CONFIG_UPDATED_EVENT, handleUpdated);
       return () => {
+        active = false;
         window.removeEventListener(COMMUNE_CONFIG_UPDATED_EVENT, handleUpdated);
       };
     }
+    return () => {
+      active = false;
+    };
   }, [fetchConfig]);
 
   // Synchronise dynamiquement le titre de l'onglet navigateur avec le nom de la collectivité

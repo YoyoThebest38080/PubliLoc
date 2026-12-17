@@ -47,9 +47,10 @@ jobs:
           PGPASSWORD=publiloc_test_password psql -h localhost -p 5432 -U publiloc_user -d publiloc_test_db -c 'CREATE EXTENSION IF NOT EXISTS "pgcrypto";'
           PGPASSWORD=publiloc_test_password psql -h localhost -p 5432 -U publiloc_user -d publiloc_test_db -c 'CREATE EXTENSION IF NOT EXISTS "btree_gist";'
 
-      - name: Execute database migrations (001 to 017)
+      - name: Execute database migrations (001 to 023)
         run: npm run migrate
         env:
+          NODE_ENV: test
           PGHOST: localhost
           PGPORT: 5432
           PGUSER: publiloc_user
@@ -96,9 +97,10 @@ jobs:
           PGDATABASE: publiloc_test_db
 
       - name: Build application
-        run: npm run build
+        run: npx next build
         env:
           NODE_ENV: production
+          JWT_SECRET: ci-build-only-ephemeral-secret-not-for-runtime-use-64chars
           PGHOST: localhost
           PGPORT: 5432
           PGUSER: publiloc_user

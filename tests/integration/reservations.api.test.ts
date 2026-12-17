@@ -609,8 +609,8 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       const uniqueRefs = new Set(references);
       assert.strictEqual(uniqueRefs.size, references.length, 'Toutes les références doivent être uniques');
 
-      // Extraction des numéros de séquence et vérification de la stricte croissance
-      const sequenceNumbers = references.map(ref => parseInt(ref.split('-')[2], 10));
+      // Extraction des numéros de séquence (triés car Promise.all peut résoudre hors ordre) et vérification de la stricte croissance
+      const sequenceNumbers = references.map(ref => parseInt(ref.split('-')[2], 10)).sort((a, b) => a - b);
       for (let i = 1; i < sequenceNumbers.length; i++) {
         assert.ok(
           sequenceNumbers[i] > sequenceNumbers[i - 1],
@@ -1379,6 +1379,11 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       });
 
       it('permet la création dédiée, la consultation, la validation et l’annulation au niveau série', async () => {
+        // Dates futures dynamiques (+60 jours) pour garantir la validation des occurrences futures
+        const futureStart = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000);
+        futureStart.setUTCHours(9, 0, 0, 0);
+        const futureEnd = new Date(futureStart.getTime() + 3 * 60 * 60 * 1000);
+
         // 1. Création via la route dédiée POST /api/reservations/series
         const createReq = new NextRequest('http://localhost:3000/api/reservations/series', {
           method: 'POST',
@@ -1393,8 +1398,8 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
             creneaux: [
               {
                 roomId: testRoomId,
-                dateDebut: '2026-12-03T09:00:00Z',
-                dateFin: '2026-12-03T12:00:00Z',
+                dateDebut: futureStart.toISOString(),
+                dateFin: futureEnd.toISOString(),
                 uniteTarification: 'JOURNEE',
               },
             ],
@@ -1479,6 +1484,10 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       });
 
       it('permet le refus motivé d’une série entière par le gestionnaire (POST /api/reservations/series/:id/refuser)', async () => {
+        const refuseStart = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+        refuseStart.setUTCHours(14, 0, 0, 0);
+        const refuseEnd = new Date(refuseStart.getTime() + 2 * 60 * 60 * 1000);
+
         // Création d'une série à refuser
         const createReq = new NextRequest('http://localhost:3000/api/reservations/series', {
           method: 'POST',
@@ -1493,8 +1502,8 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
             creneaux: [
               {
                 roomId: testRoomId,
-                dateDebut: '2026-12-15T14:00:00Z',
-                dateFin: '2026-12-15T16:00:00Z',
+                dateDebut: refuseStart.toISOString(),
+                dateFin: refuseEnd.toISOString(),
                 uniteTarification: 'JOURNEE',
               },
             ],

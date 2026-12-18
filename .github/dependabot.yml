@@ -8,6 +8,18 @@ updates:
       time: '08:00'
       timezone: 'Europe/Paris'
     open-pull-requests-limit: 10
+    ignore:
+      # Next.js 16 supprime `eslint` de NextConfig (fichier protégé next.config.ts)
+      - dependency-name: 'next'
+        update-types:
+          - 'version-update:semver-major'
+      # ESLint 10 supprime context.getFilename() requis par eslint-plugin-react (eslint-config-next)
+      - dependency-name: 'eslint'
+        update-types:
+          - 'version-update:semver-major'
+      - dependency-name: 'eslint-config-next'
+        update-types:
+          - 'version-update:semver-major'
     groups:
       production-minor-and-patch:
         dependency-type: 'production'

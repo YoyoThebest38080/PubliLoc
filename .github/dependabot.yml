@@ -9,15 +9,9 @@ updates:
       timezone: 'Europe/Paris'
     open-pull-requests-limit: 10
     ignore:
-      # Next.js 16 supprime `eslint` de NextConfig (fichier protégé next.config.ts)
-      - dependency-name: 'next'
-        update-types:
-          - 'version-update:semver-major'
-      # ESLint 10 supprime context.getFilename() requis par eslint-plugin-react (eslint-config-next)
-      - dependency-name: 'eslint'
-        update-types:
-          - 'version-update:semver-major'
-      - dependency-name: 'eslint-config-next'
+      # Ignore les montées majeures cassantes automatiques (Next 16, ESLint 10, TypeScript 7, etc.)
+      # Les mises à jour minor/patch et correctifs compatibles restent ouverts chaque semaine.
+      - dependency-name: '*'
         update-types:
           - 'version-update:semver-major'
     groups:

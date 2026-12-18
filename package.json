@@ -39,7 +39,7 @@
     "jsonwebtoken": "^9.0.3",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.553.0",
-    "motion": "^12.23.24",
+    "motion": "^15.0.2",
     "next": "^15.4.9",
     "nodemailer": "^10.0.10",
     "otplib": "^13.5.0",

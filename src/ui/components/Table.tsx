@@ -27,7 +27,9 @@ export function TableHeader({
   className?: string;
 }) {
   return (
-    <thead className={`bg-slate-50/80 border-b border-slate-200 text-xs text-slate-500 font-semibold uppercase tracking-wider ${className}`}>
+    <thead
+      className={`bg-slate-50/80 border-b border-slate-200 text-xs text-slate-500 font-semibold uppercase tracking-wider ${className}`}
+    >
       {children}
     </thead>
   );
@@ -41,9 +43,7 @@ export function TableBody({
   className?: string;
 }) {
   return (
-    <tbody className={`divide-y divide-slate-100 text-slate-700 ${className}`}>
-      {children}
-    </tbody>
+    <tbody className={`divide-y divide-slate-100 text-slate-700 ${className}`}>{children}</tbody>
   );
 }
 

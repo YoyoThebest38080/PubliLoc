@@ -22,15 +22,9 @@
 import { createHash, randomInt } from 'node:crypto';
 import { ISignaturesRepository, signaturesRepository } from './signatures.repository';
 import { IDocumentsRepository, documentsRepository } from '../documents/documents.repository';
-import {
-  ISignatureOtpRepository,
-  signatureOtpRepository,
-} from './signature-otp.repository';
+import { ISignatureOtpRepository, signatureOtpRepository } from './signature-otp.repository';
 import { IAuthRepository, authRepository } from '../auth/auth.repository';
-import {
-  INotificationSender,
-  getNotificationSender,
-} from '../../services/notifications';
+import { INotificationSender, getNotificationSender } from '../../services/notifications';
 import {
   SignatureEntity,
   RoleSignataire,
@@ -96,13 +90,13 @@ export function parseAndValidatePngTrace(traceImage: string): {
 
   if (buffer.length < MIN_TRACE_BYTES) {
     throw new ValidationError(
-      `Le tracé manuscrit est insuffisant ou vide (${buffer.length} octets reçus, minimum ${MIN_TRACE_BYTES} octets requis).`
+      `Le tracé manuscrit est insuffisant ou vide (${buffer.length} octets reçus, minimum ${MIN_TRACE_BYTES} octets requis).`,
     );
   }
 
   if (buffer.length > MAX_TRACE_BYTES) {
     throw new ValidationError(
-      `La taille du tracé manuscrit (${(buffer.length / 1024).toFixed(1)} Ko) dépasse le plafond maximal autorisé (2 Mo).`
+      `La taille du tracé manuscrit (${(buffer.length / 1024).toFixed(1)} Ko) dépasse le plafond maximal autorisé (2 Mo).`,
     );
   }
 
@@ -128,7 +122,7 @@ export function parseAndValidatePngTrace(traceImage: string): {
 
   if (width < MIN_TRACE_WIDTH || height < MIN_TRACE_HEIGHT) {
     throw new ValidationError(
-      `Les dimensions de l'image de signature (${width}x${height}px) sont inférieures au seuil minimal exigé (${MIN_TRACE_WIDTH}x${MIN_TRACE_HEIGHT}px).`
+      `Les dimensions de l'image de signature (${width}x${height}px) sont inférieures au seuil minimal exigé (${MIN_TRACE_WIDTH}x${MIN_TRACE_HEIGHT}px).`,
     );
   }
 
@@ -183,7 +177,7 @@ export class SignaturesService {
     private otpRepo: ISignatureOtpRepository = signatureOtpRepository,
     private authRepo: IAuthRepository = authRepository,
     private getNotificationSenderFn: () => Promise<INotificationSender> = getNotificationSender,
-    private getStorage: () => IDocumentStorage = () => getDocumentStorage()
+    private getStorage: () => IDocumentStorage = () => getDocumentStorage(),
   ) {}
 
   /**
@@ -210,7 +204,7 @@ export class SignaturesService {
     // 2. Usurpation d'identité
     if (signedByUserIdRequested && signedByUserIdRequested !== user.sub) {
       throw new ForbiddenError(
-        'Vous ne pouvez enregistrer une signature que pour votre propre compte.'
+        'Vous ne pouvez enregistrer une signature que pour votre propre compte.',
       );
     }
 
@@ -220,18 +214,15 @@ export class SignaturesService {
     // 3. Propriété du document pour les usagers (CITOYEN)
     if (!isManager && document.uploader_user_id && document.uploader_user_id !== user.sub) {
       throw new ForbiddenError(
-        "Vous n'êtes pas autorisé à signer un document dont vous n'êtes pas le propriétaire."
+        "Vous n'êtes pas autorisé à signer un document dont vous n'êtes pas le propriétaire.",
       );
     }
 
     // 4. Contrôle d'unicité applicative : un document ne peut être signé qu'une seule fois par utilisateur
-    const existingSignature = await this.signaturesRepo.findByDocumentAndUser(
-      documentId,
-      user.sub
-    );
+    const existingSignature = await this.signaturesRepo.findByDocumentAndUser(documentId, user.sub);
     if (existingSignature) {
       throw new ConflictError(
-        `Ce document a déjà été acquitté par cet utilisateur le ${existingSignature.date_signature.toISOString()}.`
+        `Ce document a déjà été acquitté par cet utilisateur le ${existingSignature.date_signature.toISOString()}.`,
       );
     }
 
@@ -241,25 +232,22 @@ export class SignaturesService {
     if (user.role === USER_ROLES.CITOYEN) {
       if (roleSignataireRequested && roleSignataireRequested !== 'USAGER') {
         throw new ForbiddenError(
-          "Un usager avec le rôle CITOYEN ne peut signer qu'avec la qualité 'USAGER'."
+          "Un usager avec le rôle CITOYEN ne peut signer qu'avec la qualité 'USAGER'.",
         );
       }
       effectiveRole = 'USAGER';
     } else if (user.role === USER_ROLES.GESTIONNAIRE) {
       if (roleSignataireRequested && roleSignataireRequested !== 'GESTIONNAIRE') {
         throw new ForbiddenError(
-          "Un gestionnaire ne peut signer qu'avec la qualité 'GESTIONNAIRE'."
+          "Un gestionnaire ne peut signer qu'avec la qualité 'GESTIONNAIRE'.",
         );
       }
       effectiveRole = 'GESTIONNAIRE';
     } else if (user.role === USER_ROLES.ADMINISTRATEUR) {
       if (roleSignataireRequested === 'USAGER') {
-        throw new ValidationError(
-          "Un administrateur ne peut pas signer avec la qualité 'USAGER'."
-        );
+        throw new ValidationError("Un administrateur ne peut pas signer avec la qualité 'USAGER'.");
       }
-      effectiveRole =
-        roleSignataireRequested === 'GESTIONNAIRE' ? 'GESTIONNAIRE' : 'ELU_MAIRE';
+      effectiveRole = roleSignataireRequested === 'GESTIONNAIRE' ? 'GESTIONNAIRE' : 'ELU_MAIRE';
     } else {
       throw new ForbiddenError("Rôle d'utilisateur non autorisé à signer un document.");
     }
@@ -273,7 +261,7 @@ export class SignaturesService {
   async createFormalAcquittement(
     input: CreateFormalAcquittementServiceInput,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<SignatureEntity> {
     const { document, effectiveRole } = await this.validateSignerAndDocument({
       documentId: input.documentId,
@@ -314,7 +302,7 @@ export class SignaturesService {
           roleSignataire: created.role_signataire,
           signatureHash: created.signature_hash,
         },
-      }
+      },
     );
 
     return created;
@@ -326,7 +314,7 @@ export class SignaturesService {
   async requestOtp(
     input: RequestOtpServiceInput,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<RequestOtpResult> {
     const { document, effectiveRole } = await this.validateSignerAndDocument({
       documentId: input.documentId,
@@ -394,7 +382,7 @@ export class SignaturesService {
       },
     });
 
-    logger.info("Code OTP de signature généré et expédié par courriel avec succès", {
+    logger.info('Code OTP de signature généré et expédié par courriel avec succès', {
       context: 'SignaturesService.requestOtp',
       correlationId: options?.correlationId,
       meta: {
@@ -423,7 +411,7 @@ export class SignaturesService {
   async verifyOtpAndSign(
     input: VerifyOtpAndSignServiceInput,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<SignatureEntity> {
     const { document, effectiveRole } = await this.validateSignerAndDocument({
       documentId: input.documentId,
@@ -436,7 +424,7 @@ export class SignaturesService {
     const session = await this.otpRepo.findActiveSession(input.documentId, user.sub);
     if (!session) {
       throw new ValidationError(
-        "Aucun code OTP actif n'a été demandé pour ce document. Veuillez solliciter un nouveau code."
+        "Aucun code OTP actif n'a été demandé pour ce document. Veuillez solliciter un nouveau code.",
       );
     }
 
@@ -444,16 +432,14 @@ export class SignaturesService {
     const now = new Date();
     if (session.expires_at.getTime() < now.getTime()) {
       await this.otpRepo.consumeSession(session.id);
-      throw new ValidationError(
-        "Le code OTP a expiré. Veuillez solliciter un nouveau code."
-      );
+      throw new ValidationError('Le code OTP a expiré. Veuillez solliciter un nouveau code.');
     }
 
     // 3. Contrôle du nombre maximal de tentatives déjà atteint
     if (session.attempts_count >= session.max_attempts) {
       await this.otpRepo.consumeSession(session.id);
       throw new ValidationError(
-        `Le nombre maximal de tentatives (${session.max_attempts}) a été atteint. Ce code a été révoqué, veuillez en solliciter un nouveau.`
+        `Le nombre maximal de tentatives (${session.max_attempts}) a été atteint. Ce code a été révoqué, veuillez en solliciter un nouveau.`,
       );
     }
 
@@ -466,13 +452,11 @@ export class SignaturesService {
       if (remaining <= 0) {
         await this.otpRepo.consumeSession(session.id);
         throw new ValidationError(
-          `Code OTP incorrect. Le nombre maximal de ${session.max_attempts} tentatives est atteint. Ce code a été invalidé, veuillez en solliciter un nouveau.`
+          `Code OTP incorrect. Le nombre maximal de ${session.max_attempts} tentatives est atteint. Ce code a été invalidé, veuillez en solliciter un nouveau.`,
         );
       }
 
-      throw new ValidationError(
-        `Code OTP incorrect. Il vous reste ${remaining} tentative(s).`
-      );
+      throw new ValidationError(`Code OTP incorrect. Il vous reste ${remaining} tentative(s).`);
     }
 
     // 5. Code valide : consommation immédiate de la session (usage unique strict)
@@ -502,7 +486,7 @@ export class SignaturesService {
           signatureHash: created.signature_hash,
           methodeSignature: created.methode_signature,
         },
-      }
+      },
     );
 
     return created;
@@ -518,7 +502,7 @@ export class SignaturesService {
   async createTraceSignature(
     input: CreateTraceSignatureServiceInput,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<SignatureEntity> {
     // 1. Validation commune des droits et de l'état du document
     const { document, effectiveRole } = await this.validateSignerAndDocument({
@@ -612,7 +596,7 @@ export class SignaturesService {
           traceDocumentId: traceDoc.id,
           storageUri: uploadResult.storageUri,
         },
-      }
+      },
     );
 
     return created;
@@ -625,7 +609,7 @@ export class SignaturesService {
   async listDocumentSignatures(
     documentId: string,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<SignatureEntity[]> {
     if (!user) {
       throw new UnauthorizedError('Authentification requise pour consulter les signatures.');
@@ -643,7 +627,7 @@ export class SignaturesService {
 
     if (!isManager && document.uploader_user_id && document.uploader_user_id !== user.sub) {
       throw new ForbiddenError(
-        "Vous n'êtes pas autorisé à consulter les signatures de ce document."
+        "Vous n'êtes pas autorisé à consulter les signatures de ce document.",
       );
     }
 

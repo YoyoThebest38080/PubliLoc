@@ -22,7 +22,11 @@ import {
   updateRoomPhotoSchema,
   reorderRoomPhotosSchema,
 } from './rooms.schemas';
-import { requireGestionnaire, requireAdministrateur, authenticate } from '../../middlewares/auth.middleware';
+import {
+  requireGestionnaire,
+  requireAdministrateur,
+  authenticate,
+} from '../../middlewares/auth.middleware';
 import { validateRequestBody, validateQueryParams } from '../../middlewares/validation.middleware';
 import {
   getOrCreateCorrelationId,
@@ -31,7 +35,9 @@ import {
 import { handleControllerError } from '../../middlewares/error.middleware';
 import { USER_ROLES } from '../auth/auth.types';
 
-type RouteContext = { params: Promise<{ id?: string; photoId?: string }> | { id?: string; photoId?: string } };
+type RouteContext = {
+  params: Promise<{ id?: string; photoId?: string }> | { id?: string; photoId?: string };
+};
 
 export class RoomsController {
   constructor(private service: RoomsService = roomsService) {}
@@ -127,7 +133,7 @@ export class RoomsController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de salle requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -162,7 +168,7 @@ export class RoomsController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de salle requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -209,7 +215,7 @@ export class RoomsController {
           success: true,
           data: newRoom,
         },
-        { status: 201 }
+        { status: 201 },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -234,7 +240,7 @@ export class RoomsController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de salle requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -271,7 +277,7 @@ export class RoomsController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de salle requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -306,7 +312,7 @@ export class RoomsController {
       if (!roomId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de salle requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -340,7 +346,7 @@ export class RoomsController {
       if (!roomId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de salle requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -355,7 +361,7 @@ export class RoomsController {
           success: true,
           data: photo,
         },
-        { status: 201 }
+        { status: 201 },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -381,7 +387,7 @@ export class RoomsController {
       if (!roomId || !photoId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiants de salle et de photo requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -419,7 +425,7 @@ export class RoomsController {
       if (!roomId || !photoId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiants de salle et de photo requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -456,7 +462,7 @@ export class RoomsController {
       if (!roomId || !photoId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiants de salle et de photo requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -491,7 +497,7 @@ export class RoomsController {
       if (!roomId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de salle requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 

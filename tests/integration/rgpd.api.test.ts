@@ -57,7 +57,7 @@ describe('RGPD Module API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
     // 2. Sauvegarde de la configuration initiale de commune_config (id = 1)
     const configRes = await query<{ rgpd_duree_conservation_annees: number }>(
-      `SELECT rgpd_duree_conservation_annees FROM commune_config WHERE id = 1 LIMIT 1;`
+      `SELECT rgpd_duree_conservation_annees FROM commune_config WHERE id = 1 LIMIT 1;`,
     );
     if (configRes.rows.length > 0 && configRes.rows[0].rgpd_duree_conservation_annees !== null) {
       originalRetentionYears = configRes.rows[0].rgpd_duree_conservation_annees;
@@ -68,7 +68,7 @@ describe('RGPD Module API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [adminEmail, USER_ROLES.ADMINISTRATEUR]
+      [adminEmail, USER_ROLES.ADMINISTRATEUR],
     );
     adminUserId = adminRes.rows[0].id;
     createdUserIds.push(adminUserId);
@@ -84,7 +84,7 @@ describe('RGPD Module API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [gestEmail, USER_ROLES.GESTIONNAIRE]
+      [gestEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestUserId = gestRes.rows[0].id;
     createdUserIds.push(gestUserId);
@@ -100,7 +100,7 @@ describe('RGPD Module API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -122,10 +122,9 @@ describe('RGPD Module API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
     // Restauration de la durée de rétention initiale
     try {
-      await query(
-        `UPDATE commune_config SET rgpd_duree_conservation_annees = $1 WHERE id = 1;`,
-        [originalRetentionYears]
-      );
+      await query(`UPDATE commune_config SET rgpd_duree_conservation_annees = $1 WHERE id = 1;`, [
+        originalRetentionYears,
+      ]);
     } catch {
       // Ignorer si la table n'est pas accessible
     }

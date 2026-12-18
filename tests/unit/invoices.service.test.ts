@@ -24,11 +24,7 @@ import {
   INVOICE_STATUSES,
   INVOICE_TYPES,
 } from '../../src/backend/modules/invoices/invoices.types';
-import {
-  BadRequestError,
-  ForbiddenError,
-  NotFoundError,
-} from '../../src/backend/errors/app-error';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../../src/backend/errors/app-error';
 import { JwtUserPayload, USER_ROLES } from '../../src/backend/modules/auth/auth.types';
 
 describe('InvoicesService Unit Tests', () => {
@@ -130,7 +126,7 @@ describe('InvoicesService Unit Tests', () => {
           dateEmission: '2026-09-15',
           dateEcheance: '2026-10-15',
         },
-        managerUser
+        managerUser,
       );
 
       assert.strictEqual(invoice.reference, 'FAC-2026-000001');
@@ -156,18 +152,18 @@ describe('InvoicesService Unit Tests', () => {
               dateEmission: '2026-09-15',
               dateEcheance: '2026-10-15',
             },
-            managerUser
+            managerUser,
           );
         },
         (err: any) => {
           assert(err instanceof NotFoundError);
           assert(err.message.includes("n'existe pas"));
           return true;
-        }
+        },
       );
     });
 
-    it('doit rejeter la création si la réservation n\'est pas au statut VALIDEE', async () => {
+    it("doit rejeter la création si la réservation n'est pas au statut VALIDEE", async () => {
       const mockRepo = createMockRepo();
       const mockFindReservation = async () => ({
         id: 'res-uuid-1',
@@ -190,7 +186,7 @@ describe('InvoicesService Unit Tests', () => {
               dateEmission: '2026-09-15',
               dateEcheance: '2026-10-15',
             },
-            managerUser
+            managerUser,
           );
         },
         (err: any) => {
@@ -198,7 +194,7 @@ describe('InvoicesService Unit Tests', () => {
           assert(err.message.includes('EN_ATTENTE_INSTRUCTION'));
           assert(err.message.includes('VALIDEE'));
           return true;
-        }
+        },
       );
     });
 
@@ -225,14 +221,14 @@ describe('InvoicesService Unit Tests', () => {
               dateEmission: '2026-09-15',
               dateEcheance: '2026-10-15',
             },
-            managerUser
+            managerUser,
           );
         },
         (err: any) => {
           assert(err instanceof BadRequestError);
           assert(err.message.includes('Incohérence des montants'));
           return true;
-        }
+        },
       );
     });
 
@@ -257,13 +253,13 @@ describe('InvoicesService Unit Tests', () => {
           dateEmission: '2026-09-15',
           dateEcheance: '2026-10-15',
         },
-        managerUser
+        managerUser,
       );
 
       assert.strictEqual(invoice.montant_ttc_centimes, 12001);
     });
 
-    it('doit rejeter si la date d\'échéance est antérieure ou égale à la date d\'émission', async () => {
+    it("doit rejeter si la date d'échéance est antérieure ou égale à la date d'émission", async () => {
       const mockRepo = createMockRepo();
       const mockFindReservation = async () => ({
         id: 'res-uuid-1',
@@ -286,14 +282,14 @@ describe('InvoicesService Unit Tests', () => {
               dateEmission: '2026-09-15',
               dateEcheance: '2026-09-10', // Antérieure !
             },
-            managerUser
+            managerUser,
           );
         },
         (err: any) => {
           assert(err instanceof BadRequestError);
           assert(err.message.includes('postérieure'));
           return true;
-        }
+        },
       );
     });
   });
@@ -318,7 +314,7 @@ describe('InvoicesService Unit Tests', () => {
       assert.strictEqual(list.length, 1);
     });
 
-    it('un GESTIONNAIRE a un accès complet à l\'ensemble des factures', async () => {
+    it("un GESTIONNAIRE a un accès complet à l'ensemble des factures", async () => {
       let getAllCalled = false;
       const mockRepo = createMockRepo({
         getAllInvoices: async () => {
@@ -342,7 +338,7 @@ describe('InvoicesService Unit Tests', () => {
       assert.strictEqual(invoice.id, sampleInvoice.id);
     });
 
-    it('un CITOYEN tiers reçoit un 403 Forbidden lorsqu\'il tente d\'accéder à la facture d\'un autre usager', async () => {
+    it("un CITOYEN tiers reçoit un 403 Forbidden lorsqu'il tente d'accéder à la facture d'un autre usager", async () => {
       const mockRepo = createMockRepo();
       const service = new InvoicesService(mockRepo);
 
@@ -355,11 +351,11 @@ describe('InvoicesService Unit Tests', () => {
           assert(err.statusCode === 403);
           assert(err.message.includes('Accès refusé'));
           return true;
-        }
+        },
       );
     });
 
-    it('un GESTIONNAIRE peut consulter la facture de n\'importe quel usager', async () => {
+    it("un GESTIONNAIRE peut consulter la facture de n'importe quel usager", async () => {
       const mockRepo = createMockRepo();
       const service = new InvoicesService(mockRepo);
 
@@ -368,7 +364,7 @@ describe('InvoicesService Unit Tests', () => {
     });
   });
 
-  describe('3. Annulation d\'une facture (annulerFacture)', () => {
+  describe("3. Annulation d'une facture (annulerFacture)", () => {
     it('doit annuler avec succès une facture existante au statut EMISE', async () => {
       let updatedStatus = '';
       const mockRepo = createMockRepo({
@@ -388,7 +384,7 @@ describe('InvoicesService Unit Tests', () => {
       assert.strictEqual(cancelled.statut, INVOICE_STATUSES.ANNULEE);
     });
 
-    it('doit rejeter l\'annulation si la facture est déjà annulée', async () => {
+    it("doit rejeter l'annulation si la facture est déjà annulée", async () => {
       const mockRepo = createMockRepo({
         getInvoiceById: async () => ({
           ...sampleInvoice,
@@ -406,7 +402,7 @@ describe('InvoicesService Unit Tests', () => {
           assert(err instanceof BadRequestError);
           assert(err.message.includes('déjà annulée'));
           return true;
-        }
+        },
       );
     });
   });

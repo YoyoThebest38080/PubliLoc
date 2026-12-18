@@ -49,27 +49,36 @@ export async function runPostgreSqlIntegrityTests(): Promise<IntegrityTestResult
     `);
     const equipId = equipRes.rows[0].id;
 
-    const res1 = await client.query<{ id: string }>(`
+    const res1 = await client.query<{ id: string }>(
+      `
       INSERT INTO reservations (user_id, reference, titre_evenement, nature_evenement, statut)
       VALUES ($1, 'RES-AUDIT-001', 'Réservation Audit 1', 'REUNION', 'VALIDEE')
       RETURNING id;
-    `, [userId]);
+    `,
+      [userId],
+    );
     const resId1 = res1.rows[0].id;
 
-    const res2 = await client.query<{ id: string }>(`
+    const res2 = await client.query<{ id: string }>(
+      `
       INSERT INTO reservations (user_id, reference, titre_evenement, nature_evenement, statut)
       VALUES ($1, 'RES-AUDIT-002', 'Réservation Audit 2', 'REUNION', 'EN_ATTENTE_INSTRUCTION')
       RETURNING id;
-    `, [userId]);
+    `,
+      [userId],
+    );
     const resId2 = res2.rows[0].id;
 
     // TEST 1: impossible d'insérer une réservation de salle avec date_fin <= date_debut
     await client.query('SAVEPOINT sp_test1');
     try {
-      await client.query(`
+      await client.query(
+        `
         INSERT INTO reservation_rooms (reservation_id, room_id, date_debut, date_fin, statut_creneau, prix_ttc_centimes)
         VALUES ($1, $2, '2026-10-10 14:00:00+02', '2026-10-10 12:00:00+02', 'CONFIRME', 10000)
-      `, [resId1, roomId]);
+      `,
+        [resId1, roomId],
+      );
       await client.query('RELEASE SAVEPOINT sp_test1');
       results.push({
         name: 'Date fin > Date début',
@@ -89,18 +98,24 @@ export async function runPostgreSqlIntegrityTests(): Promise<IntegrityTestResult
     }
 
     // Insert valid confirmed slot 10:00 to 18:00
-    await client.query(`
+    await client.query(
+      `
       INSERT INTO reservation_rooms (reservation_id, room_id, date_debut, date_fin, statut_creneau, prix_ttc_centimes)
       VALUES ($1, $2, '2026-10-10 10:00:00+02', '2026-10-10 18:00:00+02', 'CONFIRME', 10000)
-    `, [resId1, roomId]);
+    `,
+      [resId1, roomId],
+    );
 
     // TEST 2: impossible d'avoir deux réservations CONFIRME chevauchantes pour une même salle (GiST)
     await client.query('SAVEPOINT sp_test2');
     try {
-      await client.query(`
+      await client.query(
+        `
         INSERT INTO reservation_rooms (reservation_id, room_id, date_debut, date_fin, statut_creneau, prix_ttc_centimes)
         VALUES ($1, $2, '2026-10-10 14:00:00+02', '2026-10-10 20:00:00+02', 'CONFIRME', 10000)
-      `, [resId2, roomId]);
+      `,
+        [resId2, roomId],
+      );
       await client.query('RELEASE SAVEPOINT sp_test2');
       results.push({
         name: 'Anti-chevauchement GiST (CONFIRME)',
@@ -121,10 +136,13 @@ export async function runPostgreSqlIntegrityTests(): Promise<IntegrityTestResult
 
     // TEST 3: possible d'avoir deux demandes EN_ATTENTE sur le même créneau
     try {
-      await client.query(`
+      await client.query(
+        `
         INSERT INTO reservation_rooms (reservation_id, room_id, date_debut, date_fin, statut_creneau, prix_ttc_centimes)
         VALUES ($1, $2, '2026-10-10 14:00:00+02', '2026-10-10 16:00:00+02', 'EN_ATTENTE', 10000)
-      `, [resId2, roomId]);
+      `,
+        [resId2, roomId],
+      );
       results.push({
         name: 'Multi-demandes EN_ATTENTE concurrentes',
         passed: true,
@@ -143,10 +161,13 @@ export async function runPostgreSqlIntegrityTests(): Promise<IntegrityTestResult
     // TEST 4: impossible de retenir une caution supérieure au montant déposé
     await client.query('SAVEPOINT sp_test4');
     try {
-      await client.query(`
+      await client.query(
+        `
         INSERT INTO deposits (reservation_id, reference, type_caution, type_depot, montant_exige_centimes, montant_depose_centimes, montant_retenu_centimes, statut)
         VALUES ($1, 'DEP-AUDIT-001', 'GLOBALE', 'CHEQUE_CAUTION', 50000, 50000, 60000, 'RETENU_TOTALEMENT')
-      `, [resId1]);
+      `,
+        [resId1],
+      );
       await client.query('RELEASE SAVEPOINT sp_test4');
       results.push({
         name: 'Plafond retenue caution',
@@ -168,10 +189,13 @@ export async function runPostgreSqlIntegrityTests(): Promise<IntegrityTestResult
     // TEST 5: impossible d'immobiliser plus de matériel que le stock (Trigger maintenance)
     await client.query('SAVEPOINT sp_test5');
     try {
-      await client.query(`
+      await client.query(
+        `
         INSERT INTO equipment_maintenances (equipment_id, quantite, motif, date_debut)
         VALUES ($1, 5, 'Révision test', CURRENT_TIMESTAMP)
-      `, [equipId]);
+      `,
+        [equipId],
+      );
       await client.query('RELEASE SAVEPOINT sp_test5');
       results.push({
         name: 'Plafond stock maintenance matériel',
@@ -191,17 +215,23 @@ export async function runPostgreSqlIntegrityTests(): Promise<IntegrityTestResult
     }
 
     // TEST 6: impossible d'avoir deux états des lieux entrants pour la même réservation
-    await client.query(`
+    await client.query(
+      `
       INSERT INTO inventories (reservation_id, type, statut, agent_user_id, usager_present_nom)
       VALUES ($1, 'ENTRANT', 'BROUILLON', $2, 'Jean Dupont')
-    `, [resId1, agentId]);
+    `,
+      [resId1, agentId],
+    );
 
     await client.query('SAVEPOINT sp_test6');
     try {
-      await client.query(`
+      await client.query(
+        `
         INSERT INTO inventories (reservation_id, type, statut, agent_user_id, usager_present_nom)
         VALUES ($1, 'ENTRANT', 'BROUILLON', $2, 'Jean Dupont')
-      `, [resId1, agentId]);
+      `,
+        [resId1, agentId],
+      );
       await client.query('RELEASE SAVEPOINT sp_test6');
       results.push({
         name: 'Unicité état des lieux entrant',
@@ -221,17 +251,23 @@ export async function runPostgreSqlIntegrityTests(): Promise<IntegrityTestResult
     }
 
     // TEST 7: impossible d'avoir deux états des lieux sortants pour la même réservation
-    await client.query(`
+    await client.query(
+      `
       INSERT INTO inventories (reservation_id, type, statut, agent_user_id, usager_present_nom)
       VALUES ($1, 'SORTANT', 'BROUILLON', $2, 'Jean Dupont')
-    `, [resId1, agentId]);
+    `,
+      [resId1, agentId],
+    );
 
     await client.query('SAVEPOINT sp_test7');
     try {
-      await client.query(`
+      await client.query(
+        `
         INSERT INTO inventories (reservation_id, type, statut, agent_user_id, usager_present_nom)
         VALUES ($1, 'SORTANT', 'BROUILLON', $2, 'Jean Dupont')
-      `, [resId1, agentId]);
+      `,
+        [resId1, agentId],
+      );
       await client.query('RELEASE SAVEPOINT sp_test7');
       results.push({
         name: 'Unicité état des lieux sortant',
@@ -266,12 +302,14 @@ export async function runPostgreSqlIntegrityTests(): Promise<IntegrityTestResult
       const msg = err instanceof Error ? err.message : String(err);
       results.push({
         name: 'Protection des thèmes institutionnels',
-        passed: msg.includes('thèmes institutionnels') || msg.includes('protégés') || msg.includes('violates foreign key'),
+        passed:
+          msg.includes('thèmes institutionnels') ||
+          msg.includes('protégés') ||
+          msg.includes('violates foreign key'),
         expectedBehavior: 'Rejet par trigger / contrainte de protection',
         observedResult: `Rejeté avec succès: ${msg.split('\n')[0]}`,
       });
     }
-
   } catch (globalErr) {
     logger.error('Unexpected error during integrity tests execution', {
       context: 'DatabaseIntegrityTests',

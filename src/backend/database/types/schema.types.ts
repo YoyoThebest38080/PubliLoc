@@ -192,12 +192,7 @@ export interface DbTariffSeason {
   actif: boolean;
 }
 
-export type RoomTariffUnit =
-  | 'HEURE'
-  | 'DEMI_JOURNEE'
-  | 'JOURNEE'
-  | 'WEEKEND'
-  | 'FORFAIT_EVENEMENT';
+export type RoomTariffUnit = 'HEURE' | 'DEMI_JOURNEE' | 'JOURNEE' | 'WEEKEND' | 'FORFAIT_EVENEMENT';
 
 export interface DbRoomTariff {
   id: string; // UUID
@@ -238,13 +233,7 @@ export interface DbEquipmentTariff {
 // ----------------------------------------------------------------------------
 
 export type EventNature =
-  | 'MARIAGE'
-  | 'ANNIVERSAIRE'
-  | 'SPECTACLE'
-  | 'REUNION'
-  | 'CONGRES'
-  | 'FESTIVITE'
-  | 'AUTRE';
+  'MARIAGE' | 'ANNIVERSAIRE' | 'SPECTACLE' | 'REUNION' | 'CONGRES' | 'FESTIVITE' | 'AUTRE';
 
 export type ReservationStatus =
   | 'BROUILLON'
@@ -260,11 +249,7 @@ export type SlotStatus = 'EN_ATTENTE' | 'OPTION_TEMPORAIRE' | 'CONFIRME' | 'ANNU
 
 export type PaymentStatus = 'EN_ATTENTE' | 'ACOMPTE_REGLE' | 'SOLDE_REGLE' | 'REMBOURSE';
 export type DepositStatus =
-  | 'NON_DEPOSEE'
-  | 'RECUE_VALIDE'
-  | 'RESTITUEE'
-  | 'ENCAISSEE_PARTIEL'
-  | 'ENCAISSEE_TOTAL';
+  'NON_DEPOSEE' | 'RECUE_VALIDE' | 'RESTITUEE' | 'ENCAISSEE_PARTIEL' | 'ENCAISSEE_TOTAL';
 
 export interface DbReservation {
   id: string; // UUID
@@ -380,11 +365,7 @@ export interface DbPayment {
 export type DepositScope = 'GLOBALE' | 'SALLE' | 'EQUIPEMENT' | 'MENAGE_ET_CLEFS';
 export type DepositType = 'CHEQUE_CAUTION' | 'PRE_AUTORISATION_CB' | 'VIREMENT_SEQUESTRE';
 export type DepositHoldStatus =
-  | 'EN_ATTENTE'
-  | 'RECU_VALIDE'
-  | 'RESTITUE'
-  | 'RETENU_PARTIELLEMENT'
-  | 'RETENU_TOTALEMENT';
+  'EN_ATTENTE' | 'RECU_VALIDE' | 'RESTITUE' | 'RETENU_PARTIELLEMENT' | 'RETENU_TOTALEMENT';
 
 export interface DbDeposit {
   id: string; // UUID
@@ -415,10 +396,7 @@ export interface DbDeposit {
 
 export type InventoryType = 'ENTRANT' | 'SORTANT';
 export type InventoryStatus =
-  | 'BROUILLON'
-  | 'SIGNE_CONFORME'
-  | 'SIGNE_AVEC_RESERVES'
-  | 'REFUSE_PAR_USAGER';
+  'BROUILLON' | 'SIGNE_CONFORME' | 'SIGNE_AVEC_RESERVES' | 'REFUSE_PAR_USAGER';
 
 export interface DbInventory {
   id: string; // UUID
@@ -437,19 +415,10 @@ export interface DbInventory {
 }
 
 export type InventoryItemCategory =
-  | 'SALLE'
-  | 'MOBILIER'
-  | 'EQUIPEMENT'
-  | 'SECURITE_ET_ACCES'
-  | 'PROPRETE';
+  'SALLE' | 'MOBILIER' | 'EQUIPEMENT' | 'SECURITE_ET_ACCES' | 'PROPRETE';
 
 export type InventoryItemCondition =
-  | 'BON_ETAT'
-  | 'ETAT_USAGE'
-  | 'MAUVAIS_ETAT'
-  | 'DEGRADE'
-  | 'ABSENT'
-  | 'NON_APPLICABLE';
+  'BON_ETAT' | 'ETAT_USAGE' | 'MAUVAIS_ETAT' | 'DEGRADE' | 'ABSENT' | 'NON_APPLICABLE';
 
 export interface DbInventoryItem {
   id: string; // UUID

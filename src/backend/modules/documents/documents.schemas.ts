@@ -78,7 +78,7 @@ export const createDocumentSchema = z.object({
     .positive('La taille en octets doit être strictement supérieure à 0')
     .max(
       MAX_DOCUMENT_FILE_SIZE_BYTES,
-      `La taille du document ne peut excéder 10 Mo (${MAX_DOCUMENT_FILE_SIZE_BYTES} octets)`
+      `La taille du document ne peut excéder 10 Mo (${MAX_DOCUMENT_FILE_SIZE_BYTES} octets)`,
     ),
   checksum_sha256: z
     .string()

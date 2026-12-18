@@ -35,7 +35,7 @@ const SEVEN_DAYS_SECONDS = 7 * 24 * 60 * 60;
 export class AuthController {
   constructor(
     private service: AuthService = authService,
-    private mfa: MfaService = mfaService
+    private mfa: MfaService = mfaService,
   ) {}
 
   /**
@@ -87,7 +87,7 @@ export class AuthController {
           success: true,
           data: authResult,
         },
-        { status: 201 }
+        { status: 201 },
       );
 
       if (authResult.token) {
@@ -144,7 +144,7 @@ export class AuthController {
             message: 'Ressource introuvable',
           },
         },
-        { status: 404 }
+        { status: 404 },
       );
       return withCorrelationHeader(response, correlationId);
     }
@@ -187,7 +187,7 @@ export class AuthController {
       const authResult = await this.service.completeMfaLogin(
         input.mfaTicket,
         input.code,
-        correlationId
+        correlationId,
       );
 
       const response = NextResponse.json({
@@ -427,7 +427,10 @@ export class AuthController {
       response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
       response.headers.set('Pragma', 'no-cache');
       response.headers.set('Expires', '0');
-      response.headers.set('Content-Disposition', `attachment; filename="export-rgpd-${authUser.sub}.json"`);
+      response.headers.set(
+        'Content-Disposition',
+        `attachment; filename="export-rgpd-${authUser.sub}.json"`,
+      );
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {

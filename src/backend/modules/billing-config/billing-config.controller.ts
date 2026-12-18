@@ -11,10 +11,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  BillingConfigService,
-  billingConfigService,
-} from './billing-config.service';
+import { BillingConfigService, billingConfigService } from './billing-config.service';
 import { requireAdministrateur } from '../../middlewares/auth.middleware';
 import {
   getOrCreateCorrelationId,
@@ -24,9 +21,7 @@ import { handleControllerError } from '../../middlewares/error.middleware';
 import { ValidationError } from '../../errors/app-error';
 
 export class BillingConfigController {
-  constructor(
-    private service: BillingConfigService = billingConfigService
-  ) {}
+  constructor(private service: BillingConfigService = billingConfigService) {}
 
   /**
    * GET /api/billing-config
@@ -55,11 +50,7 @@ export class BillingConfigController {
       const response = NextResponse.json(responsePayload);
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'BillingConfigController.getConfig'
-      );
+      return handleControllerError(error, correlationId, 'BillingConfigController.getConfig');
     }
   }
 
@@ -90,15 +81,12 @@ export class BillingConfigController {
       const userAgent = req.headers.get('user-agent') || 'Unknown';
 
       // 3. Exécution métier
-      const result = await this.service.updateBillingConfig(
-        body as Record<string, unknown>,
-        {
-          adminUser,
-          correlationId,
-          ipAddress,
-          userAgent,
-        }
-      );
+      const result = await this.service.updateBillingConfig(body as Record<string, unknown>, {
+        adminUser,
+        correlationId,
+        ipAddress,
+        userAgent,
+      });
 
       const responsePayload: Record<string, unknown> = {
         success: true,
@@ -113,11 +101,7 @@ export class BillingConfigController {
       const response = NextResponse.json(responsePayload);
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'BillingConfigController.updateConfig'
-      );
+      return handleControllerError(error, correlationId, 'BillingConfigController.updateConfig');
     }
   }
 }

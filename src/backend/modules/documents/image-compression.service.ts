@@ -57,7 +57,7 @@ export class ImageCompressionService {
     buffer: Buffer,
     mimeType: string,
     filename?: string,
-    options?: ImageCompressionOptions
+    options?: ImageCompressionOptions,
   ): Promise<ImageCompressionResult> {
     const maxBytes = options?.maxSizeBytes ?? MAX_IMAGE_SIZE_BYTES;
 
@@ -90,9 +90,7 @@ export class ImageCompressionService {
     try {
       meta = await sharp(buffer).metadata();
     } catch {
-      throw new ValidationError(
-        "Le fichier image téléversé est invalide ou corrompu."
-      );
+      throw new ValidationError('Le fichier image téléversé est invalide ou corrompu.');
     }
 
     const format = meta.format;
@@ -103,25 +101,21 @@ export class ImageCompressionService {
     // Gestion spécifique des formats non compressibles ou vectoriels
     if (format === 'svg') {
       throw new ValidationError(
-        "Les images vectorielles SVG dépassant 2 Mo ne peuvent pas être recompressées automatiquement."
+        'Les images vectorielles SVG dépassant 2 Mo ne peuvent pas être recompressées automatiquement.',
       );
     }
 
     const supportedFormats = ['jpeg', 'png', 'webp', 'tiff'];
     if (!supportedFormats.includes(format)) {
       throw new ValidationError(
-        `Le format d'image "${format}" n'est pas pris en charge pour la recompression automatique.`
+        `Le format d'image "${format}" n'est pas pris en charge pour la recompression automatique.`,
       );
     }
 
     const origW = meta.width ?? 0;
     const origH = meta.height ?? 0;
 
-    const encodeWithParams = async (
-      w?: number,
-      h?: number,
-      q: number = 80
-    ): Promise<Buffer> => {
+    const encodeWithParams = async (w?: number, h?: number, q: number = 80): Promise<Buffer> => {
       let pipeline = sharp(buffer).rotate();
       if (w && h) {
         pipeline = pipeline.resize(w, h, { fit: 'inside', withoutEnlargement: true });
@@ -143,7 +137,7 @@ export class ImageCompressionService {
 
     // --- Étape 1 : Réduction de la qualité d'encodage à résolution d'origine (100%) ---
     const qualitySteps = [85, 75, 65, 55, minQuality].filter(
-      (q, idx, arr) => q >= minQuality && arr.indexOf(q) === idx
+      (q, idx, arr) => q >= minQuality && arr.indexOf(q) === idx,
     );
 
     for (const q of qualitySteps) {
@@ -175,7 +169,7 @@ export class ImageCompressionService {
     }
 
     // --- Étape 2 : Redimensionnement progressif + qualité si la qualité seule ne suffit pas ---
-    const scaleSteps = [0.85, 0.70, 0.55, 0.40];
+    const scaleSteps = [0.85, 0.7, 0.55, 0.4];
 
     for (const scale of scaleSteps) {
       if (scale < minScaleFactor) break;
@@ -202,7 +196,7 @@ export class ImageCompressionService {
       }
 
       const scaledQualities = [75, 60, minQuality].filter(
-        (q, idx, arr) => q >= minQuality && arr.indexOf(q) === idx
+        (q, idx, arr) => q >= minQuality && arr.indexOf(q) === idx,
       );
 
       for (const q of scaledQualities) {
@@ -241,20 +235,23 @@ export class ImageCompressionService {
     }
 
     // --- Étape 3 : Cas limite — Impossible de ramener sous 2 Mo dans des conditions raisonnables ---
-    logger.warn("Rejet de l'image : impossible de ramener sous 2 Mo dans des conditions raisonnables", {
-      context: 'ImageCompressionService.compressIfNeeded',
-      correlationId: options?.correlationId,
-      meta: {
-        filename,
-        originalSizeBytes: buffer.length,
-        maxSizeBytes: maxBytes,
-        minQuality,
-        minDimension,
+    logger.warn(
+      "Rejet de l'image : impossible de ramener sous 2 Mo dans des conditions raisonnables",
+      {
+        context: 'ImageCompressionService.compressIfNeeded',
+        correlationId: options?.correlationId,
+        meta: {
+          filename,
+          originalSizeBytes: buffer.length,
+          maxSizeBytes: maxBytes,
+          minQuality,
+          minDimension,
+        },
       },
-    });
+    );
 
     throw new ValidationError(
-      "L'image dépasse la limite de 2 Mo et ne peut pas être compressée sous ce seuil sans dégradation excessive de sa lisibilité ou de ses dimensions (inutilisable comme pièce justificative ou preuve)."
+      "L'image dépasse la limite de 2 Mo et ne peut pas être compressée sous ce seuil sans dégradation excessive de sa lisibilité ou de ses dimensions (inutilisable comme pièce justificative ou preuve).",
     );
   }
 }

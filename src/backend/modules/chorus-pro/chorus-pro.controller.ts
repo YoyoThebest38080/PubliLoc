@@ -45,10 +45,7 @@ export class ChorusProController {
    * POST /api/invoices/:id/chorus-pro/transmit
    * Dépôt de la facture auprès de Chorus Pro
    */
-  async transmitInvoice(
-    req: NextRequest,
-    context: RouteContext
-  ): Promise<NextResponse> {
+  async transmitInvoice(req: NextRequest, context: RouteContext): Promise<NextResponse> {
     const correlationId = getOrCreateCorrelationId(req);
 
     try {
@@ -67,32 +64,24 @@ export class ChorusProController {
         throw new BadRequestError(firstError);
       }
 
-      const result = await this.service.transmitInvoice(
-        invoiceId,
-        user,
-        {
-          destinataireSiret: parsed.data.destinataire_siret || undefined,
-          codeServiceExecutant: parsed.data.code_service_executant || undefined,
-          commentaire: parsed.data.commentaire || undefined,
-          correlationId,
-        }
-      );
+      const result = await this.service.transmitInvoice(invoiceId, user, {
+        destinataireSiret: parsed.data.destinataire_siret || undefined,
+        codeServiceExecutant: parsed.data.code_service_executant || undefined,
+        commentaire: parsed.data.commentaire || undefined,
+        correlationId,
+      });
 
       const response = NextResponse.json(
         {
           success: true,
           data: result,
         },
-        { status: HttpStatus.OK }
+        { status: HttpStatus.OK },
       );
 
       return withCorrelationHeader(response, correlationId);
     } catch (error) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'ChorusProController.transmitInvoice'
-      );
+      return handleControllerError(error, correlationId, 'ChorusProController.transmitInvoice');
     }
   }
 
@@ -100,10 +89,7 @@ export class ChorusProController {
    * POST /api/invoices/:id/chorus-pro/sync
    * Actualisation du statut de traitement auprès de Chorus Pro
    */
-  async syncStatus(
-    req: NextRequest,
-    context: RouteContext
-  ): Promise<NextResponse> {
+  async syncStatus(req: NextRequest, context: RouteContext): Promise<NextResponse> {
     const correlationId = getOrCreateCorrelationId(req);
 
     try {
@@ -124,16 +110,12 @@ export class ChorusProController {
           success: true,
           data: result,
         },
-        { status: HttpStatus.OK }
+        { status: HttpStatus.OK },
       );
 
       return withCorrelationHeader(response, correlationId);
     } catch (error) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'ChorusProController.syncStatus'
-      );
+      return handleControllerError(error, correlationId, 'ChorusProController.syncStatus');
     }
   }
 
@@ -141,10 +123,7 @@ export class ChorusProController {
    * GET /api/invoices/:id/chorus-pro/status
    * Consultation du statut et de l'historique
    */
-  async getStatus(
-    req: NextRequest,
-    context: RouteContext
-  ): Promise<NextResponse> {
+  async getStatus(req: NextRequest, context: RouteContext): Promise<NextResponse> {
     const correlationId = getOrCreateCorrelationId(req);
 
     try {
@@ -167,16 +146,12 @@ export class ChorusProController {
           success: true,
           data: result,
         },
-        { status: HttpStatus.OK }
+        { status: HttpStatus.OK },
       );
 
       return withCorrelationHeader(response, correlationId);
     } catch (error) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'ChorusProController.getStatus'
-      );
+      return handleControllerError(error, correlationId, 'ChorusProController.getStatus');
     }
   }
 
@@ -184,10 +159,7 @@ export class ChorusProController {
    * GET /api/invoices/:id/chorus-pro/xml
    * Téléchargement du XML Factur-X conforme EN 16931
    */
-  async getXml(
-    req: NextRequest,
-    context: RouteContext
-  ): Promise<NextResponse> {
+  async getXml(req: NextRequest, context: RouteContext): Promise<NextResponse> {
     const correlationId = getOrCreateCorrelationId(req);
 
     try {
@@ -203,10 +175,7 @@ export class ChorusProController {
         throw new BadRequestError("L'identifiant de la facture est requis.");
       }
 
-      const { reference, xml } = await this.service.getInvoiceFacturxXml(
-        invoiceId,
-        user
-      );
+      const { reference, xml } = await this.service.getInvoiceFacturxXml(invoiceId, user);
 
       return new NextResponse(xml, {
         status: HttpStatus.OK,
@@ -217,11 +186,7 @@ export class ChorusProController {
         },
       });
     } catch (error) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'ChorusProController.getXml'
-      );
+      return handleControllerError(error, correlationId, 'ChorusProController.getXml');
     }
   }
 }

@@ -13,7 +13,10 @@
 
 import { describe, it, after } from 'node:test';
 import assert from 'node:assert';
-import { LogNotificationSender, logNotificationSender } from '../../src/backend/services/notifications/log.notification';
+import {
+  LogNotificationSender,
+  logNotificationSender,
+} from '../../src/backend/services/notifications/log.notification';
 import {
   createNotificationSender,
   getNotificationSender,
@@ -69,7 +72,7 @@ describe('Notification Infrastructure & Factory Unit Tests', () => {
           assert.strictEqual((err as AppError).code, 'UNSUPPORTED_NOTIFICATION_PROVIDER');
           assert.strictEqual((err as AppError).statusCode, 500);
           return true;
-        }
+        },
       );
     });
 
@@ -81,7 +84,9 @@ describe('Notification Infrastructure & Factory Unit Tests', () => {
 });
 
 describe('NotificationConfigService Unit Tests', () => {
-  const createMockRepo = (overrides?: Partial<INotificationConfigRepository>): INotificationConfigRepository => {
+  const createMockRepo = (
+    overrides?: Partial<INotificationConfigRepository>,
+  ): INotificationConfigRepository => {
     let mockEntity: NotificationConfigEntity = {
       id: 1,
       notification_provider: 'log',
@@ -94,7 +99,7 @@ describe('NotificationConfigService Unit Tests', () => {
 
     return {
       getConfig: async () => mockEntity,
-      update: async (fields) => {
+      update: async fields => {
         mockEntity = {
           ...mockEntity,
           notification_provider: fields.notification_provider ?? mockEntity.notification_provider,
@@ -104,7 +109,7 @@ describe('NotificationConfigService Unit Tests', () => {
         };
         return mockEntity;
       },
-      recordAuditLog: async (params) => {
+      recordAuditLog: async params => {
         auditLogsRecorded.push(params);
       },
       ...overrides,
@@ -128,7 +133,7 @@ describe('NotificationConfigService Unit Tests', () => {
     let loggedParams: NotificationAuditLogParams | null = null;
 
     const repo = createMockRepo({
-      recordAuditLog: async (params) => {
+      recordAuditLog: async params => {
         auditCalled = true;
         loggedParams = params;
       },
@@ -141,10 +146,15 @@ describe('NotificationConfigService Unit Tests', () => {
         configuration: { customParam: 'valeur-123' },
       },
       {
-        adminUser: { sub: 'admin-uuid', email: 'admin@publiloc.fr', role: 'ADMINISTRATEUR', statut: 'ACTIF' },
+        adminUser: {
+          sub: 'admin-uuid',
+          email: 'admin@publiloc.fr',
+          role: 'ADMINISTRATEUR',
+          statut: 'ACTIF',
+        },
         correlationId: 'corr-update',
         ipAddress: '10.0.0.1',
-      }
+      },
     );
 
     assert.strictEqual(updated.provider, 'log');
@@ -171,7 +181,7 @@ describe('NotificationConfigService Unit Tests', () => {
         assert.ok(err instanceof BadRequestError);
         assert.ok((err as BadRequestError).message.includes('non supporté'));
         return true;
-      }
+      },
     );
   });
 
@@ -186,7 +196,7 @@ describe('NotificationConfigService Unit Tests', () => {
       (err: unknown) => {
         assert.ok(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 
@@ -201,8 +211,13 @@ describe('NotificationConfigService Unit Tests', () => {
         text: 'Contenu du test d’envoi.',
       },
       {
-        adminUser: { sub: 'admin-uuid', email: 'admin@publiloc.fr', role: 'ADMINISTRATEUR', statut: 'ACTIF' },
-      }
+        adminUser: {
+          sub: 'admin-uuid',
+          email: 'admin@publiloc.fr',
+          role: 'ADMINISTRATEUR',
+          statut: 'ACTIF',
+        },
+      },
     );
 
     assert.strictEqual(testRes.success, true);

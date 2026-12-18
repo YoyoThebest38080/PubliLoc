@@ -1,9 +1,5 @@
 import { IThemeRepository, themeRepository } from './theme.repository';
-import {
-  CreateCustomThemeInput,
-  ThemeConfigDto,
-  UpdateCustomThemeInput,
-} from './theme.types';
+import { CreateCustomThemeInput, ThemeConfigDto, UpdateCustomThemeInput } from './theme.types';
 import { logger } from '../../utils/logger';
 import { ValidationError, NotFoundError } from '../../errors/app-error';
 import { JwtUserPayload } from '../auth/auth.types';
@@ -59,7 +55,9 @@ export function mapDbThemeToThemeDefinition(row: DbTheme): ThemeDefinition {
     '--theme-primary-light':
       css['--theme-primary-light'] || css.variables?.['--theme-primary-light'] || '#ecfdf5',
     '--theme-primary-foreground':
-      css['--theme-primary-foreground'] || css.variables?.['--theme-primary-foreground'] || '#ffffff',
+      css['--theme-primary-foreground'] ||
+      css.variables?.['--theme-primary-foreground'] ||
+      '#ffffff',
     '--theme-primary-border':
       css['--theme-primary-border'] || css.variables?.['--theme-primary-border'] || '#a7f3d0',
     '--theme-accent': css['--theme-accent'] || css.variables?.['--theme-accent'] || '#d97706',
@@ -177,7 +175,7 @@ export class ThemeService {
    */
   async getThemeDefinitionById(
     themeId: string,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<ThemeDefinition | null> {
     try {
       if (this.repository.getThemeById) {
@@ -210,8 +208,7 @@ export class ThemeService {
       if (dbThemeId) {
         const allThemes = await this.getAllThemes(correlationId);
         const activeDef =
-          allThemes.find((t) => t.id === dbThemeId) ||
-          THEMES.find((t) => t.id === dbThemeId);
+          allThemes.find(t => t.id === dbThemeId) || THEMES.find(t => t.id === dbThemeId);
         if (activeDef) {
           logger.info(`Loaded active theme: ${dbThemeId}`, {
             correlationId,
@@ -266,14 +263,12 @@ export class ThemeService {
 
     const previousTheme = await this.getActiveTheme(context?.correlationId, true);
     const userId =
-      context?.adminUser?.sub ||
-      (context?.adminUser as unknown as { id?: string })?.id ||
-      null;
+      context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null;
 
     const updated = await this.repository.setActiveThemeId(trimmedThemeId, userId);
     if (!updated) {
       throw new NotFoundError(
-        'Configuration communale introuvable. La ligne de configuration id = 1 doit être présente.'
+        'Configuration communale introuvable. La ligne de configuration id = 1 doit être présente.',
       );
     }
 
@@ -314,7 +309,9 @@ export class ThemeService {
     });
 
     const allThemes = await this.getAllThemes(context?.correlationId);
-    const activeDef = allThemes.find((t) => t.id === updated.active_theme_id) || getThemeById(updated.active_theme_id);
+    const activeDef =
+      allThemes.find(t => t.id === updated.active_theme_id) ||
+      getThemeById(updated.active_theme_id);
 
     return {
       themeId: updated.active_theme_id,
@@ -330,7 +327,7 @@ export class ThemeService {
    */
   async createCustomTheme(
     input: CreateCustomThemeInput,
-    context?: ThemeUpdateContext
+    context?: ThemeUpdateContext,
   ): Promise<ThemeDefinition> {
     if (!input.name || typeof input.name !== 'string' || input.name.trim().length < 2) {
       throw new ValidationError('Le nom du thème est obligatoire (au moins 2 caractères).');
@@ -365,7 +362,9 @@ export class ThemeService {
       ? await this.repository.getThemeById(themeId)
       : null;
     if (existing || (VALID_THEME_IDS as readonly string[]).includes(themeId)) {
-      throw new ValidationError(`L'identifiant « ${themeId} » est réservé ou un thème portant cet identifiant existe déjà.`);
+      throw new ValidationError(
+        `L'identifiant « ${themeId} » est réservé ou un thème portant cet identifiant existe déjà.`,
+      );
     }
 
     // Couleurs primaires et variables par défaut
@@ -375,8 +374,7 @@ export class ThemeService {
     const accent = input.variables['--theme-accent'] || input.previewColors?.accent || '#d97706';
     const background =
       input.variables['--theme-background'] || input.previewColors?.background || '#f8fafc';
-    const cardBg =
-      input.variables['--theme-card-bg'] || input.previewColors?.cardBg || '#ffffff';
+    const cardBg = input.variables['--theme-card-bg'] || input.previewColors?.cardBg || '#ffffff';
     const textPrimary =
       input.variables['--theme-text-primary'] || input.previewColors?.textPrimary || '#0f172a';
 
@@ -463,9 +461,7 @@ export class ThemeService {
 
     // Audit log
     const userId =
-      context?.adminUser?.sub ||
-      (context?.adminUser as unknown as { id?: string })?.id ||
-      null;
+      context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null;
 
     try {
       await this.repository.recordAuditLog({
@@ -503,7 +499,7 @@ export class ThemeService {
   async updateCustomTheme(
     themeId: string,
     input: UpdateCustomThemeInput,
-    context?: ThemeUpdateContext
+    context?: ThemeUpdateContext,
   ): Promise<ThemeDefinition> {
     if (!themeId || typeof themeId !== 'string') {
       throw new ValidationError("L'identifiant du thème est obligatoire.");
@@ -514,9 +510,12 @@ export class ThemeService {
       throw new NotFoundError(`Le thème « ${themeId} » est introuvable.`);
     }
 
-    if (existing.is_institutionnel || (VALID_THEME_IDS as readonly string[]).includes(themeId.trim())) {
+    if (
+      existing.is_institutionnel ||
+      (VALID_THEME_IDS as readonly string[]).includes(themeId.trim())
+    ) {
       throw new ValidationError(
-        'Les thèmes institutionnels officiels sont protégés et ne peuvent pas être modifiés directement. Veuillez dupliquer ou créer un thème personnalisé.'
+        'Les thèmes institutionnels officiels sont protégés et ne peuvent pas être modifiés directement. Veuillez dupliquer ou créer un thème personnalisé.',
       );
     }
 
@@ -529,8 +528,10 @@ export class ThemeService {
     } as ThemeVariables;
 
     const typography: ThemeTypography = {
-      headingFont: input.typography?.headingFont || currentCss.typography?.headingFont || 'Plus Jakarta Sans',
-      bodyFont: input.typography?.bodyFont || currentCss.typography?.bodyFont || 'Plus Jakarta Sans',
+      headingFont:
+        input.typography?.headingFont || currentCss.typography?.headingFont || 'Plus Jakarta Sans',
+      bodyFont:
+        input.typography?.bodyFont || currentCss.typography?.bodyFont || 'Plus Jakarta Sans',
       headingWeight:
         input.typography?.headingWeight || currentCss.typography?.headingWeight || 'bold',
     };
@@ -542,7 +543,8 @@ export class ThemeService {
       cardStyle: input.components?.cardStyle || currentCss.components?.cardStyle || 'bordered',
       badgeStyle: input.components?.badgeStyle || currentCss.components?.badgeStyle || 'pill',
       sidebarStyle: input.components?.sidebarStyle || currentCss.components?.sidebarStyle || 'dark',
-      headerStyle: input.components?.headerStyle || currentCss.components?.headerStyle || 'clean-white',
+      headerStyle:
+        input.components?.headerStyle || currentCss.components?.headerStyle || 'clean-white',
       footerStyle: input.components?.footerStyle || currentCss.components?.footerStyle || 'dark',
     };
 
@@ -594,7 +596,9 @@ export class ThemeService {
       nom: input.name ? input.name.trim() : existing.nom,
       description: input.description !== undefined ? input.description : existing.description,
       is_high_contrast:
-        input.isHighContrast !== undefined ? Boolean(input.isHighContrast) : existing.is_high_contrast,
+        input.isHighContrast !== undefined
+          ? Boolean(input.isHighContrast)
+          : existing.is_high_contrast,
       variables_css: variablesCssPayload,
     });
 
@@ -606,9 +610,7 @@ export class ThemeService {
 
     // Audit log
     const userId =
-      context?.adminUser?.sub ||
-      (context?.adminUser as unknown as { id?: string })?.id ||
-      null;
+      context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null;
 
     try {
       await this.repository.recordAuditLog({
@@ -642,7 +644,7 @@ export class ThemeService {
    */
   async deleteCustomTheme(
     themeId: string,
-    context?: ThemeUpdateContext
+    context?: ThemeUpdateContext,
   ): Promise<{ success: boolean; themeId: string }> {
     if (!themeId || typeof themeId !== 'string') {
       throw new ValidationError("L'identifiant du thème est obligatoire.");
@@ -653,7 +655,7 @@ export class ThemeService {
     // 1. Vérification contre la suppression des thèmes institutionnels officiels
     if ((VALID_THEME_IDS as readonly string[]).includes(trimmedThemeId)) {
       throw new ValidationError(
-        'Les thèmes institutionnels officiels de PubliLoc sont protégés et ne peuvent pas être supprimés.'
+        'Les thèmes institutionnels officiels de PubliLoc sont protégés et ne peuvent pas être supprimés.',
       );
     }
 
@@ -664,7 +666,7 @@ export class ThemeService {
 
     if (existing.is_institutionnel) {
       throw new ValidationError(
-        'Les thèmes institutionnels officiels de PubliLoc sont protégés et ne peuvent pas être supprimés.'
+        'Les thèmes institutionnels officiels de PubliLoc sont protégés et ne peuvent pas être supprimés.',
       );
     }
 
@@ -672,7 +674,7 @@ export class ThemeService {
     const activeThemeId = await this.repository.getActiveThemeId();
     if (trimmedThemeId === activeThemeId) {
       throw new ValidationError(
-        'Impossible de supprimer le thème actuellement actif. Veuillez activer un autre thème au préalable.'
+        'Impossible de supprimer le thème actuellement actif. Veuillez activer un autre thème au préalable.',
       );
     }
 
@@ -686,9 +688,7 @@ export class ThemeService {
 
     // 4. Journalisation réglementaire dans audit_logs
     const userId =
-      context?.adminUser?.sub ||
-      (context?.adminUser as unknown as { id?: string })?.id ||
-      null;
+      context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null;
 
     try {
       await this.repository.recordAuditLog({
@@ -722,4 +722,3 @@ export class ThemeService {
 }
 
 export const themeService = new ThemeService();
-

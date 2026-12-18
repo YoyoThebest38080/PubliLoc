@@ -170,7 +170,7 @@ describe('ReservationsService Unit Tests', () => {
         }
         if (sampleReservation.user_id !== userId) {
           throw new ForbiddenError(
-            "Vous n'êtes pas autorisé à annuler cette réservation car vous n'en êtes pas le propriétaire."
+            "Vous n'êtes pas autorisé à annuler cette réservation car vous n'en êtes pas le propriétaire.",
           );
         }
         if (
@@ -178,7 +178,7 @@ describe('ReservationsService Unit Tests', () => {
           sampleReservation.statut !== RESERVATION_STATUSES.VALIDEE
         ) {
           throw new BadRequestError(
-            `Impossible d'annuler cette réservation : son statut actuel est "${sampleReservation.statut}".`
+            `Impossible d'annuler cette réservation : son statut actuel est "${sampleReservation.statut}".`,
           );
         }
         return {
@@ -197,7 +197,7 @@ describe('ReservationsService Unit Tests', () => {
 
   // Mock du DocumentsRepository
   function createMockDocumentsRepo(
-    overrides?: Partial<IDocumentsRepository>
+    overrides?: Partial<IDocumentsRepository>,
   ): IDocumentsRepository {
     const docs: DocumentEntity[] = [];
     return {
@@ -298,7 +298,7 @@ describe('ReservationsService Unit Tests', () => {
           assert.ok(err instanceof ForbiddenError);
           assert.strictEqual(err.statusCode, 403);
           return true;
-        }
+        },
       );
     });
 
@@ -318,7 +318,7 @@ describe('ReservationsService Unit Tests', () => {
           assert.ok(err instanceof NotFoundError);
           assert.strictEqual(err.statusCode, 404);
           return true;
-        }
+        },
       );
     });
   });
@@ -425,7 +425,7 @@ describe('ReservationsService Unit Tests', () => {
           assert.ok(err instanceof BadRequestError);
           assert.ok(err.message.includes('Aucun tarif applicable'));
           return true;
-        }
+        },
       );
     });
 
@@ -474,7 +474,7 @@ describe('ReservationsService Unit Tests', () => {
           assert.ok(err instanceof ConflictError);
           assert.strictEqual(err.statusCode, 409);
           return true;
-        }
+        },
       );
     });
   });
@@ -509,7 +509,7 @@ describe('ReservationsService Unit Tests', () => {
       const mockRepo = createMockRepo({
         validerReservation: async () => {
           throw new BadRequestError(
-            'Impossible d\'instruire cette réservation : son statut actuel est "VALIDEE". Seules les réservations au statut EN_ATTENTE_INSTRUCTION peuvent être validées.'
+            'Impossible d\'instruire cette réservation : son statut actuel est "VALIDEE". Seules les réservations au statut EN_ATTENTE_INSTRUCTION peuvent être validées.',
           );
         },
       });
@@ -530,7 +530,7 @@ describe('ReservationsService Unit Tests', () => {
           assert.ok(err instanceof BadRequestError);
           assert.ok(err.message.includes('VALIDEE'));
           return true;
-        }
+        },
       );
 
       assert.strictEqual(docCreateCalls, 0);
@@ -596,7 +596,7 @@ describe('ReservationsService Unit Tests', () => {
         mockTariffs,
         mockDocs,
         undefined,
-        async () => mockSender as any
+        async () => mockSender as any,
       );
 
       const result = await service.validerReservation('res-uuid-1', managerUser);
@@ -627,7 +627,7 @@ describe('ReservationsService Unit Tests', () => {
         mockTariffs,
         mockDocs,
         undefined,
-        async () => failingSender as any
+        async () => failingSender as any,
       );
 
       // Ne doit PAS lever d'erreur : l'échec d'envoi est non-bloquant
@@ -662,7 +662,7 @@ describe('ReservationsService Unit Tests', () => {
       const result = await service.annulerReservation(
         'res-uuid-1',
         citizenUser,
-        'Contretemps de planning'
+        'Contretemps de planning',
       );
 
       assert.strictEqual(result.statut, RESERVATION_STATUSES.ANNULEE_USAGER);
@@ -698,7 +698,7 @@ describe('ReservationsService Unit Tests', () => {
           assert.ok(err instanceof ForbiddenError);
           assert.strictEqual(err.statusCode, 403);
           return true;
-        }
+        },
       );
     });
 
@@ -718,7 +718,7 @@ describe('ReservationsService Unit Tests', () => {
           assert.ok(err instanceof BadRequestError);
           assert.strictEqual(err.statusCode, 400);
           return true;
-        }
+        },
       );
     });
   });
@@ -766,7 +766,7 @@ describe('ReservationsService Unit Tests', () => {
             })),
           };
         },
-        createReservationSeries: async (data) => {
+        createReservationSeries: async data => {
           return {
             id: 'series-uuid-1',
             reference: 'SER-2026-000001',
@@ -822,13 +822,25 @@ describe('ReservationsService Unit Tests', () => {
 
       // Vérifie l'espacement de 7 jours entre occurrences
       assert.strictEqual(createdReservations[0].occurrenceIndex, 1);
-      assert.strictEqual(createdReservations[0].rooms[0].dateDebut.toISOString(), '2026-10-01T18:00:00.000Z');
+      assert.strictEqual(
+        createdReservations[0].rooms[0].dateDebut.toISOString(),
+        '2026-10-01T18:00:00.000Z',
+      );
       assert.strictEqual(createdReservations[1].occurrenceIndex, 2);
-      assert.strictEqual(createdReservations[1].rooms[0].dateDebut.toISOString(), '2026-10-08T18:00:00.000Z');
+      assert.strictEqual(
+        createdReservations[1].rooms[0].dateDebut.toISOString(),
+        '2026-10-08T18:00:00.000Z',
+      );
       assert.strictEqual(createdReservations[2].occurrenceIndex, 3);
-      assert.strictEqual(createdReservations[2].rooms[0].dateDebut.toISOString(), '2026-10-15T18:00:00.000Z');
+      assert.strictEqual(
+        createdReservations[2].rooms[0].dateDebut.toISOString(),
+        '2026-10-15T18:00:00.000Z',
+      );
       assert.strictEqual(createdReservations[3].occurrenceIndex, 4);
-      assert.strictEqual(createdReservations[3].rooms[0].dateDebut.toISOString(), '2026-10-22T18:00:00.000Z');
+      assert.strictEqual(
+        createdReservations[3].rooms[0].dateDebut.toISOString(),
+        '2026-10-22T18:00:00.000Z',
+      );
     });
 
     it('gère les conflits partiels en mode IGNORER_CONFLITS (crée les occurrences disponibles et signale les conflits)', async () => {
@@ -853,7 +865,7 @@ describe('ReservationsService Unit Tests', () => {
             })),
           };
         },
-        createReservationSeries: async (data) => ({
+        createReservationSeries: async data => ({
           id: 'series-uuid-2',
           reference: 'SER-2026-000002',
           user_id: data.userId,
@@ -916,7 +928,7 @@ describe('ReservationsService Unit Tests', () => {
             id: `res-${data.occurrenceIndex}`,
           };
         },
-        createReservationSeries: async (data) => ({
+        createReservationSeries: async data => ({
           id: 'series-uuid-3',
           reference: 'SER-2026-000003',
           user_id: data.userId,
@@ -965,7 +977,7 @@ describe('ReservationsService Unit Tests', () => {
           assert.strictEqual(err.statusCode, 409);
           assert.ok(err.message.includes('tout-ou-rien'));
           return true;
-        }
+        },
       );
     });
 
@@ -983,7 +995,7 @@ describe('ReservationsService Unit Tests', () => {
             motif_annulation: motif ?? 'Annulation isolée',
           };
         },
-        findSeriesById: async (id) => ({
+        findSeriesById: async id => ({
           id,
           reference: 'SER-2026-000001',
           user_id: citizenUser.sub,
@@ -1023,12 +1035,20 @@ describe('ReservationsService Unit Tests', () => {
       const service = setupServiceWithValidProfile(mockRepo);
 
       // 1. Annulation d'une occurrence isolée
-      const singleRes = await service.annulerReservation('res-uuid-1', citizenUser, 'Annulation de la séance 2');
+      const singleRes = await service.annulerReservation(
+        'res-uuid-1',
+        citizenUser,
+        'Annulation de la séance 2',
+      );
       assert.strictEqual(singleCancelledId, 'res-uuid-1');
       assert.strictEqual(singleRes.statut, RESERVATION_STATUSES.ANNULEE_USAGER);
 
       // 2. Annulation de la série complète
-      const seriesRes = await service.annulerSerie('series-uuid-1', citizenUser, 'Arrêt définitif de l’activité');
+      const seriesRes = await service.annulerSerie(
+        'series-uuid-1',
+        citizenUser,
+        'Arrêt définitif de l’activité',
+      );
       assert.strictEqual(seriesCancelledId, 'series-uuid-1');
       assert.strictEqual(seriesRes.statutSerie, 'ANNULEE');
       assert.strictEqual(seriesRes.occurrencesAnnuleesCount, 3);
@@ -1075,7 +1095,7 @@ describe('ReservationsService Unit Tests', () => {
       let validatedBy: string | null = null;
 
       const mockRepo = createMockRepo({
-        findSeriesById: async (id) => ({
+        findSeriesById: async id => ({
           id,
           reference: 'SER-2026-000001',
           user_id: citizenUser.sub,
@@ -1121,7 +1141,7 @@ describe('ReservationsService Unit Tests', () => {
       // Rejet si rôle citoyen
       await assert.rejects(
         async () => service.validerSerie('series-uuid-1', citizenUser),
-        (err: any) => err instanceof ForbiddenError && err.statusCode === 403
+        (err: any) => err instanceof ForbiddenError && err.statusCode === 403,
       );
 
       // Succès avec profil gestionnaire
@@ -1138,7 +1158,7 @@ describe('ReservationsService Unit Tests', () => {
       let recordedMotif: string | null = null;
 
       const mockRepo = createMockRepo({
-        findSeriesById: async (id) => ({
+        findSeriesById: async id => ({
           id,
           reference: 'SER-2026-000001',
           user_id: citizenUser.sub,
@@ -1177,17 +1197,21 @@ describe('ReservationsService Unit Tests', () => {
       // Rejet si rôle citoyen
       await assert.rejects(
         async () => service.refuserSerie('series-uuid-1', citizenUser, 'Motif valide'),
-        (err: any) => err instanceof ForbiddenError && err.statusCode === 403
+        (err: any) => err instanceof ForbiddenError && err.statusCode === 403,
       );
 
       // Rejet si motif vide
       await assert.rejects(
         async () => service.refuserSerie('series-uuid-1', managerUser, '   '),
-        (err: any) => err instanceof BadRequestError && err.statusCode === 400
+        (err: any) => err instanceof BadRequestError && err.statusCode === 400,
       );
 
       // Succès avec gestionnaire et motif motivé
-      const result = await service.refuserSerie('series-uuid-1', managerUser, 'Indisponibilité technique de la salle sur ce créneau');
+      const result = await service.refuserSerie(
+        'series-uuid-1',
+        managerUser,
+        'Indisponibilité technique de la salle sur ce créneau',
+      );
       assert.strictEqual(refusedSeriesId, 'series-uuid-1');
       assert.strictEqual(recordedMotif, 'Indisponibilité technique de la salle sur ce créneau');
       assert.strictEqual(result.statutSerie, 'REFUSEE');
@@ -1195,4 +1219,3 @@ describe('ReservationsService Unit Tests', () => {
     });
   });
 });
-

@@ -27,10 +27,7 @@ import { query, closePool } from '../../src/backend/database/pool';
 import { authService } from '../../src/backend/modules/auth/auth.service';
 import { USER_ROLES } from '../../src/backend/modules/auth/auth.types';
 import { PaymentProviderEntity } from '../../src/backend/modules/payment-providers/payment-providers.types';
-import {
-  decryptSecret,
-  isEncrypted,
-} from '../../src/backend/utils/encryption';
+import { decryptSecret, isEncrypted } from '../../src/backend/utils/encryption';
 
 describe('Payment Providers API Integration Tests (/api/payment-providers)', () => {
   const testRunId = Math.random().toString(36).substring(2, 8);
@@ -59,11 +56,11 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
 
     // 1. Sauvegarde de l'état initial des prestataires
     const providersRes = await query<PaymentProviderEntity>(
-      'SELECT * FROM payment_providers ORDER BY code ASC;'
+      'SELECT * FROM payment_providers ORDER BY code ASC;',
     );
-    originalProviders = providersRes.rows.map((r) => ({ ...r }));
+    originalProviders = providersRes.rows.map(r => ({ ...r }));
 
-    const payfip = originalProviders.find((p) => p.code === 'PAYFIP');
+    const payfip = originalProviders.find(p => p.code === 'PAYFIP');
     assert.ok(payfip, 'Le prestataire PAYFIP doit exister dans la base');
     payfipProviderId = payfip.id;
 
@@ -72,7 +69,7 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [adminEmail, USER_ROLES.ADMINISTRATEUR]
+      [adminEmail, USER_ROLES.ADMINISTRATEUR],
     );
     adminUserId = adminRes.rows[0].id;
     createdUserIds.push(adminUserId);
@@ -88,7 +85,7 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [gestEmail, USER_ROLES.GESTIONNAIRE]
+      [gestEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -104,7 +101,7 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citoyenRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -125,12 +122,7 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
              configuration = $2,
              updated_at = $3
          WHERE id = $4;`,
-        [
-          provider.actif,
-          JSON.stringify(provider.configuration),
-          provider.updated_at,
-          provider.id,
-        ]
+        [provider.actif, JSON.stringify(provider.configuration), provider.updated_at, provider.id],
       );
     }
 
@@ -257,7 +249,7 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
     assert.strictEqual(body.error.code, 'BAD_REQUEST');
     assert.match(
       body.error.message,
-      /L'activation du prestataire de paiement .* est impossible avec une configuration vide/
+      /L'activation du prestataire de paiement .* est impossible avec une configuration vide/,
     );
   });
 
@@ -296,7 +288,7 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
     // Vérification en base de données
     const dbRes = await query<PaymentProviderEntity>(
       'SELECT * FROM payment_providers WHERE id = $1;',
-      [payfipProviderId]
+      [payfipProviderId],
     );
     assert.strictEqual(dbRes.rows[0].actif, true);
     assert.strictEqual(dbRes.rows[0].configuration.numcli, '999888');
@@ -308,7 +300,7 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
        WHERE user_id = $1 AND entite_id = $2
        ORDER BY created_at DESC
        LIMIT 1;`,
-      [adminUserId, payfipProviderId]
+      [adminUserId, payfipProviderId],
     );
     assert.strictEqual(auditRes.rows.length, 1);
     assert.strictEqual(auditRes.rows[0].action, 'ACTION_ADMIN');
@@ -384,7 +376,7 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
   it('PATCH puis GET : masquage des secrets sensibles (••••••••) et préservation lors de réémission', async () => {
     // Récupération de Stripe
     const stripeRes = await query<PaymentProviderEntity>(
-      "SELECT * FROM payment_providers WHERE code = 'STRIPE';"
+      "SELECT * FROM payment_providers WHERE code = 'STRIPE';",
     );
     assert.ok(stripeRes.rows.length > 0, 'Le prestataire STRIPE doit exister');
     const stripeId = stripeRes.rows[0].id;
@@ -425,7 +417,7 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
     // Vérification en base : les secrets réels sont chiffrés au repos (enc:v1:) et déchiffrables
     const dbRes1 = await query<PaymentProviderEntity>(
       'SELECT configuration FROM payment_providers WHERE id = $1;',
-      [stripeId]
+      [stripeId],
     );
     const dbSecretKey1 = dbRes1.rows[0].configuration.secretKey as string;
     const dbWebhookSecret1 = dbRes1.rows[0].configuration.webhookSecret as string;
@@ -454,21 +446,24 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
     assert.strictEqual(getBody.data.configuration.webhookSecret, '••••••••');
 
     // 3. Réémission avec le masque '••••••••' et modification d'un autre champ
-    const patchPreserveReq = new NextRequest(`http://localhost:3000/api/payment-providers/${stripeId}`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        configuration: {
-          mode: 'test',
-          publishableKey: 'pk_test_stripe_pub_MODIFIED_456',
-          secretKey: '••••••••',
-          webhookSecret: '••••••••',
+    const patchPreserveReq = new NextRequest(
+      `http://localhost:3000/api/payment-providers/${stripeId}`,
+      {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+          'Content-Type': 'application/json',
         },
-      }),
-    });
+        body: JSON.stringify({
+          configuration: {
+            mode: 'test',
+            publishableKey: 'pk_test_stripe_pub_MODIFIED_456',
+            secretKey: '••••••••',
+            webhookSecret: '••••••••',
+          },
+        }),
+      },
+    );
     const patchPreserveRes = await patchPaymentProviderRoute(patchPreserveReq, {
       params: Promise.resolve({ id: stripeId }),
     });
@@ -477,12 +472,21 @@ describe('Payment Providers API Integration Tests (/api/payment-providers)', () 
     // Vérification en base : les secrets chiffrés d'origine ont été conservés intacts
     const dbRes2 = await query<PaymentProviderEntity>(
       'SELECT configuration FROM payment_providers WHERE id = $1;',
-      [stripeId]
+      [stripeId],
     );
     assert.strictEqual(dbRes2.rows[0].configuration.secretKey, dbSecretKey1);
     assert.strictEqual(dbRes2.rows[0].configuration.webhookSecret, dbWebhookSecret1);
-    assert.strictEqual(decryptSecret(dbRes2.rows[0].configuration.secretKey as string), realSecretKey);
-    assert.strictEqual(decryptSecret(dbRes2.rows[0].configuration.webhookSecret as string), realWebhookSecret);
-    assert.strictEqual(dbRes2.rows[0].configuration.publishableKey, 'pk_test_stripe_pub_MODIFIED_456');
+    assert.strictEqual(
+      decryptSecret(dbRes2.rows[0].configuration.secretKey as string),
+      realSecretKey,
+    );
+    assert.strictEqual(
+      decryptSecret(dbRes2.rows[0].configuration.webhookSecret as string),
+      realWebhookSecret,
+    );
+    assert.strictEqual(
+      dbRes2.rows[0].configuration.publishableKey,
+      'pk_test_stripe_pub_MODIFIED_456',
+    );
   });
 });

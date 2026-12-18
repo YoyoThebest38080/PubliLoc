@@ -44,7 +44,9 @@ export default function DonneesPersonnellesPage() {
             Politique de Confidentialité &amp; Protection des Données
           </h1>
           <p className="text-sm text-slate-600">
-            Information des usagers sur le traitement de leurs données personnelles et l&apos;exercice de leurs droits (Règlement UE 2016/679 et Loi Informatique &amp; Libertés).
+            Information des usagers sur le traitement de leurs données personnelles et
+            l&apos;exercice de leurs droits (Règlement UE 2016/679 et Loi Informatique &amp;
+            Libertés).
           </p>
         </div>
 
@@ -56,11 +58,17 @@ export default function DonneesPersonnellesPage() {
               <span>Droit à la portabilité &amp; Export RGPD citoyen</span>
             </h2>
             <p className="text-xs text-indigo-800/90 leading-relaxed max-w-xl">
-              Vous pouvez à tout moment télécharger l&apos;intégralité de vos données personnelles (profil, pièces justificatives, historique des réservations et factures) au format ouvert JSON depuis votre espace personnel.
+              Vous pouvez à tout moment télécharger l&apos;intégralité de vos données personnelles
+              (profil, pièces justificatives, historique des réservations et factures) au format
+              ouvert JSON depuis votre espace personnel.
             </p>
           </div>
           <Link href="/mon-compte">
-            <Button size="sm" variant="primary" className="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white">
+            <Button
+              size="sm"
+              variant="primary"
+              className="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white"
+            >
               Accéder à mon espace &amp; exporter
             </Button>
           </Link>
@@ -76,7 +84,8 @@ export default function DonneesPersonnellesPage() {
           </CardHeader>
           <CardContent className="p-6 pt-0 space-y-4 text-xs text-slate-700 leading-relaxed">
             <p>
-              Le responsable du traitement des données est la collectivité <strong>{commune.nomCommune}</strong>, représentée par son exécutif en exercice.
+              Le responsable du traitement des données est la collectivité{' '}
+              <strong>{commune.nomCommune}</strong>, représentée par son exécutif en exercice.
             </p>
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
               <p className="whitespace-pre-wrap text-slate-700 text-xs leading-relaxed">
@@ -102,7 +111,9 @@ export default function DonneesPersonnellesPage() {
                   <span>Données d&apos;identité et coordonnées</span>
                 </h3>
                 <p className="text-slate-600 text-xxs leading-relaxed">
-                  Nom, prénom, adresse postale, courriel, numéro de téléphone, justificatif de domicile (pour le tarif résident), SIRET et dénomination pour les associations ou entreprises.
+                  Nom, prénom, adresse postale, courriel, numéro de téléphone, justificatif de
+                  domicile (pour le tarif résident), SIRET et dénomination pour les associations ou
+                  entreprises.
                 </p>
               </div>
 
@@ -112,7 +123,9 @@ export default function DonneesPersonnellesPage() {
                   <span>Gestion des réservations &amp; Facturation</span>
                 </h3>
                 <p className="text-slate-600 text-xxs leading-relaxed">
-                  Dates et horaires des occupations, motifs de réservation, factures émises, attestations d&apos;assurance responsabilité civile, procès-verbaux d&apos;états des lieux et signatures électroniques (code OTP ou trace manuscrite).
+                  Dates et horaires des occupations, motifs de réservation, factures émises,
+                  attestations d&apos;assurance responsabilité civile, procès-verbaux d&apos;états
+                  des lieux et signatures électroniques (code OTP ou trace manuscrite).
                 </p>
               </div>
             </div>
@@ -129,10 +142,14 @@ export default function DonneesPersonnellesPage() {
           </CardHeader>
           <CardContent className="p-6 pt-0 space-y-3 text-xs text-slate-700 leading-relaxed">
             <p>
-              En application du principe de limitation de la conservation (Art. 5.1.e du RGPD), les données des comptes usagers inactifs font l&apos;objet d&apos;une <strong>anonymisation irréversible automatique</strong> après expiration de la période de conservation fixée par la collectivité.
+              En application du principe de limitation de la conservation (Art. 5.1.e du RGPD), les
+              données des comptes usagers inactifs font l&apos;objet d&apos;une{' '}
+              <strong>anonymisation irréversible automatique</strong> après expiration de la période
+              de conservation fixée par la collectivité.
             </p>
             <p className="text-slate-600">
-              Les pièces comptables et factures sont conservées conformément aux délais de prescription légaux applicables aux finances publiques (10 ans).
+              Les pièces comptables et factures sont conservées conformément aux délais de
+              prescription légaux applicables aux finances publiques (10 ans).
             </p>
           </CardContent>
         </Card>
@@ -147,7 +164,8 @@ export default function DonneesPersonnellesPage() {
           </CardHeader>
           <CardContent className="p-6 pt-0 space-y-3 text-xs text-slate-700 leading-relaxed">
             <p>
-              Vous disposez des droits d&apos;accès, de rectification, d&apos;effacement, de limitation du traitement et de portabilité de vos données.
+              Vous disposez des droits d&apos;accès, de rectification, d&apos;effacement, de
+              limitation du traitement et de portabilité de vos données.
             </p>
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
               <p className="font-semibold text-slate-900 text-xs">
@@ -156,12 +174,12 @@ export default function DonneesPersonnellesPage() {
               <div className="flex items-center gap-2 text-slate-600 text-xs">
                 <Mail className="w-4 h-4 text-indigo-600" />
                 <span>
-                  Courriel officiel :{' '}
-                  <strong>{commune.emailContact || 'Non renseigné'}</strong>
+                  Courriel officiel : <strong>{commune.emailContact || 'Non renseigné'}</strong>
                 </span>
               </div>
               <p className="text-xxs text-slate-500 pt-1">
-                Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés, vous pouvez adresser une réclamation en ligne auprès de la CNIL (www.cnil.fr).
+                Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés,
+                vous pouvez adresser une réclamation en ligne auprès de la CNIL (www.cnil.fr).
               </p>
             </div>
           </CardContent>

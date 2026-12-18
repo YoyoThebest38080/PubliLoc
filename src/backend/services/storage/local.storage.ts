@@ -54,10 +54,7 @@ export class LocalDocumentStorage implements IDocumentStorage {
   /**
    * Enregistre un fichier binaire sur le disque local
    */
-  async uploadFile(
-    buffer: Buffer,
-    metadata: UploadFileMetadata
-  ): Promise<UploadResult> {
+  async uploadFile(buffer: Buffer, metadata: UploadFileMetadata): Promise<UploadResult> {
     if (!buffer || buffer.length === 0) {
       throw new ValidationError('Le contenu du fichier est vide ou invalide.');
     }
@@ -105,7 +102,7 @@ export class LocalDocumentStorage implements IDocumentStorage {
    */
   async getDownloadUrl(
     storageUri: string,
-    _expirationSeconds?: number
+    _expirationSeconds?: number,
   ): Promise<DownloadUrlResult> {
     if (!storageUri || storageUri.trim() === '') {
       throw new ValidationError("L'URI de stockage est manquante ou invalide.");
@@ -152,7 +149,7 @@ export class LocalDocumentStorage implements IDocumentStorage {
       throw new AppError(
         'Impossible de supprimer le fichier du stockage local.',
         HttpStatus.INTERNAL_SERVER_ERROR,
-        'STORAGE_DELETE_ERROR'
+        'STORAGE_DELETE_ERROR',
       );
     }
   }
@@ -171,7 +168,7 @@ export class LocalDocumentStorage implements IDocumentStorage {
       throw new AppError(
         'Erreur lors de la lecture du fichier sur le disque local.',
         HttpStatus.INTERNAL_SERVER_ERROR,
-        'STORAGE_READ_ERROR'
+        'STORAGE_READ_ERROR',
       );
     }
   }
@@ -203,7 +200,7 @@ export class LocalDocumentStorage implements IDocumentStorage {
       throw new AppError(
         'Accès refusé : tentative de traversée de répertoire détectée dans l’URI de stockage.',
         HttpStatus.FORBIDDEN,
-        'PATH_TRAVERSAL_DETECTED'
+        'PATH_TRAVERSAL_DETECTED',
       );
     }
   }

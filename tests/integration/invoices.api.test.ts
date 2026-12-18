@@ -18,10 +18,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
 import { NextRequest } from 'next/server';
 
-import {
-  GET as getInvoicesRoute,
-  POST as postInvoicesRoute,
-} from '../../app/api/invoices/route';
+import { GET as getInvoicesRoute, POST as postInvoicesRoute } from '../../app/api/invoices/route';
 import {
   GET as getInvoiceByIdRoute,
   PATCH as patchInvoiceRoute,
@@ -64,7 +61,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'hash_test', $2, 'ACTIF')
        RETURNING id;`,
-      [gestEmail, USER_ROLES.GESTIONNAIRE]
+      [gestEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -80,7 +77,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'hash_test', $2, 'ACTIF')
        RETURNING id;`,
-      [citoyen1Email, USER_ROLES.CITOYEN]
+      [citoyen1Email, USER_ROLES.CITOYEN],
     );
     citoyen1UserId = cit1Res.rows[0].id;
     createdUserIds.push(citoyen1UserId);
@@ -96,7 +93,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
          user_id, profile_type, nom, prenom, telephone,
          adresse_ligne1, code_postal, ville, justificatif_domicile_valide
        ) VALUES ($1, 'PARTICULIER_RESIDENT', 'Martin', 'Claire', '0601020304', '15 rue des Lilas', '38080', 'L''Isle-d''Abeau', TRUE);`,
-      [citoyen1UserId]
+      [citoyen1UserId],
     );
 
     // 3. Utilisateur Citoyen 2
@@ -104,7 +101,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'hash_test', $2, 'ACTIF')
        RETURNING id;`,
-      [citoyen2Email, USER_ROLES.CITOYEN]
+      [citoyen2Email, USER_ROLES.CITOYEN],
     );
     citoyen2UserId = cit2Res.rows[0].id;
     createdUserIds.push(citoyen2UserId);
@@ -120,7 +117,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
          user_id, profile_type, nom, prenom, telephone,
          adresse_ligne1, code_postal, ville, justificatif_domicile_valide
        ) VALUES ($1, 'PARTICULIER_RESIDENT', 'Dubois', 'Thomas', '0605060708', '20 avenue de la Gare', '38080', 'L''Isle-d''Abeau', TRUE);`,
-      [citoyen2UserId]
+      [citoyen2UserId],
     );
 
     // 4. Réservation Citoyen 1 - statut VALIDEE
@@ -130,7 +127,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
          montant_total_ttc_centimes
        ) VALUES ($1, $2, 'Soirée Théâtre Citoyen 1', 'SPECTACLE', 'VALIDEE', 15000)
        RETURNING id;`,
-      [citoyen1UserId, `RES-INV-1-${testRunId}`]
+      [citoyen1UserId, `RES-INV-1-${testRunId}`],
     );
     resValideeCitoyen1Id = resVal1.rows[0].id;
     createdReservationIds.push(resValideeCitoyen1Id);
@@ -142,7 +139,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
          montant_total_ttc_centimes
        ) VALUES ($1, $2, 'Réunion Citoyen 1 non validée', 'REUNION', 'EN_ATTENTE_INSTRUCTION', 5000)
        RETURNING id;`,
-      [citoyen1UserId, `RES-INV-2-${testRunId}`]
+      [citoyen1UserId, `RES-INV-2-${testRunId}`],
     );
     resEnAttenteCitoyen1Id = resAtt1.rows[0].id;
     createdReservationIds.push(resEnAttenteCitoyen1Id);
@@ -154,7 +151,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
          montant_total_ttc_centimes
        ) VALUES ($1, $2, 'Anniversaire Citoyen 2', 'ANNIVERSAIRE', 'VALIDEE', 20000)
        RETURNING id;`,
-      [citoyen2UserId, `RES-INV-3-${testRunId}`]
+      [citoyen2UserId, `RES-INV-3-${testRunId}`],
     );
     resValideeCitoyen2Id = resVal2.rows[0].id;
     createdReservationIds.push(resValideeCitoyen2Id);
@@ -166,7 +163,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
          montant_ttc_centimes, statut, date_emission, date_echeance
        ) VALUES ($1, 'SOLDE', $2, 12500, 2500, 15000, 'EMISE', '2026-09-15', '2026-10-15')
        RETURNING id;`,
-      [resValideeCitoyen1Id, `FAC-2026-INIT1-${testRunId}`]
+      [resValideeCitoyen1Id, `FAC-2026-INIT1-${testRunId}`],
     );
     existingInvoiceCitoyen1Id = inv1.rows[0].id;
     createdInvoiceIds.push(existingInvoiceCitoyen1Id);
@@ -178,7 +175,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
          montant_ttc_centimes, statut, date_emission, date_echeance
        ) VALUES ($1, 'ACOMPTE', $2, 8000, 1600, 9600, 'EMISE', '2026-09-15', '2026-10-15')
        RETURNING id;`,
-      [resValideeCitoyen2Id, `FAC-2026-INIT2-${testRunId}`]
+      [resValideeCitoyen2Id, `FAC-2026-INIT2-${testRunId}`],
     );
     existingInvoiceCitoyen2Id = inv2.rows[0].id;
     createdInvoiceIds.push(existingInvoiceCitoyen2Id);
@@ -190,7 +187,9 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
       await query(`DELETE FROM invoices WHERE id = ANY($1::uuid[]);`, [createdInvoiceIds]);
     }
     if (createdReservationIds.length > 0) {
-      await query(`DELETE FROM invoices WHERE reservation_id = ANY($1::uuid[]);`, [createdReservationIds]);
+      await query(`DELETE FROM invoices WHERE reservation_id = ANY($1::uuid[]);`, [
+        createdReservationIds,
+      ]);
       await query(`DELETE FROM reservations WHERE id = ANY($1::uuid[]);`, [createdReservationIds]);
     }
     if (createdUserIds.length > 0) {
@@ -239,7 +238,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.strictEqual(json.data.reservation_user_id, citoyen1UserId);
     });
 
-    it('doit incrémenter la séquence de référence lors de la création d\'une seconde facture', async () => {
+    it("doit incrémenter la séquence de référence lors de la création d'une seconde facture", async () => {
       const payload = {
         reservationId: resValideeCitoyen2Id,
         typeFacture: INVOICE_TYPES.ACOMPTE,
@@ -270,7 +269,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.strictEqual(json.data.reservation_user_id, citoyen2UserId);
     });
 
-    it('doit rejeter la création si la réservation n\'est pas au statut VALIDEE (400 Bad Request)', async () => {
+    it("doit rejeter la création si la réservation n'est pas au statut VALIDEE (400 Bad Request)", async () => {
       const payload = {
         reservationId: resEnAttenteCitoyen1Id, // Statut EN_ATTENTE_INSTRUCTION
         typeFacture: INVOICE_TYPES.SOLDE,
@@ -298,7 +297,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.ok(json.error.message.includes('VALIDEE'));
     });
 
-    it('doit rejeter la création en cas d\'incohérence HT / TVA / TTC (400 / 422)', async () => {
+    it("doit rejeter la création en cas d'incohérence HT / TVA / TTC (400 / 422)", async () => {
       const payload = {
         reservationId: resValideeCitoyen1Id,
         typeFacture: INVOICE_TYPES.SOLDE,
@@ -372,7 +371,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
       }
     });
 
-    it('un GESTIONNAIRE a accès à l\'ensemble des factures', async () => {
+    it("un GESTIONNAIRE a accès à l'ensemble des factures", async () => {
       const req = new NextRequest('http://localhost:3000/api/invoices', {
         method: 'GET',
         headers: {
@@ -413,7 +412,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.strictEqual(json.data.reservation_user_id, citoyen1UserId);
     });
 
-    it('un CITOYEN reçoit un 403 Forbidden lorsqu\'il tente de consulter la facture d\'un autre usager', async () => {
+    it("un CITOYEN reçoit un 403 Forbidden lorsqu'il tente de consulter la facture d'un autre usager", async () => {
       const invoiceIdCitoyen1 = existingInvoiceCitoyen1Id; // Appartient à citoyen 1
 
       const req = new NextRequest(`http://localhost:3000/api/invoices/${invoiceIdCitoyen1}`, {
@@ -433,7 +432,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.ok(json.error.message.includes('Accès refusé'));
     });
 
-    it('un GESTIONNAIRE peut consulter la facture de n\'importe quel usager via GET /api/invoices/:id', async () => {
+    it("un GESTIONNAIRE peut consulter la facture de n'importe quel usager via GET /api/invoices/:id", async () => {
       const invoiceIdCitoyen1 = existingInvoiceCitoyen1Id;
 
       const req = new NextRequest(`http://localhost:3000/api/invoices/${invoiceIdCitoyen1}`, {
@@ -453,7 +452,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
     });
   });
 
-  describe('3. Annulation d\'une facture (PATCH /api/invoices/:id)', () => {
+  describe("3. Annulation d'une facture (PATCH /api/invoices/:id)", () => {
     it('un CITOYEN ne peut pas annuler une facture (403 Forbidden)', async () => {
       const invoiceId = existingInvoiceCitoyen1Id;
 
@@ -494,7 +493,7 @@ describe('Invoices API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.strictEqual(json.data.statut, INVOICE_STATUSES.ANNULEE);
     });
 
-    it('doit rejeter l\'annulation d\'une facture déjà annulée (400 Bad Request)', async () => {
+    it("doit rejeter l'annulation d'une facture déjà annulée (400 Bad Request)", async () => {
       const invoiceId = existingInvoiceCitoyen1Id; // Déjà annulée à l'étape précédente
 
       const req = new NextRequest(`http://localhost:3000/api/invoices/${invoiceId}`, {

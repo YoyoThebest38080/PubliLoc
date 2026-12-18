@@ -121,7 +121,7 @@ export default function GestionnaireCalendarPage() {
               id: r.id,
               nom: r.nom,
               code: r.code,
-            }))
+            })),
           );
         }
       })
@@ -137,7 +137,7 @@ export default function GestionnaireCalendarPage() {
 
     apiClient
       .get<any[]>(
-        `/api/reservations?dateDebut=${encodeURIComponent(dateDebut)}&dateFin=${encodeURIComponent(dateFin)}&limit=100`
+        `/api/reservations?dateDebut=${encodeURIComponent(dateDebut)}&dateFin=${encodeURIComponent(dateFin)}&limit=100`,
       )
       .then(res => {
         if (isCancelled) return;
@@ -152,11 +152,11 @@ export default function GestionnaireCalendarPage() {
               dateDebut:
                 typeof slot.date_debut === 'string'
                   ? slot.date_debut
-                  : slot.date_debut?.toISOString?.() ?? slot.dateDebut,
+                  : (slot.date_debut?.toISOString?.() ?? slot.dateDebut),
               dateFin:
                 typeof slot.date_fin === 'string'
                   ? slot.date_fin
-                  : slot.date_fin?.toISOString?.() ?? slot.dateFin,
+                  : (slot.date_fin?.toISOString?.() ?? slot.dateFin),
               statutCreneau: slot.statut_creneau ?? slot.statutCreneau ?? 'EN_ATTENTE',
             }));
 
@@ -194,10 +194,10 @@ export default function GestionnaireCalendarPage() {
               statut: r.statut,
               statutPaiement: r.statut_paiement ?? r.statutPaiement ?? 'EN_ATTENTE',
               montantTotalTtcCentimes: Number(
-                r.montant_total_ttc_centimes ?? r.montantTotalTtcCentimes ?? 0
+                r.montant_total_ttc_centimes ?? r.montantTotalTtcCentimes ?? 0,
               ),
               cautionTotaleCentimes: Number(
-                r.caution_totale_centimes ?? r.cautionTotaleCentimes ?? 0
+                r.caution_totale_centimes ?? r.cautionTotaleCentimes ?? 0,
               ),
               rooms,
               equipments,
@@ -322,7 +322,8 @@ export default function GestionnaireCalendarPage() {
                   Calendrier &amp; Planning des Réservations
                 </h1>
                 <p className="text-xs text-slate-500">
-                  Vue d&apos;ensemble de l&apos;occupation des espaces communaux et instruction directe des créneaux.
+                  Vue d&apos;ensemble de l&apos;occupation des espaces communaux et instruction
+                  directe des créneaux.
                 </p>
               </div>
             </div>
@@ -376,7 +377,10 @@ export default function GestionnaireCalendarPage() {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             {/* Filtrage par salle */}
             <div className="w-full lg:w-80">
-              <label htmlFor="filter-admin-room" className="block text-xxs font-semibold text-slate-600 mb-1">
+              <label
+                htmlFor="filter-admin-room"
+                className="block text-xxs font-semibold text-slate-600 mb-1"
+              >
                 Filtrer par salle communale
               </label>
               <Select
@@ -555,8 +559,7 @@ export default function GestionnaireCalendarPage() {
                     {/* Liste des créneaux affichés sur ce jour */}
                     <div className="space-y-1 overflow-hidden">
                       {dayReservations.slice(0, 3).map(res => {
-                        const isValidated =
-                          res.statut === 'CONFIRMEE' || res.statut === 'VALIDEE';
+                        const isValidated = res.statut === 'CONFIRMEE' || res.statut === 'VALIDEE';
                         const isPending = res.statut === 'EN_ATTENTE_INSTRUCTION';
 
                         let badgeColor = 'bg-indigo-50 text-indigo-900 border-indigo-200';
@@ -613,7 +616,8 @@ export default function GestionnaireCalendarPage() {
               <div className="flex items-center gap-2">
                 <CalendarIcon className="w-4 h-4 text-slate-500" />
                 <span className="font-semibold text-slate-800">
-                  {selectedDayModal.reservations.length} réservation(s) programmée(s) pour cette journée
+                  {selectedDayModal.reservations.length} réservation(s) programmée(s) pour cette
+                  journée
                 </span>
               </div>
               <span className="text-xxs text-slate-500">
@@ -640,7 +644,8 @@ export default function GestionnaireCalendarPage() {
                           </span>
                           {res.serieId && (
                             <span className="px-2 py-0.5 rounded-full text-xxs font-semibold bg-purple-50 text-purple-800 border border-purple-200 flex items-center gap-1">
-                              <Layers className="w-3 h-3" /> Série récurrente (n°{res.occurrenceIndex})
+                              <Layers className="w-3 h-3" /> Série récurrente (n°
+                              {res.occurrenceIndex})
                             </span>
                           )}
                         </div>
@@ -693,13 +698,26 @@ export default function GestionnaireCalendarPage() {
                           </span>
                           <ul className="space-y-1 list-none p-0 m-0">
                             {res.rooms.map(rm => (
-                              <li key={rm.id} className="text-xs text-slate-700 flex items-start gap-1.5">
+                              <li
+                                key={rm.id}
+                                className="text-xs text-slate-700 flex items-start gap-1.5"
+                              >
                                 <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                                 <div>
-                                  <strong className="text-slate-900">{rm.roomNom || 'Salle'}</strong>
+                                  <strong className="text-slate-900">
+                                    {rm.roomNom || 'Salle'}
+                                  </strong>
                                   <div className="text-xxs text-slate-500">
-                                    Du {new Date(rm.dateDebut).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}{' '}
-                                    au {new Date(rm.dateFin).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                                    Du{' '}
+                                    {new Date(rm.dateDebut).toLocaleTimeString('fr-FR', {
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                    })}{' '}
+                                    au{' '}
+                                    {new Date(rm.dateFin).toLocaleTimeString('fr-FR', {
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                    })}
                                   </div>
                                 </div>
                               </li>
@@ -714,7 +732,10 @@ export default function GestionnaireCalendarPage() {
                           {res.equipments.length > 0 ? (
                             <ul className="space-y-1 list-none p-0 m-0 text-xs">
                               {res.equipments.map(eq => (
-                                <li key={eq.id || eq.equipmentId} className="flex items-center justify-between">
+                                <li
+                                  key={eq.id || eq.equipmentId}
+                                  className="flex items-center justify-between"
+                                >
                                   <span className="flex items-center gap-1.5 text-slate-700">
                                     <Package className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                     <span>{eq.equipmentNom}</span>
@@ -742,7 +763,8 @@ export default function GestionnaireCalendarPage() {
 
                         <Link href={`/gestionnaire/reservations?id=${res.id}`}>
                           <Button size="sm" variant="outline" className="text-xs">
-                            Accéder au dossier d&apos;instruction <ExternalLink className="w-3 h-3 ml-1.5" />
+                            Accéder au dossier d&apos;instruction{' '}
+                            <ExternalLink className="w-3 h-3 ml-1.5" />
                           </Button>
                         </Link>
                       </div>

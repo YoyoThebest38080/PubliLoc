@@ -107,7 +107,10 @@ describe('generateConventionPdf Unit Tests', () => {
     assert.ok(str.includes('350.00 EUR'), 'Doit inclure le montant HT');
     assert.ok(str.includes('420.00 EUR'), 'Doit inclure le montant TTC');
     assert.ok(str.includes('1000.00 EUR'), 'Doit inclure la caution');
-    assert.ok(str.includes('Spectacle Musical de Printemps'), 'Doit inclure le titre de l evenement');
+    assert.ok(
+      str.includes('Spectacle Musical de Printemps'),
+      'Doit inclure le titre de l evenement',
+    );
     assert.ok(str.includes('Salle Polyvalente des Nympheas'), 'Doit inclure le nom de la salle');
   });
 });

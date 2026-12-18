@@ -28,8 +28,8 @@ describe('AntiVirus Scanner Unit Tests', () => {
       let receivedCommand = false;
       let serverReceivedBytes = 0;
 
-      const server = net.createServer((socket) => {
-        socket.on('data', (data) => {
+      const server = net.createServer(socket => {
+        socket.on('data', data => {
           const str = data.toString('utf8');
           if (str.includes('zINSTREAM')) {
             receivedCommand = true;
@@ -41,7 +41,7 @@ describe('AntiVirus Scanner Unit Tests', () => {
         });
       });
 
-      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+      await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()));
       const address = server.address() as net.AddressInfo;
 
       try {
@@ -65,14 +65,14 @@ describe('AntiVirus Scanner Unit Tests', () => {
     });
 
     it('devrait retourner isClean: false et extraire le nom du virus sur "stream: <Nom> FOUND"', async () => {
-      const server = net.createServer((socket) => {
+      const server = net.createServer(socket => {
         socket.on('data', () => {
           socket.write('stream: Eicar-Test-Signature FOUND\0');
           socket.end();
         });
       });
 
-      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+      await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()));
       const address = server.address() as net.AddressInfo;
 
       try {
@@ -82,7 +82,9 @@ describe('AntiVirus Scanner Unit Tests', () => {
           timeoutMs: 3000,
         });
 
-        const infectedBuffer = Buffer.from('X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*');
+        const infectedBuffer = Buffer.from(
+          'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*',
+        );
         const result = await scanner.scan(infectedBuffer, { filename: 'eicar.com' });
 
         assert.strictEqual(result.isClean, false);
@@ -113,7 +115,7 @@ describe('AntiVirus Scanner Unit Tests', () => {
           assert.strictEqual(err.code, 'ANTIVIRUS_UNAVAILABLE');
           assert.match(err.message, /temporairement indisponible/);
           return true;
-        }
+        },
       );
     });
 
@@ -123,7 +125,7 @@ describe('AntiVirus Scanner Unit Tests', () => {
         // Ne répond rien volontairement pour déclencher le timeout
       });
 
-      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+      await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()));
       const address = server.address() as net.AddressInfo;
 
       try {
@@ -143,7 +145,7 @@ describe('AntiVirus Scanner Unit Tests', () => {
             assert.ok(err instanceof AntiVirusUnavailableError);
             assert.match(err.message, /temporairement indisponible/);
             return true;
-          }
+          },
         );
       } finally {
         server.close();
@@ -151,8 +153,8 @@ describe('AntiVirus Scanner Unit Tests', () => {
     });
 
     it('devrait répondre true à ping() si le daemon renvoie PONG et false sinon', async () => {
-      const server = net.createServer((socket) => {
-        socket.on('data', (data) => {
+      const server = net.createServer(socket => {
+        socket.on('data', data => {
           if (data.toString('utf8').includes('zPING')) {
             socket.write('PONG\0');
             socket.end();
@@ -160,7 +162,7 @@ describe('AntiVirus Scanner Unit Tests', () => {
         });
       });
 
-      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+      await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()));
       const address = server.address() as net.AddressInfo;
 
       try {

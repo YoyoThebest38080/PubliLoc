@@ -15,13 +15,7 @@ export interface AdminLayoutProps {
   actions?: React.ReactNode;
 }
 
-export function AdminLayout({
-  children,
-  breadcrumbs,
-  title,
-  subtitle,
-  actions,
-}: AdminLayoutProps) {
+export function AdminLayout({ children, breadcrumbs, title, subtitle, actions }: AdminLayoutProps) {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   return (
@@ -67,17 +61,11 @@ export function AdminLayout({
             <div className="bg-white border-b border-slate-200/60 px-4 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 {title && (
-                  <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-                    {title}
-                  </h1>
+                  <h1 className="text-xl font-bold text-slate-900 tracking-tight">{title}</h1>
                 )}
-                {subtitle && (
-                  <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
-                )}
+                {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
               </div>
-              {actions && (
-                <div className="flex items-center gap-2.5 shrink-0">{actions}</div>
-              )}
+              {actions && <div className="flex items-center gap-2.5 shrink-0">{actions}</div>}
             </div>
           )}
 

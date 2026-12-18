@@ -3,8 +3,7 @@
 import React, { useId } from 'react';
 import { Check } from 'lucide-react';
 
-export interface CheckboxProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
+export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label: React.ReactNode;
   description?: string;
   error?: string;
@@ -50,15 +49,13 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
             {label}
           </label>
           {description && (
-            <p className="text-xs text-slate-500 mt-0.5 leading-normal">
-              {description}
-            </p>
+            <p className="text-xs text-slate-500 mt-0.5 leading-normal">{description}</p>
           )}
           {error && <p className="text-xs text-rose-600 mt-0.5 font-medium">{error}</p>}
         </div>
       </div>
     );
-  }
+  },
 );
 
 Checkbox.displayName = 'Checkbox';

@@ -3,9 +3,6 @@ import { chorusProController } from '@/src/backend/modules/chorus-pro/chorus-pro
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(
-  req: NextRequest,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   return chorusProController.syncStatus(req, context);
 }

@@ -27,11 +27,7 @@ import {
   InvoiceSummaryForPayment,
   PaymentQueryFilters,
 } from '../../src/backend/modules/payments/payments.types';
-import {
-  BadRequestError,
-  ForbiddenError,
-  NotFoundError,
-} from '../../src/backend/errors/app-error';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../../src/backend/errors/app-error';
 import { JwtUserPayload, USER_ROLES } from '../../src/backend/modules/auth/auth.types';
 
 describe('PaymentsService Unit Tests', () => {
@@ -97,7 +93,8 @@ describe('PaymentsService Unit Tests', () => {
     payment?: PaymentWithDetails;
     paymentsList?: PaymentWithDetails[];
   }): IPaymentsRepository => {
-    let currentInvoice = overrides?.invoice !== undefined ? overrides.invoice : { ...defaultInvoice };
+    let currentInvoice =
+      overrides?.invoice !== undefined ? overrides.invoice : { ...defaultInvoice };
     let currentSum = overrides?.sumValide ?? 0;
 
     return {
@@ -160,7 +157,7 @@ describe('PaymentsService Unit Tests', () => {
           montantCentimes: 4000,
           referenceTransaction: 'VIR-PARTIEL-001',
         },
-        managerUser
+        managerUser,
       );
 
       assert.strictEqual(result.montant_centimes, 4000);
@@ -168,7 +165,7 @@ describe('PaymentsService Unit Tests', () => {
       assert.strictEqual(result.invoice_statut, 'EMISE');
     });
 
-    it('doit faire basculer la facture à PAYEE lors de l\'enregistrement du solde', async () => {
+    it("doit faire basculer la facture à PAYEE lors de l'enregistrement du solde", async () => {
       // 4000 cts déjà payés sur 12000 cts. Le solde est de 8000 cts.
       const mockRepo = createMockRepo({ sumValide: 4000 });
       const service = new PaymentsService(mockRepo);
@@ -181,7 +178,7 @@ describe('PaymentsService Unit Tests', () => {
           montantCentimes: 8000,
           referenceTransaction: 'CB-SOLDE-123',
         },
-        managerUser
+        managerUser,
       );
 
       assert.strictEqual(result.montant_centimes, 8000);
@@ -203,14 +200,14 @@ describe('PaymentsService Unit Tests', () => {
               moyenPaiement: PAYMENT_METHODS.CARTE_BANCAIRE,
               montantCentimes: 9000,
             },
-            managerUser
+            managerUser,
           );
         },
         (err: any) => {
           assert.ok(err instanceof BadRequestError);
           assert.match(err.message, /excède le solde restant dû/);
           return true;
-        }
+        },
       );
     });
 
@@ -229,14 +226,14 @@ describe('PaymentsService Unit Tests', () => {
               moyenPaiement: PAYMENT_METHODS.CHEQUE,
               montantCentimes: 1000,
             },
-            managerUser
+            managerUser,
           );
         },
         (err: any) => {
           assert.ok(err instanceof BadRequestError);
           assert.match(err.message, /déjà intégralement réglée/);
           return true;
-        }
+        },
       );
     });
 
@@ -255,14 +252,14 @@ describe('PaymentsService Unit Tests', () => {
               moyenPaiement: PAYMENT_METHODS.ESPECES,
               montantCentimes: 1000,
             },
-            managerUser
+            managerUser,
           );
         },
         (err: any) => {
           assert.ok(err instanceof BadRequestError);
           assert.match(err.message, /est annulée/);
           return true;
-        }
+        },
       );
     });
 
@@ -279,18 +276,18 @@ describe('PaymentsService Unit Tests', () => {
               moyenPaiement: PAYMENT_METHODS.ESPECES,
               montantCentimes: 0,
             },
-            managerUser
+            managerUser,
           );
         },
         (err: any) => {
           assert.ok(err instanceof BadRequestError);
           assert.match(err.message, /strictement supérieur à 0/);
           return true;
-        }
+        },
       );
     });
 
-    it('doit lever NotFoundError si la facture demandée n\'existe pas', async () => {
+    it("doit lever NotFoundError si la facture demandée n'existe pas", async () => {
       const mockRepo = createMockRepo({ invoice: null });
       const service = new PaymentsService(mockRepo);
 
@@ -303,18 +300,18 @@ describe('PaymentsService Unit Tests', () => {
               moyenPaiement: PAYMENT_METHODS.VIREMENT,
               montantCentimes: 5000,
             },
-            managerUser
+            managerUser,
           );
         },
         (err: any) => {
           assert.ok(err instanceof NotFoundError);
           return true;
-        }
+        },
       );
     });
   });
 
-  describe('2. Consultation et Isolation d\'accès (getPayments)', () => {
+  describe("2. Consultation et Isolation d'accès (getPayments)", () => {
     it('un usager citoyen peut consulter les paiements de sa propre facture', async () => {
       const mockRepo = createMockRepo();
       const service = new PaymentsService(mockRepo);
@@ -328,7 +325,7 @@ describe('PaymentsService Unit Tests', () => {
       assert.strictEqual(payments[0].invoice_id, defaultInvoice.id);
     });
 
-    it('un usager citoyen est rejeté avec 403 s\'il tente de consulter les paiements d\'une facture tierce', async () => {
+    it("un usager citoyen est rejeté avec 403 s'il tente de consulter les paiements d'une facture tierce", async () => {
       const mockRepo = createMockRepo();
       const service = new PaymentsService(mockRepo);
 
@@ -342,11 +339,11 @@ describe('PaymentsService Unit Tests', () => {
           assert.ok(err instanceof ForbiddenError);
           assert.match(err.message, /Accès refusé/);
           return true;
-        }
+        },
       );
     });
 
-    it('un usager citoyen reçoit une BadRequestError s\'il ne précise pas invoiceId', async () => {
+    it("un usager citoyen reçoit une BadRequestError s'il ne précise pas invoiceId", async () => {
       const mockRepo = createMockRepo();
       const service = new PaymentsService(mockRepo);
 
@@ -358,11 +355,11 @@ describe('PaymentsService Unit Tests', () => {
           assert.ok(err instanceof BadRequestError);
           assert.match(err.message, /invoiceId.*requis/);
           return true;
-        }
+        },
       );
     });
 
-    it('un gestionnaire peut consulter les paiements d\'une facture ou la liste complète', async () => {
+    it("un gestionnaire peut consulter les paiements d'une facture ou la liste complète", async () => {
       const mockRepo = createMockRepo();
       const service = new PaymentsService(mockRepo);
 
@@ -391,7 +388,7 @@ describe('PaymentsService Unit Tests', () => {
         (err: any) => {
           assert.ok(err instanceof ForbiddenError);
           return true;
-        }
+        },
       );
     });
   });

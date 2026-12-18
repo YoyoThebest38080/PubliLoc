@@ -77,10 +77,10 @@ describe('Storage Factory Unit Tests', () => {
           assert.strictEqual(err.code, 'UNSUPPORTED_STORAGE_PROVIDER');
           assert.ok(
             err.message.includes('Fournisseur de stockage inconnu ou non supporté : "s3"'),
-            `Message inattendu : ${err.message}`
+            `Message inattendu : ${err.message}`,
           );
           return true;
-        }
+        },
       );
     });
 
@@ -103,7 +103,7 @@ describe('Storage Factory Unit Tests', () => {
             assert.strictEqual(err.code, 'UNSUPPORTED_STORAGE_PROVIDER');
             assert.ok(err.message.includes(provider));
             return true;
-          }
+          },
         );
       }
     });
@@ -136,7 +136,7 @@ describe('Storage Factory Unit Tests', () => {
           assert.strictEqual(err.code, 'UNSUPPORTED_STORAGE_PROVIDER');
           assert.ok(err.message.includes('minio'));
           return true;
-        }
+        },
       );
     });
   });

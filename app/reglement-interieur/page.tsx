@@ -8,14 +8,7 @@ import React from 'react';
 import { PublicLayout } from '@/src/ui/layout/PublicLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/ui/components/Card';
 import { Button } from '@/src/ui/components/Button';
-import {
-  FileText,
-  Download,
-  AlertTriangle,
-  Clock,
-  Key,
-  Shield,
-} from 'lucide-react';
+import { FileText, Download, AlertTriangle, Clock, Key, Shield } from 'lucide-react';
 import { useCommuneConfig } from '@/src/ui/commune/CommuneConfigProvider';
 
 export default function ReglementInterieurPage() {
@@ -41,7 +34,8 @@ export default function ReglementInterieurPage() {
             Règlement Intérieur d&apos;Occupation des Salles Communales
           </h1>
           <p className="text-sm text-slate-600">
-            Conditions générales d&apos;utilisation, règles de sécurité, modalités d&apos;états des lieux et restitution des clés &mdash; {commune.nomCommune}.
+            Conditions générales d&apos;utilisation, règles de sécurité, modalités d&apos;états des
+            lieux et restitution des clés &mdash; {commune.nomCommune}.
           </p>
         </div>
 
@@ -84,7 +78,10 @@ export default function ReglementInterieurPage() {
           </CardHeader>
           <CardContent className="p-6 pt-0 space-y-4 text-xs text-slate-700 leading-relaxed">
             <p>
-              Le présent règlement fixe les règles applicables aux locations et mises à disposition des salles, espaces polyvalents et matériels communaux de <strong>{commune.nomCommune}</strong> au bénéfice des particuliers, associations et entreprises.
+              Le présent règlement fixe les règles applicables aux locations et mises à disposition
+              des salles, espaces polyvalents et matériels communaux de{' '}
+              <strong>{commune.nomCommune}</strong> au bénéfice des particuliers, associations et
+              entreprises.
             </p>
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
               <p className="whitespace-pre-wrap text-slate-700 text-xs leading-relaxed">
@@ -110,7 +107,9 @@ export default function ReglementInterieurPage() {
                   <span>Délais d&apos;instruction &amp; Arrhes</span>
                 </h3>
                 <p className="text-slate-600 text-xxs leading-relaxed">
-                  Toute demande de réservation doit être formulée au moins 15 jours à l&apos;avance. La réservation n&apos;est définitive qu&apos;après validation par le service gestionnaire et versement des arrhes ou règlement intégral.
+                  Toute demande de réservation doit être formulée au moins 15 jours à l&apos;avance.
+                  La réservation n&apos;est définitive qu&apos;après validation par le service
+                  gestionnaire et versement des arrhes ou règlement intégral.
                 </p>
               </div>
 
@@ -120,7 +119,9 @@ export default function ReglementInterieurPage() {
                   <span>Cautionnement &amp; Responsabilité</span>
                 </h3>
                 <p className="text-slate-600 text-xxs leading-relaxed">
-                  Un chèque ou pré-autorisation de caution et une attestation d&apos;assurance responsabilité civile au nom du signataire sont obligatoires avant toute remise des clés.
+                  Un chèque ou pré-autorisation de caution et une attestation d&apos;assurance
+                  responsabilité civile au nom du signataire sont obligatoires avant toute remise
+                  des clés.
                 </p>
               </div>
             </div>
@@ -138,16 +139,24 @@ export default function ReglementInterieurPage() {
           <CardContent className="p-6 pt-0 space-y-3 text-xs text-slate-700 leading-relaxed">
             <ul className="space-y-2 text-slate-600 list-disc list-inside">
               <li>
-                <strong className="text-slate-800">Tranquillité publique :</strong> Les portes et fenêtres des salles doivent rester fermées lors de la diffusion de musique amplifiée. La musique doit cesser impérativement à 2h00 du matin.
+                <strong className="text-slate-800">Tranquillité publique :</strong> Les portes et
+                fenêtres des salles doivent rester fermées lors de la diffusion de musique
+                amplifiée. La musique doit cesser impérativement à 2h00 du matin.
               </li>
               <li>
-                <strong className="text-slate-800">Interdiction de fumer &amp; vapoter :</strong> Conformément à la législation en vigueur, il est strictement interdit de fumer ou de vapoter à l&apos;intérieur des bâtiments communaux.
+                <strong className="text-slate-800">Interdiction de fumer &amp; vapoter :</strong>{' '}
+                Conformément à la législation en vigueur, il est strictement interdit de fumer ou de
+                vapoter à l&apos;intérieur des bâtiments communaux.
               </li>
               <li>
-                <strong className="text-slate-800">Sécurité incendie :</strong> L&apos;utilisation d&apos;appareils de cuisson au gaz ou d&apos;effets pyrotechniques est formellement prohibée dans les locaux.
+                <strong className="text-slate-800">Sécurité incendie :</strong> L&apos;utilisation
+                d&apos;appareils de cuisson au gaz ou d&apos;effets pyrotechniques est formellement
+                prohibée dans les locaux.
               </li>
               <li>
-                <strong className="text-slate-800">Propreté et tri des déchets :</strong> La salle doit être restituée balayée et nettoyée. Les déchets doivent être déposés dans les conteneurs de tri sélectif dédiés.
+                <strong className="text-slate-800">Propreté et tri des déchets :</strong> La salle
+                doit être restituée balayée et nettoyée. Les déchets doivent être déposés dans les
+                conteneurs de tri sélectif dédiés.
               </li>
             </ul>
           </CardContent>

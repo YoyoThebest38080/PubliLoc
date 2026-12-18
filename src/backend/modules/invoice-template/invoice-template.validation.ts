@@ -90,7 +90,7 @@ export const updateInvoiceTemplateSchema = z
       .nullable()
       .optional(),
   })
-  .refine((data) => Object.keys(data).length > 0, {
+  .refine(data => Object.keys(data).length > 0, {
     message: 'Au moins un champ modifiable doit être fourni pour la mise à jour du gabarit',
   });
 

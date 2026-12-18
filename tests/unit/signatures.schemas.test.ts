@@ -108,7 +108,7 @@ describe('Signatures Zod Schemas Unit Tests', () => {
         (err: any) => {
           assert(err.message.includes('tracé'));
           return true;
-        }
+        },
       );
 
       assert.throws(
@@ -121,7 +121,7 @@ describe('Signatures Zod Schemas Unit Tests', () => {
         (err: any) => {
           assert(err.message.includes('tracé'));
           return true;
-        }
+        },
       );
     });
 
@@ -135,7 +135,7 @@ describe('Signatures Zod Schemas Unit Tests', () => {
         (err: any) => {
           assert(err.message.includes('CERTIFICAT'));
           return true;
-        }
+        },
       );
     });
 
@@ -148,7 +148,7 @@ describe('Signatures Zod Schemas Unit Tests', () => {
         },
         (err: any) => {
           return true;
-        }
+        },
       );
     });
 
@@ -161,7 +161,7 @@ describe('Signatures Zod Schemas Unit Tests', () => {
         },
         (err: any) => {
           return true;
-        }
+        },
       );
     });
   });
@@ -208,7 +208,7 @@ describe('Signatures Zod Schemas Unit Tests', () => {
         (err: any) => {
           assert(err.message.includes('obligatoire'));
           return true;
-        }
+        },
       );
     });
 
@@ -220,7 +220,7 @@ describe('Signatures Zod Schemas Unit Tests', () => {
         (err: any) => {
           assert(err.message.includes('6 chiffres'));
           return true;
-        }
+        },
       );
 
       assert.throws(
@@ -230,7 +230,7 @@ describe('Signatures Zod Schemas Unit Tests', () => {
         (err: any) => {
           assert(err.message.includes('6 chiffres'));
           return true;
-        }
+        },
       );
 
       assert.throws(
@@ -240,7 +240,7 @@ describe('Signatures Zod Schemas Unit Tests', () => {
         (err: any) => {
           assert(err.message.includes('6 chiffres'));
           return true;
-        }
+        },
       );
     });
   });
@@ -265,11 +265,11 @@ describe('Signatures Zod Schemas Unit Tests', () => {
       assert.deepStrictEqual([...ROLE_SIGNATAIRES], ['USAGER', 'ELU_MAIRE', 'GESTIONNAIRE']);
       assert.deepStrictEqual(
         [...SUPPORTED_SIGNATURE_METHODS],
-        ['VALIDATION_FORMELLE', 'ELECTRONIQUE_OTP', 'TRACE_MANUSCRIT']
+        ['VALIDATION_FORMELLE', 'ELECTRONIQUE_OTP', 'TRACE_MANUSCRIT'],
       );
       assert.deepStrictEqual(
         [...ALL_SIGNATURE_METHODS],
-        ['VALIDATION_FORMELLE', 'ELECTRONIQUE_OTP', 'TRACE_MANUSCRIT', 'CERTIFICAT']
+        ['VALIDATION_FORMELLE', 'ELECTRONIQUE_OTP', 'TRACE_MANUSCRIT', 'CERTIFICAT'],
       );
     });
   });

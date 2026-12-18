@@ -24,9 +24,7 @@ import { handleControllerError } from '../../middlewares/error.middleware';
 import { ValidationError } from '../../errors/app-error';
 
 export class NotificationConfigController {
-  constructor(
-    private service: NotificationConfigService = notificationConfigService
-  ) {}
+  constructor(private service: NotificationConfigService = notificationConfigService) {}
 
   /**
    * GET /api/notification-config
@@ -46,11 +44,7 @@ export class NotificationConfigController {
       });
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'NotificationConfigController.getConfig'
-      );
+      return handleControllerError(error, correlationId, 'NotificationConfigController.getConfig');
     }
   }
 
@@ -77,15 +71,12 @@ export class NotificationConfigController {
         '127.0.0.1';
       const userAgent = req.headers.get('user-agent') || 'Unknown';
 
-      const result = await this.service.updateConfig(
-        body as Record<string, unknown>,
-        {
-          adminUser,
-          correlationId,
-          ipAddress,
-          userAgent,
-        }
-      );
+      const result = await this.service.updateConfig(body as Record<string, unknown>, {
+        adminUser,
+        correlationId,
+        ipAddress,
+        userAgent,
+      });
 
       const response = NextResponse.json({
         success: true,
@@ -97,7 +88,7 @@ export class NotificationConfigController {
       return handleControllerError(
         error,
         correlationId,
-        'NotificationConfigController.updateConfig'
+        'NotificationConfigController.updateConfig',
       );
     }
   }
@@ -143,11 +134,7 @@ export class NotificationConfigController {
       });
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'NotificationConfigController.testConfig'
-      );
+      return handleControllerError(error, correlationId, 'NotificationConfigController.testConfig');
     }
   }
 }

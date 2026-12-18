@@ -75,7 +75,9 @@ export class FetchGeocodingHttpClient implements IGeocodingHttpClient {
       });
 
       if (!response.ok) {
-        throw new Error(`API Adresse a retourné un statut HTTP ${response.status} ${response.statusText}`);
+        throw new Error(
+          `API Adresse a retourné un statut HTTP ${response.status} ${response.statusText}`,
+        );
       }
 
       return (await response.json()) as T;
@@ -91,7 +93,7 @@ export class FetchGeocodingHttpClient implements IGeocodingHttpClient {
 export class GeocodingService {
   constructor(
     private httpClient: IGeocodingHttpClient = new FetchGeocodingHttpClient(),
-    private baseUrl: string = 'https://api-adresse.data.gouv.fr/search/'
+    private baseUrl: string = 'https://api-adresse.data.gouv.fr/search/',
   ) {}
 
   async geocode(params: {
@@ -130,7 +132,9 @@ export class GeocodingService {
         }
         fallbackUrl.searchParams.set('limit', '1');
 
-        const fallbackData = await this.httpClient.fetchJson<ApiAdresseResponse>(fallbackUrl.toString());
+        const fallbackData = await this.httpClient.fetchJson<ApiAdresseResponse>(
+          fallbackUrl.toString(),
+        );
         if (fallbackData?.features && fallbackData.features.length > 0) {
           const fallbackCoords = this.extractCoordinates(fallbackData.features[0]);
           if (fallbackCoords) return fallbackCoords;
@@ -178,7 +182,11 @@ export interface GeocodeRoomsOptions {
   service?: GeocodingService;
   forceAll?: boolean;
   poolClient?: { query: typeof query };
-  onProgress?: (roomNom: string, status: 'updated' | 'skipped' | 'failed', details?: string) => void;
+  onProgress?: (
+    roomNom: string,
+    status: 'updated' | 'skipped' | 'failed',
+    details?: string,
+  ) => void;
 }
 
 export interface GeocodeRoomsResult {
@@ -202,7 +210,7 @@ export interface GeocodeRoomsResult {
  * Parcourt les salles en base de données et met à jour leurs coordonnées géographiques
  */
 export async function geocodeRoomsInDatabase(
-  options: GeocodeRoomsOptions = {}
+  options: GeocodeRoomsOptions = {},
 ): Promise<GeocodeRoomsResult> {
   const geocoder = options.service || new GeocodingService();
   const dbQuery = options.poolClient?.query || query;
@@ -269,7 +277,7 @@ export async function geocodeRoomsInDatabase(
 
       await dbQuery(
         `UPDATE rooms SET latitude = $1, longitude = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3`,
-        [geo.latitude, geo.longitude, room.id]
+        [geo.latitude, geo.longitude, room.id],
       );
 
       result.updated++;
@@ -282,7 +290,11 @@ export async function geocodeRoomsInDatabase(
         longitude: geo.longitude,
         label: geo.label,
       });
-      options.onProgress?.(room.nom, 'updated', `${geo.latitude}, ${geo.longitude} (${geo.label || ''})`);
+      options.onProgress?.(
+        room.nom,
+        'updated',
+        `${geo.latitude}, ${geo.longitude} (${geo.label || ''})`,
+      );
     } catch (err: unknown) {
       result.failed++;
       const errorMsg = err instanceof Error ? err.message : String(err);
@@ -319,7 +331,7 @@ export async function main() {
   });
 
   console.log(
-    `\nBilan géocodage : ${result.updated} mise(s) à jour, ${result.skipped} ignorée(s), ${result.failed} échec(s) sur ${result.total} salle(s).`
+    `\nBilan géocodage : ${result.updated} mise(s) à jour, ${result.skipped} ignorée(s), ${result.failed} échec(s) sur ${result.total} salle(s).`,
   );
   await closePool();
 }
@@ -329,7 +341,7 @@ const isDirectExecution =
   (process.argv[1].endsWith('geocode-rooms.ts') || process.argv[1].endsWith('geocode-rooms.js'));
 
 if (isDirectExecution) {
-  main().catch(async (err) => {
+  main().catch(async err => {
     console.error('Erreur non gérée lors du géocodage:', err);
     await closePool();
     process.exit(1);

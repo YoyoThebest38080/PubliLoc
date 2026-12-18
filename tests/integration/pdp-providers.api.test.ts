@@ -27,10 +27,7 @@ import { query, closePool } from '../../src/backend/database/pool';
 import { authService } from '../../src/backend/modules/auth/auth.service';
 import { USER_ROLES } from '../../src/backend/modules/auth/auth.types';
 import { PdpProviderEntity } from '../../src/backend/modules/pdp-providers/pdp-providers.types';
-import {
-  decryptSecret,
-  isEncrypted,
-} from '../../src/backend/utils/encryption';
+import { decryptSecret, isEncrypted } from '../../src/backend/utils/encryption';
 
 describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
   const testRunId = Math.random().toString(36).substring(2, 8);
@@ -59,11 +56,11 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
 
     // 1. Sauvegarde de l'état initial des plateformes PDP
     const providersRes = await query<PdpProviderEntity>(
-      'SELECT * FROM pdp_providers ORDER BY code ASC;'
+      'SELECT * FROM pdp_providers ORDER BY code ASC;',
     );
-    originalProviders = providersRes.rows.map((r) => ({ ...r }));
+    originalProviders = providersRes.rows.map(r => ({ ...r }));
 
-    const chorus = originalProviders.find((p) => p.code === 'CHORUS_PRO');
+    const chorus = originalProviders.find(p => p.code === 'CHORUS_PRO');
     assert.ok(chorus, 'La plateforme CHORUS_PRO doit exister dans la base');
     chorusProviderId = chorus.id;
 
@@ -72,7 +69,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [adminEmail, USER_ROLES.ADMINISTRATEUR]
+      [adminEmail, USER_ROLES.ADMINISTRATEUR],
     );
     adminUserId = adminRes.rows[0].id;
     createdUserIds.push(adminUserId);
@@ -88,7 +85,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [gestEmail, USER_ROLES.GESTIONNAIRE]
+      [gestEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -104,7 +101,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citoyenRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -125,12 +122,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
              configuration = $2,
              updated_at = $3
          WHERE id = $4;`,
-        [
-          provider.actif,
-          JSON.stringify(provider.configuration),
-          provider.updated_at,
-          provider.id,
-        ]
+        [provider.actif, JSON.stringify(provider.configuration), provider.updated_at, provider.id],
       );
     }
 
@@ -171,10 +163,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
 
     // Chorus Pro en première position
     assert.strictEqual(body.data[0].code, 'CHORUS_PRO');
-    assert.strictEqual(
-      body.data[0].libelle,
-      'Chorus Pro (Portail Public de Facturation / PPF)'
-    );
+    assert.strictEqual(body.data[0].libelle, 'Chorus Pro (Portail Public de Facturation / PPF)');
 
     const codes = body.data.map((p: { code: string }) => p.code);
     assert.ok(codes.includes('SERES'));
@@ -266,7 +255,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
     assert.strictEqual(body.error.code, 'BAD_REQUEST');
     assert.match(
       body.error.message,
-      /L'activation de la plateforme de facturation .* est impossible avec une configuration vide/
+      /L'activation de la plateforme de facturation .* est impossible avec une configuration vide/,
     );
   });
 
@@ -308,10 +297,9 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
     assert.strictEqual(body.data.configuration.clientId, 'piste_client_id_test_999');
 
     // Vérification en base de données : secrets chiffrés au repos (enc:v1:) et non secrets lisibles
-    const dbRes = await query<PdpProviderEntity>(
-      'SELECT * FROM pdp_providers WHERE id = $1;',
-      [chorusProviderId]
-    );
+    const dbRes = await query<PdpProviderEntity>('SELECT * FROM pdp_providers WHERE id = $1;', [
+      chorusProviderId,
+    ]);
     assert.strictEqual(dbRes.rows[0].actif, true);
     const dbClientSecret = dbRes.rows[0].configuration.clientSecret as string;
     const dbMdpTech = dbRes.rows[0].configuration.motDePasseTechnique as string;
@@ -329,7 +317,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
        WHERE user_id = $1 AND entite_id = $2
        ORDER BY created_at DESC
        LIMIT 1;`,
-      [adminUserId, chorusProviderId]
+      [adminUserId, chorusProviderId],
     );
     assert.strictEqual(auditRes.rows.length, 1);
     assert.strictEqual(auditRes.rows[0].action, 'ACTION_ADMIN');
@@ -386,7 +374,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
   it('PATCH puis GET : masquage des secrets sensibles (••••••••) et préservation lors de réémission', async () => {
     // Récupération de Pennylane
     const pennyRes = await query<PdpProviderEntity>(
-      "SELECT * FROM pdp_providers WHERE code = 'PENNYLANE';"
+      "SELECT * FROM pdp_providers WHERE code = 'PENNYLANE';",
     );
     assert.ok(pennyRes.rows.length > 0, 'Le prestataire PENNYLANE doit exister');
     const pennyId = pennyRes.rows[0].id;
@@ -420,7 +408,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
     // Vérification en base : chiffré enc:v1: et déchiffrable
     const dbRes1 = await query<PdpProviderEntity>(
       'SELECT configuration FROM pdp_providers WHERE id = $1;',
-      [pennyId]
+      [pennyId],
     );
     const dbPennyKey1 = dbRes1.rows[0].configuration.apiKey as string;
     assert.ok(isEncrypted(dbPennyKey1));
@@ -460,7 +448,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
     // Vérification en base : le secret chiffré est conservé intact
     const dbRes2 = await query<PdpProviderEntity>(
       'SELECT configuration FROM pdp_providers WHERE id = $1;',
-      [pennyId]
+      [pennyId],
     );
     assert.strictEqual(dbRes2.rows[0].configuration.apiKey, dbPennyKey1);
     assert.strictEqual(decryptSecret(dbRes2.rows[0].configuration.apiKey as string), realApiKey);
@@ -471,7 +459,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
   // ---------------------------------------------------------------------------
   it('PATCH /api/pdp-providers/:id : rejet d’activation de SERES même avec un payload valide', async () => {
     const seresRes = await query<PdpProviderEntity>(
-      "SELECT * FROM pdp_providers WHERE code = 'SERES';"
+      "SELECT * FROM pdp_providers WHERE code = 'SERES';",
     );
     assert.ok(seresRes.rows.length > 0, 'La plateforme SERES doit exister dans la base');
     const seresId = seresRes.rows[0].id;
@@ -502,20 +490,19 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
     assert.strictEqual(body.error.code, 'BAD_REQUEST');
     assert.match(
       body.error.message,
-      /L'activation de la plateforme \[Seres .*\] est impossible : cette intégration n'est pas disponible pour le moment/
+      /L'activation de la plateforme \[Seres .*\] est impossible : cette intégration n'est pas disponible pour le moment/,
     );
 
     // Vérification en base : SERES reste inactif
-    const dbCheck = await query<PdpProviderEntity>(
-      'SELECT * FROM pdp_providers WHERE id = $1;',
-      [seresId]
-    );
+    const dbCheck = await query<PdpProviderEntity>('SELECT * FROM pdp_providers WHERE id = $1;', [
+      seresId,
+    ]);
     assert.strictEqual(dbCheck.rows[0].actif, false);
   });
 
   it('PATCH /api/pdp-providers/:id : rejet d’activation de TIIME même avec un payload valide', async () => {
     const tiimeRes = await query<PdpProviderEntity>(
-      "SELECT * FROM pdp_providers WHERE code = 'TIIME';"
+      "SELECT * FROM pdp_providers WHERE code = 'TIIME';",
     );
     assert.ok(tiimeRes.rows.length > 0, 'La plateforme TIIME doit exister dans la base');
     const tiimeId = tiimeRes.rows[0].id;
@@ -545,20 +532,19 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
     assert.strictEqual(body.error.code, 'BAD_REQUEST');
     assert.match(
       body.error.message,
-      /L'activation de la plateforme \[Tiime\] est impossible : cette intégration n'est pas disponible pour le moment/
+      /L'activation de la plateforme \[Tiime\] est impossible : cette intégration n'est pas disponible pour le moment/,
     );
 
     // Vérification en base : TIIME reste inactif
-    const dbCheck = await query<PdpProviderEntity>(
-      'SELECT * FROM pdp_providers WHERE id = $1;',
-      [tiimeId]
-    );
+    const dbCheck = await query<PdpProviderEntity>('SELECT * FROM pdp_providers WHERE id = $1;', [
+      tiimeId,
+    ]);
     assert.strictEqual(dbCheck.rows[0].actif, false);
   });
 
   it('PATCH /api/pdp-providers/:id : rejet d’activation de INDY même avec un payload valide', async () => {
     const indyRes = await query<PdpProviderEntity>(
-      "SELECT * FROM pdp_providers WHERE code = 'INDY';"
+      "SELECT * FROM pdp_providers WHERE code = 'INDY';",
     );
     assert.ok(indyRes.rows.length > 0, 'La plateforme INDY doit exister dans la base');
     const indyId = indyRes.rows[0].id;
@@ -587,14 +573,13 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
     assert.strictEqual(body.error.code, 'BAD_REQUEST');
     assert.match(
       body.error.message,
-      /L'activation de la plateforme \[Indy\] est impossible : cette intégration n'est pas disponible pour le moment/
+      /L'activation de la plateforme \[Indy\] est impossible : cette intégration n'est pas disponible pour le moment/,
     );
 
     // Vérification en base : INDY reste inactif
-    const dbCheck = await query<PdpProviderEntity>(
-      'SELECT * FROM pdp_providers WHERE id = $1;',
-      [indyId]
-    );
+    const dbCheck = await query<PdpProviderEntity>('SELECT * FROM pdp_providers WHERE id = $1;', [
+      indyId,
+    ]);
     assert.strictEqual(dbCheck.rows[0].actif, false);
   });
 
@@ -603,7 +588,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
   // ---------------------------------------------------------------------------
   it('PATCH /api/pdp-providers/:id : non-régression sur l’activation de SELLSY avec configuration valide', async () => {
     const sellsyRes = await query<PdpProviderEntity>(
-      "SELECT * FROM pdp_providers WHERE code = 'SELLSY';"
+      "SELECT * FROM pdp_providers WHERE code = 'SELLSY';",
     );
     assert.ok(sellsyRes.rows.length > 0, 'La plateforme SELLSY doit exister dans la base');
     const sellsyId = sellsyRes.rows[0].id;
@@ -636,10 +621,9 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
     assert.strictEqual(body.data.configuration.clientId, 'sellsy_client_id_456');
 
     // Vérification en base : chiffré au repos
-    const dbCheck = await query<PdpProviderEntity>(
-      'SELECT * FROM pdp_providers WHERE id = $1;',
-      [sellsyId]
-    );
+    const dbCheck = await query<PdpProviderEntity>('SELECT * FROM pdp_providers WHERE id = $1;', [
+      sellsyId,
+    ]);
     assert.strictEqual(dbCheck.rows[0].actif, true);
     const dbSellsySecret = dbCheck.rows[0].configuration.clientSecret as string;
     assert.ok(isEncrypted(dbSellsySecret));
@@ -648,7 +632,7 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
 
   it('PATCH /api/pdp-providers/:id : non-régression sur l’activation de ODOO avec configuration valide', async () => {
     const odooRes = await query<PdpProviderEntity>(
-      "SELECT * FROM pdp_providers WHERE code = 'ODOO';"
+      "SELECT * FROM pdp_providers WHERE code = 'ODOO';",
     );
     assert.ok(odooRes.rows.length > 0, 'La plateforme ODOO doit exister dans la base');
     const odooId = odooRes.rows[0].id;
@@ -682,10 +666,9 @@ describe('PDP Providers API Integration Tests (/api/pdp-providers)', () => {
     assert.strictEqual(body.data.configuration.login, 'admin.facturation@ma-commune.fr');
 
     // Vérification en base : chiffré au repos
-    const dbCheck = await query<PdpProviderEntity>(
-      'SELECT * FROM pdp_providers WHERE id = $1;',
-      [odooId]
-    );
+    const dbCheck = await query<PdpProviderEntity>('SELECT * FROM pdp_providers WHERE id = $1;', [
+      odooId,
+    ]);
     assert.strictEqual(dbCheck.rows[0].actif, true);
     const dbOdooApiKey = dbCheck.rows[0].configuration.apiKey as string;
     assert.ok(isEncrypted(dbOdooApiKey));

@@ -51,7 +51,7 @@ describe('LocalDocumentStorage Unit Tests', () => {
       assert.strictEqual(result.checksumSha256, expectedSha256);
       assert.ok(
         result.storageUri.startsWith('local://documents/'),
-        `L'URI ${result.storageUri} doit commencer par local://documents/`
+        `L'URI ${result.storageUri} doit commencer par local://documents/`,
       );
       assert.ok(result.storageUri.endsWith('-convention_2026.pdf'));
 
@@ -87,7 +87,7 @@ describe('LocalDocumentStorage Unit Tests', () => {
           assert(err instanceof ValidationError);
           assert.strictEqual(err.message, 'Le contenu du fichier est vide ou invalide.');
           return true;
-        }
+        },
       );
     });
   });
@@ -105,7 +105,7 @@ describe('LocalDocumentStorage Unit Tests', () => {
       assert.strictEqual(downloadResult.mode, 'proxy');
       assert.ok(
         downloadResult.url.startsWith('/api/documents/raw?uri='),
-        `L'URL ${downloadResult.url} doit commencer par /api/documents/raw?uri=`
+        `L'URL ${downloadResult.url} doit commencer par /api/documents/raw?uri=`,
       );
       assert.ok(downloadResult.url.includes(encodeURIComponent(upload.storageUri)));
     });
@@ -119,7 +119,7 @@ describe('LocalDocumentStorage Unit Tests', () => {
           assert(err instanceof ValidationError);
           assert.strictEqual(err.message, "L'URI de stockage est manquante ou invalide.");
           return true;
-        }
+        },
       );
     });
 
@@ -132,10 +132,10 @@ describe('LocalDocumentStorage Unit Tests', () => {
           assert(err instanceof NotFoundError);
           assert.strictEqual(
             err.message,
-            'Le document demandé est introuvable sur le stockage local.'
+            'Le document demandé est introuvable sur le stockage local.',
           );
           return true;
-        }
+        },
       );
     });
   });
@@ -161,7 +161,7 @@ describe('LocalDocumentStorage Unit Tests', () => {
           assert(err instanceof NotFoundError);
           assert.strictEqual(err.message, 'Le fichier est introuvable sur le disque local.');
           return true;
-        }
+        },
       );
     });
 
@@ -174,10 +174,10 @@ describe('LocalDocumentStorage Unit Tests', () => {
           assert(err instanceof AppError);
           assert.strictEqual(
             err.message,
-            'Accès refusé : tentative de traversée de répertoire détectée dans l’URI de stockage.'
+            'Accès refusé : tentative de traversée de répertoire détectée dans l’URI de stockage.',
           );
           return true;
-        }
+        },
       );
     });
   });

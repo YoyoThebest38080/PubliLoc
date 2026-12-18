@@ -38,7 +38,9 @@ export function DropdownMenu({
       if (event.key === 'Escape' && isOpen) {
         event.stopPropagation();
         setIsOpen(false);
-        const triggerButton = triggerRef.current?.querySelector<HTMLElement>('button, [tabindex="0"]') || triggerRef.current;
+        const triggerButton =
+          triggerRef.current?.querySelector<HTMLElement>('button, [tabindex="0"]') ||
+          triggerRef.current;
         triggerButton?.focus();
       }
     };
@@ -58,7 +60,9 @@ export function DropdownMenu({
     if (isOpen) {
       const timer = setTimeout(() => {
         if (menuRef.current) {
-          const firstItem = menuRef.current.querySelector<HTMLButtonElement>('[role="menuitem"]:not([disabled])');
+          const firstItem = menuRef.current.querySelector<HTMLButtonElement>(
+            '[role="menuitem"]:not([disabled])',
+          );
           firstItem?.focus();
         }
       }, 50);
@@ -68,7 +72,8 @@ export function DropdownMenu({
 
   const handleMenuKeyDown = (e: React.KeyboardEvent) => {
     const buttons = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])') || []
+      menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])') ||
+        [],
     );
     if (buttons.length === 0) return;
     const currentIndex = buttons.indexOf(document.activeElement as HTMLButtonElement);
@@ -134,7 +139,11 @@ export function DropdownMenu({
                   : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
-              {item.icon && <span className="shrink-0 w-4 h-4 text-slate-400" aria-hidden="true">{item.icon}</span>}
+              {item.icon && (
+                <span className="shrink-0 w-4 h-4 text-slate-400" aria-hidden="true">
+                  {item.icon}
+                </span>
+              )}
               <span>{item.label}</span>
             </button>
           ))}

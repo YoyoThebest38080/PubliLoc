@@ -186,7 +186,9 @@ export default function TariffsManagementPage() {
   // Equipment Tariff Modal State
   // --------------------------------------------------------------------------
   const [isEquipmentTariffModalOpen, setIsEquipmentTariffModalOpen] = useState<boolean>(false);
-  const [equipmentTariffModalMode, setEquipmentTariffModalMode] = useState<'create' | 'edit'>('create');
+  const [equipmentTariffModalMode, setEquipmentTariffModalMode] = useState<'create' | 'edit'>(
+    'create',
+  );
   const [editingEquipmentTariffId, setEditingEquipmentTariffId] = useState<string | null>(null);
   const [equipmentTariffForm, setEquipmentTariffForm] = useState({
     equipmentId: '',
@@ -290,37 +292,45 @@ export default function TariffsManagementPage() {
       });
   }, []);
 
-  const reloadRoomTariffs = useCallback((roomId: string) => {
-    if (!roomId) return;
-    apiClient
-      .get<RoomTariffWithSeason[]>(`/api/tariffs/rooms/${roomId}?activesUniquement=false`)
-      .then(res => {
-        if (res.success && Array.isArray(res.data)) {
-          setRoomTariffs(res.data);
-        } else {
-          setRoomTariffs([]);
-        }
-      })
-      .catch(() => {
-        toast.error('Erreur', 'Impossible de charger les tarifs pour cette salle.');
-      });
-  }, [toast]);
+  const reloadRoomTariffs = useCallback(
+    (roomId: string) => {
+      if (!roomId) return;
+      apiClient
+        .get<RoomTariffWithSeason[]>(`/api/tariffs/rooms/${roomId}?activesUniquement=false`)
+        .then(res => {
+          if (res.success && Array.isArray(res.data)) {
+            setRoomTariffs(res.data);
+          } else {
+            setRoomTariffs([]);
+          }
+        })
+        .catch(() => {
+          toast.error('Erreur', 'Impossible de charger les tarifs pour cette salle.');
+        });
+    },
+    [toast],
+  );
 
-  const reloadEquipmentTariffs = useCallback((equipmentId: string) => {
-    if (!equipmentId) return;
-    apiClient
-      .get<EquipmentTariffWithSeason[]>(`/api/tariffs/equipment/${equipmentId}?activesUniquement=false`)
-      .then(res => {
-        if (res.success && Array.isArray(res.data)) {
-          setEquipmentTariffs(res.data);
-        } else {
-          setEquipmentTariffs([]);
-        }
-      })
-      .catch(() => {
-        toast.error('Erreur', 'Impossible de charger les tarifs pour ce matériel.');
-      });
-  }, [toast]);
+  const reloadEquipmentTariffs = useCallback(
+    (equipmentId: string) => {
+      if (!equipmentId) return;
+      apiClient
+        .get<EquipmentTariffWithSeason[]>(
+          `/api/tariffs/equipment/${equipmentId}?activesUniquement=false`,
+        )
+        .then(res => {
+          if (res.success && Array.isArray(res.data)) {
+            setEquipmentTariffs(res.data);
+          } else {
+            setEquipmentTariffs([]);
+          }
+        })
+        .catch(() => {
+          toast.error('Erreur', 'Impossible de charger les tarifs pour ce matériel.');
+        });
+    },
+    [toast],
+  );
 
   // Initial loads on mount
   useEffect(() => {
@@ -337,7 +347,8 @@ export default function TariffsManagementPage() {
         }
       })
       .catch(() => {
-        if (isMounted) setGlobalError('Erreur réseau lors de la récupération des saisons tarifaires.');
+        if (isMounted)
+          setGlobalError('Erreur réseau lors de la récupération des saisons tarifaires.');
       })
       .finally(() => {
         if (isMounted) setIsLoadingSeasons(false);
@@ -424,7 +435,9 @@ export default function TariffsManagementPage() {
     let isMounted = true;
 
     apiClient
-      .get<EquipmentTariffWithSeason[]>(`/api/tariffs/equipment/${selectedEquipmentId}?activesUniquement=false`)
+      .get<EquipmentTariffWithSeason[]>(
+        `/api/tariffs/equipment/${selectedEquipmentId}?activesUniquement=false`,
+      )
       .then(res => {
         if (!isMounted) return;
         if (res.success && Array.isArray(res.data)) {
@@ -493,7 +506,7 @@ export default function TariffsManagementPage() {
       if (res.success) {
         toast.success(
           newStatus ? 'Saison activée' : 'Saison désactivée',
-          `La saison « ${season.libelle} » est désormais ${newStatus ? 'active' : 'inactive'}.`
+          `La saison « ${season.libelle} » est désormais ${newStatus ? 'active' : 'inactive'}.`,
         );
         reloadSeasons();
       } else {
@@ -533,20 +546,26 @@ export default function TariffsManagementPage() {
         });
 
         if (res.success) {
-          toast.success('Saison créée', `La saison ${seasonForm.libelle} a été enregistrée avec succès.`);
+          toast.success(
+            'Saison créée',
+            `La saison ${seasonForm.libelle} a été enregistrée avec succès.`,
+          );
           setIsSeasonModalOpen(false);
           reloadSeasons();
         } else {
           setSeasonFormError(res.error?.message || 'Erreur lors de la création de la saison.');
         }
       } else if (editingSeasonId) {
-        const res = await apiClient.patch<TariffSeasonEntity>(`/api/tariffs/seasons/${editingSeasonId}`, {
-          code: seasonForm.code.trim().toUpperCase(),
-          libelle: seasonForm.libelle.trim(),
-          dateDebut: seasonForm.dateDebut,
-          dateFin: seasonForm.dateFin,
-          actif: seasonForm.actif,
-        });
+        const res = await apiClient.patch<TariffSeasonEntity>(
+          `/api/tariffs/seasons/${editingSeasonId}`,
+          {
+            code: seasonForm.code.trim().toUpperCase(),
+            libelle: seasonForm.libelle.trim(),
+            dateDebut: seasonForm.dateDebut,
+            dateFin: seasonForm.dateFin,
+            actif: seasonForm.actif,
+          },
+        );
 
         if (res.success) {
           toast.success('Saison modifiée', 'Les paramètres de la saison ont été mis à jour.');
@@ -618,7 +637,7 @@ export default function TariffsManagementPage() {
       if (res.success) {
         toast.success(
           newStatus ? 'Tarif activé' : 'Tarif désactivé',
-          `Le tarif de salle est désormais ${newStatus ? 'actif' : 'inactif'}.`
+          `Le tarif de salle est désormais ${newStatus ? 'actif' : 'inactif'}.`,
         );
         reloadRoomTariffs(t.room_id);
       } else {
@@ -652,7 +671,9 @@ export default function TariffsManagementPage() {
       return;
     }
     if (roomTariffForm.dateExpiration && roomTariffForm.dateExpiration < roomTariffForm.dateEffet) {
-      setRoomTariffFormError('La date d’expiration doit être postérieure ou égale à la date d’effet.');
+      setRoomTariffFormError(
+        'La date d’expiration doit être postérieure ou égale à la date d’effet.',
+      );
       return;
     }
 
@@ -703,7 +724,7 @@ export default function TariffsManagementPage() {
 
         const res = await apiClient.patch(
           `/api/tariffs/rooms/${roomTariffForm.roomId}/${editingRoomTariffId}`,
-          payload
+          payload,
         );
         if (res.success) {
           toast.success('Tarif mis à jour', 'La grille tarifaire a été modifiée avec succès.');
@@ -725,7 +746,10 @@ export default function TariffsManagementPage() {
   // --------------------------------------------------------------------------
   const handleOpenCreateEquipmentTariff = () => {
     if (!selectedEquipmentId) {
-      toast.error('Sélection requise', 'Veuillez sélectionner un équipement communal au préalable.');
+      toast.error(
+        'Sélection requise',
+        'Veuillez sélectionner un équipement communal au préalable.',
+      );
       return;
     }
     const today = new Date().toISOString().split('T')[0];
@@ -769,16 +793,13 @@ export default function TariffsManagementPage() {
   const handleToggleEquipmentTariffStatus = async (t: EquipmentTariffWithSeason) => {
     const newStatus = !t.actif;
     try {
-      const res = await apiClient.patch(
-        `/api/tariffs/equipment/${t.equipment_id}/${t.id}`,
-        {
-          actif: newStatus,
-        }
-      );
+      const res = await apiClient.patch(`/api/tariffs/equipment/${t.equipment_id}/${t.id}`, {
+        actif: newStatus,
+      });
       if (res.success) {
         toast.success(
           newStatus ? 'Tarif activé' : 'Tarif désactivé',
-          `Le tarif de matériel est désormais ${newStatus ? 'actif' : 'inactif'}.`
+          `Le tarif de matériel est désormais ${newStatus ? 'actif' : 'inactif'}.`,
         );
         reloadEquipmentTariffs(t.equipment_id);
       } else {
@@ -811,8 +832,13 @@ export default function TariffsManagementPage() {
       setEquipmentTariffFormError('La date d’effet est obligatoire.');
       return;
     }
-    if (equipmentTariffForm.dateExpiration && equipmentTariffForm.dateExpiration < equipmentTariffForm.dateEffet) {
-      setEquipmentTariffFormError('La date d’expiration doit être postérieure ou égale à la date d’effet.');
+    if (
+      equipmentTariffForm.dateExpiration &&
+      equipmentTariffForm.dateExpiration < equipmentTariffForm.dateEffet
+    ) {
+      setEquipmentTariffFormError(
+        'La date d’expiration doit être postérieure ou égale à la date d’effet.',
+      );
       return;
     }
 
@@ -863,7 +889,7 @@ export default function TariffsManagementPage() {
 
         const res = await apiClient.patch(
           `/api/tariffs/equipment/${equipmentTariffForm.equipmentId}/${editingEquipmentTariffId}`,
-          payload
+          payload,
         );
         if (res.success) {
           toast.success('Tarif mis à jour', 'La grille tarifaire de matériel a été mise à jour.');
@@ -943,7 +969,9 @@ export default function TariffsManagementPage() {
       <AdminLayout title="Grille des Tarifs Communaux">
         <div className="p-16 flex flex-col items-center justify-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-[var(--theme-primary)]" />
-          <p className="text-xs text-slate-500 font-medium">Vérification des droits d’accès gestionnaire...</p>
+          <p className="text-xs text-slate-500 font-medium">
+            Vérification des droits d’accès gestionnaire...
+          </p>
         </div>
       </AdminLayout>
     );
@@ -961,7 +989,10 @@ export default function TariffsManagementPage() {
             Accès réservé aux gestionnaires municipaux
           </h2>
           <p className="text-xs text-slate-600 leading-relaxed">
-            La consultation et la modification des grilles tarifaires délibérées en conseil municipal sont réservées aux profils <span className="font-semibold text-slate-800">GESTIONNAIRE</span> et <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
+            La consultation et la modification des grilles tarifaires délibérées en conseil
+            municipal sont réservées aux profils{' '}
+            <span className="font-semibold text-slate-800">GESTIONNAIRE</span> et{' '}
+            <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
           </p>
           <div className="pt-2">
             <Link href="/gestionnaire">
@@ -1044,7 +1075,11 @@ export default function TariffsManagementPage() {
         )}
 
         {/* Tab Switcher */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-1.5 flex flex-wrap items-center gap-1 shadow-2xs" role="tablist" aria-label="Sections des tarifs">
+        <div
+          className="bg-white border border-slate-200/80 rounded-2xl p-1.5 flex flex-wrap items-center gap-1 shadow-2xs"
+          role="tablist"
+          aria-label="Sections des tarifs"
+        >
           <button
             type="button"
             role="tab"
@@ -1164,7 +1199,11 @@ export default function TariffsManagementPage() {
                     ? 'Aucune saison ne correspond à votre filtre de recherche.'
                     : 'Les saisons permettent d’appliquer une tarification différenciée (ex: Haute saison estivale, Chauffage hiver).'}
                 </p>
-                <Button size="sm" onClick={handleOpenCreateSeason} leftIcon={<Plus className="w-4 h-4" />}>
+                <Button
+                  size="sm"
+                  onClick={handleOpenCreateSeason}
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
                   Créer une première saison
                 </Button>
               </div>
@@ -1221,10 +1260,16 @@ export default function TariffsManagementPage() {
                               size="sm"
                               variant="ghost"
                               onClick={() => handleToggleSeasonStatus(season)}
-                              className={season.actif ? 'text-amber-700 hover:bg-amber-50' : 'text-emerald-700 hover:bg-emerald-50'}
+                              className={
+                                season.actif
+                                  ? 'text-amber-700 hover:bg-amber-50'
+                                  : 'text-emerald-700 hover:bg-emerald-50'
+                              }
                             >
                               <Power className="w-3.5 h-3.5" />
-                              <span className="ml-1">{season.actif ? 'Désactiver' : 'Activer'}</span>
+                              <span className="ml-1">
+                                {season.actif ? 'Désactiver' : 'Activer'}
+                              </span>
                             </Button>
                           </div>
                         </TableCell>
@@ -1251,7 +1296,9 @@ export default function TariffsManagementPage() {
                 <div className="flex items-center gap-2">
                   <Building2 className="w-5 h-5 text-[var(--theme-primary)]" />
                   <h3 className="text-sm font-bold text-slate-900">
-                    {currentRoom ? `${currentRoom.nom} (${currentRoom.code})` : 'Sélectionnez une salle'}
+                    {currentRoom
+                      ? `${currentRoom.nom} (${currentRoom.code})`
+                      : 'Sélectionnez une salle'}
                   </h3>
                 </div>
               </div>
@@ -1286,12 +1333,18 @@ export default function TariffsManagementPage() {
                     ? 'Aucun tarif ne correspond à vos filtres.'
                     : 'Créez les barèmes par profil usager (particulier résident, association, entreprise) et unité de durée.'}
                 </p>
-                <Button size="sm" onClick={handleOpenCreateRoomTariff} leftIcon={<Plus className="w-4 h-4" />}>
+                <Button
+                  size="sm"
+                  onClick={handleOpenCreateRoomTariff}
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
                   Ajouter un tarif pour cette salle
                 </Button>
               </div>
             ) : (
-              <Table caption={`Grille tarifaire officielle pour la salle ${currentRoom?.nom || ''}`}>
+              <Table
+                caption={`Grille tarifaire officielle pour la salle ${currentRoom?.nom || ''}`}
+              >
                 <TableHeader>
                   <TableRow>
                     <TableHead>Profil usager</TableHead>
@@ -1306,7 +1359,8 @@ export default function TariffsManagementPage() {
                 </TableHeader>
                 <TableBody>
                   {filteredRoomTariffs.map(tariff => {
-                    const seasonLabel = tariff.season_libelle || tariff.season_code || 'Toutes saisons';
+                    const seasonLabel =
+                      tariff.season_libelle || tariff.season_code || 'Toutes saisons';
                     return (
                       <TableRow key={tariff.id}>
                         <TableCell className="text-xs">
@@ -1321,7 +1375,9 @@ export default function TariffsManagementPage() {
                           {formatRoomUnitLabel(tariff.unite_tarification)}
                         </TableCell>
                         <TableCell className="text-xs">
-                          <span className={`px-2 py-0.5 rounded text-xxs font-medium ${tariff.season_id ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-slate-100 text-slate-600'}`}>
+                          <span
+                            className={`px-2 py-0.5 rounded text-xxs font-medium ${tariff.season_id ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-slate-100 text-slate-600'}`}
+                          >
                             {seasonLabel}
                           </span>
                         </TableCell>
@@ -1330,17 +1386,21 @@ export default function TariffsManagementPage() {
                             {formatCentimesToEuros(tariff.prix_ttc_centimes)} TTC
                           </strong>
                           <span className="text-xxs text-slate-500">
-                            HT : {formatCentimesToEuros(tariff.prix_ht_centimes)} (TVA {tariff.taux_tva}%)
+                            HT : {formatCentimesToEuros(tariff.prix_ht_centimes)} (TVA{' '}
+                            {tariff.taux_tva}%)
                           </span>
                         </TableCell>
                         <TableCell className="text-xs font-medium text-slate-700">
                           {formatCentimesToEuros(tariff.caution_centimes)}
                         </TableCell>
                         <TableCell className="text-xs text-slate-600">
-                          <span className="block">Dès le {new Date(tariff.date_effet).toLocaleDateString('fr-FR')}</span>
+                          <span className="block">
+                            Dès le {new Date(tariff.date_effet).toLocaleDateString('fr-FR')}
+                          </span>
                           {tariff.date_expiration ? (
                             <span className="text-xxs text-slate-400">
-                              Jusqu&apos;au {new Date(tariff.date_expiration).toLocaleDateString('fr-FR')}
+                              Jusqu&apos;au{' '}
+                              {new Date(tariff.date_expiration).toLocaleDateString('fr-FR')}
                             </span>
                           ) : (
                             <span className="text-xxs text-slate-400">Durée indéterminée</span>
@@ -1367,10 +1427,16 @@ export default function TariffsManagementPage() {
                               size="sm"
                               variant="ghost"
                               onClick={() => handleToggleRoomTariffStatus(tariff)}
-                              className={tariff.actif ? 'text-amber-700 hover:bg-amber-50' : 'text-emerald-700 hover:bg-emerald-50'}
+                              className={
+                                tariff.actif
+                                  ? 'text-amber-700 hover:bg-amber-50'
+                                  : 'text-emerald-700 hover:bg-emerald-50'
+                              }
                             >
                               <Power className="w-3.5 h-3.5" />
-                              <span className="ml-1">{tariff.actif ? 'Désactiver' : 'Activer'}</span>
+                              <span className="ml-1">
+                                {tariff.actif ? 'Désactiver' : 'Activer'}
+                              </span>
                             </Button>
                           </div>
                         </TableCell>
@@ -1397,7 +1463,9 @@ export default function TariffsManagementPage() {
                 <div className="flex items-center gap-2">
                   <Package className="w-5 h-5 text-[var(--theme-primary)]" />
                   <h3 className="text-sm font-bold text-slate-900">
-                    {currentEquipment ? `${currentEquipment.nom} (${currentEquipment.code})` : 'Sélectionnez un matériel'}
+                    {currentEquipment
+                      ? `${currentEquipment.nom} (${currentEquipment.code})`
+                      : 'Sélectionnez un matériel'}
                   </h3>
                 </div>
               </div>
@@ -1432,12 +1500,18 @@ export default function TariffsManagementPage() {
                     ? 'Aucun tarif ne correspond à vos filtres.'
                     : 'Configurez la tarification unitaire par jour ou par forfait événementiel pour ce matériel communal.'}
                 </p>
-                <Button size="sm" onClick={handleOpenCreateEquipmentTariff} leftIcon={<Plus className="w-4 h-4" />}>
+                <Button
+                  size="sm"
+                  onClick={handleOpenCreateEquipmentTariff}
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
                   Ajouter un tarif pour ce matériel
                 </Button>
               </div>
             ) : (
-              <Table caption={`Grille tarifaire officielle pour le matériel ${currentEquipment?.nom || ''}`}>
+              <Table
+                caption={`Grille tarifaire officielle pour le matériel ${currentEquipment?.nom || ''}`}
+              >
                 <TableHeader>
                   <TableRow>
                     <TableHead>Profil usager</TableHead>
@@ -1452,7 +1526,8 @@ export default function TariffsManagementPage() {
                 </TableHeader>
                 <TableBody>
                   {filteredEquipmentTariffs.map(tariff => {
-                    const seasonLabel = tariff.season_libelle || tariff.season_code || 'Toutes saisons';
+                    const seasonLabel =
+                      tariff.season_libelle || tariff.season_code || 'Toutes saisons';
                     return (
                       <TableRow key={tariff.id}>
                         <TableCell className="text-xs">
@@ -1467,7 +1542,9 @@ export default function TariffsManagementPage() {
                           {formatEquipmentUnitLabel(tariff.unite_tarification)}
                         </TableCell>
                         <TableCell className="text-xs">
-                          <span className={`px-2 py-0.5 rounded text-xxs font-medium ${tariff.season_id ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-slate-100 text-slate-600'}`}>
+                          <span
+                            className={`px-2 py-0.5 rounded text-xxs font-medium ${tariff.season_id ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-slate-100 text-slate-600'}`}
+                          >
                             {seasonLabel}
                           </span>
                         </TableCell>
@@ -1476,17 +1553,21 @@ export default function TariffsManagementPage() {
                             {formatCentimesToEuros(tariff.prix_ttc_centimes)} TTC
                           </strong>
                           <span className="text-xxs text-slate-500">
-                            HT : {formatCentimesToEuros(tariff.prix_ht_centimes)} (TVA {tariff.taux_tva}%)
+                            HT : {formatCentimesToEuros(tariff.prix_ht_centimes)} (TVA{' '}
+                            {tariff.taux_tva}%)
                           </span>
                         </TableCell>
                         <TableCell className="text-xs font-medium text-slate-700">
                           {formatCentimesToEuros(tariff.caution_unitaire_centimes)}
                         </TableCell>
                         <TableCell className="text-xs text-slate-600">
-                          <span className="block">Dès le {new Date(tariff.date_effet).toLocaleDateString('fr-FR')}</span>
+                          <span className="block">
+                            Dès le {new Date(tariff.date_effet).toLocaleDateString('fr-FR')}
+                          </span>
                           {tariff.date_expiration ? (
                             <span className="text-xxs text-slate-400">
-                              Jusqu&apos;au {new Date(tariff.date_expiration).toLocaleDateString('fr-FR')}
+                              Jusqu&apos;au{' '}
+                              {new Date(tariff.date_expiration).toLocaleDateString('fr-FR')}
                             </span>
                           ) : (
                             <span className="text-xxs text-slate-400">Durée indéterminée</span>
@@ -1513,10 +1594,16 @@ export default function TariffsManagementPage() {
                               size="sm"
                               variant="ghost"
                               onClick={() => handleToggleEquipmentTariffStatus(tariff)}
-                              className={tariff.actif ? 'text-amber-700 hover:bg-amber-50' : 'text-emerald-700 hover:bg-emerald-50'}
+                              className={
+                                tariff.actif
+                                  ? 'text-amber-700 hover:bg-amber-50'
+                                  : 'text-emerald-700 hover:bg-emerald-50'
+                              }
                             >
                               <Power className="w-3.5 h-3.5" />
-                              <span className="ml-1">{tariff.actif ? 'Désactiver' : 'Activer'}</span>
+                              <span className="ml-1">
+                                {tariff.actif ? 'Désactiver' : 'Activer'}
+                              </span>
                             </Button>
                           </div>
                         </TableCell>
@@ -1538,7 +1625,11 @@ export default function TariffsManagementPage() {
         onClose={() => {
           if (!isSavingSeason) setIsSeasonModalOpen(false);
         }}
-        title={seasonModalMode === 'create' ? 'Créer une nouvelle saison tarifaire' : 'Modifier la saison tarifaire'}
+        title={
+          seasonModalMode === 'create'
+            ? 'Créer une nouvelle saison tarifaire'
+            : 'Modifier la saison tarifaire'
+        }
         size="md"
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
@@ -1554,9 +1645,19 @@ export default function TariffsManagementPage() {
               size="sm"
               disabled={isSavingSeason}
               onClick={handleSaveSeason}
-              leftIcon={isSavingSeason ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+              leftIcon={
+                isSavingSeason ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="w-4 h-4" />
+                )
+              }
             >
-              {isSavingSeason ? 'Enregistrement...' : seasonModalMode === 'create' ? 'Créer la saison' : 'Mettre à jour'}
+              {isSavingSeason
+                ? 'Enregistrement...'
+                : seasonModalMode === 'create'
+                  ? 'Créer la saison'
+                  : 'Mettre à jour'}
             </Button>
           </div>
         }
@@ -1625,7 +1726,8 @@ export default function TariffsManagementPage() {
             <div>
               <strong className="text-xs text-slate-800 block">Statut de la saison</strong>
               <span className="text-xxs text-slate-400">
-                Une saison désactivée n&apos;est plus prise en compte lors du calcul automatique des tarifs.
+                Une saison désactivée n&apos;est plus prise en compte lors du calcul automatique des
+                tarifs.
               </span>
             </div>
             <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -1649,13 +1751,20 @@ export default function TariffsManagementPage() {
         onClose={() => {
           if (!isSavingRoomTariff) setIsRoomTariffModalOpen(false);
         }}
-        title={roomTariffModalMode === 'create' ? `Nouveau tarif • ${currentRoom?.nom || 'Salle'}` : 'Modifier le tarif de salle'}
+        title={
+          roomTariffModalMode === 'create'
+            ? `Nouveau tarif • ${currentRoom?.nom || 'Salle'}`
+            : 'Modifier le tarif de salle'
+        }
         size="lg"
         footer={
           <div className="flex items-center justify-between w-full">
             <div className="text-xs text-slate-600 flex items-center gap-2">
               <Euro className="w-4 h-4 text-emerald-600" />
-              <span>Calcul TTC direct : <strong className="text-slate-900 font-bold">{liveRoomTtc} €</strong></span>
+              <span>
+                Calcul TTC direct :{' '}
+                <strong className="text-slate-900 font-bold">{liveRoomTtc} €</strong>
+              </span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -1671,9 +1780,19 @@ export default function TariffsManagementPage() {
                 size="sm"
                 disabled={isSavingRoomTariff}
                 onClick={handleSaveRoomTariff}
-                leftIcon={isSavingRoomTariff ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                leftIcon={
+                  isSavingRoomTariff ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4" />
+                  )
+                }
               >
-                {isSavingRoomTariff ? 'Enregistrement...' : roomTariffModalMode === 'create' ? 'Enregistrer le tarif' : 'Mettre à jour'}
+                {isSavingRoomTariff
+                  ? 'Enregistrement...'
+                  : roomTariffModalMode === 'create'
+                    ? 'Enregistrer le tarif'
+                    : 'Mettre à jour'}
               </Button>
             </div>
           </div>
@@ -1694,7 +1813,12 @@ export default function TariffsManagementPage() {
               </label>
               <Select
                 value={roomTariffForm.userProfileType}
-                onChange={e => setRoomTariffForm({ ...roomTariffForm, userProfileType: e.target.value as UserProfileType })}
+                onChange={e =>
+                  setRoomTariffForm({
+                    ...roomTariffForm,
+                    userProfileType: e.target.value as UserProfileType,
+                  })
+                }
                 options={USER_PROFILES}
               />
             </div>
@@ -1705,7 +1829,12 @@ export default function TariffsManagementPage() {
               </label>
               <Select
                 value={roomTariffForm.uniteTarification}
-                onChange={e => setRoomTariffForm({ ...roomTariffForm, uniteTarification: e.target.value as RoomTariffUnit })}
+                onChange={e =>
+                  setRoomTariffForm({
+                    ...roomTariffForm,
+                    uniteTarification: e.target.value as RoomTariffUnit,
+                  })
+                }
                 options={ROOM_UNITS}
               />
             </div>
@@ -1738,7 +1867,9 @@ export default function TariffsManagementPage() {
                 step="0.01"
                 min="0"
                 value={roomTariffForm.prixHtEuros}
-                onChange={e => setRoomTariffForm({ ...roomTariffForm, prixHtEuros: e.target.value })}
+                onChange={e =>
+                  setRoomTariffForm({ ...roomTariffForm, prixHtEuros: e.target.value })
+                }
                 placeholder="Ex: 150.00"
                 isRequired
               />
@@ -1806,7 +1937,9 @@ export default function TariffsManagementPage() {
               <Input
                 type="date"
                 value={roomTariffForm.dateExpiration}
-                onChange={e => setRoomTariffForm({ ...roomTariffForm, dateExpiration: e.target.value })}
+                onChange={e =>
+                  setRoomTariffForm({ ...roomTariffForm, dateExpiration: e.target.value })
+                }
               />
             </div>
           </div>
@@ -1839,13 +1972,20 @@ export default function TariffsManagementPage() {
         onClose={() => {
           if (!isSavingEquipmentTariff) setIsEquipmentTariffModalOpen(false);
         }}
-        title={equipmentTariffModalMode === 'create' ? `Nouveau tarif matériel • ${currentEquipment?.nom || 'Article'}` : 'Modifier le tarif de matériel'}
+        title={
+          equipmentTariffModalMode === 'create'
+            ? `Nouveau tarif matériel • ${currentEquipment?.nom || 'Article'}`
+            : 'Modifier le tarif de matériel'
+        }
         size="lg"
         footer={
           <div className="flex items-center justify-between w-full">
             <div className="text-xs text-slate-600 flex items-center gap-2">
               <Euro className="w-4 h-4 text-emerald-600" />
-              <span>TTC unitaire : <strong className="text-slate-900 font-bold">{liveEquipmentTtc} €</strong></span>
+              <span>
+                TTC unitaire :{' '}
+                <strong className="text-slate-900 font-bold">{liveEquipmentTtc} €</strong>
+              </span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -1861,9 +2001,19 @@ export default function TariffsManagementPage() {
                 size="sm"
                 disabled={isSavingEquipmentTariff}
                 onClick={handleSaveEquipmentTariff}
-                leftIcon={isSavingEquipmentTariff ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                leftIcon={
+                  isSavingEquipmentTariff ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4" />
+                  )
+                }
               >
-                {isSavingEquipmentTariff ? 'Enregistrement...' : equipmentTariffModalMode === 'create' ? 'Enregistrer le tarif' : 'Mettre à jour'}
+                {isSavingEquipmentTariff
+                  ? 'Enregistrement...'
+                  : equipmentTariffModalMode === 'create'
+                    ? 'Enregistrer le tarif'
+                    : 'Mettre à jour'}
               </Button>
             </div>
           </div>
@@ -1884,7 +2034,12 @@ export default function TariffsManagementPage() {
               </label>
               <Select
                 value={equipmentTariffForm.userProfileType}
-                onChange={e => setEquipmentTariffForm({ ...equipmentTariffForm, userProfileType: e.target.value as UserProfileType })}
+                onChange={e =>
+                  setEquipmentTariffForm({
+                    ...equipmentTariffForm,
+                    userProfileType: e.target.value as UserProfileType,
+                  })
+                }
                 options={USER_PROFILES}
               />
             </div>
@@ -1895,7 +2050,12 @@ export default function TariffsManagementPage() {
               </label>
               <Select
                 value={equipmentTariffForm.uniteTarification}
-                onChange={e => setEquipmentTariffForm({ ...equipmentTariffForm, uniteTarification: e.target.value as EquipmentTariffUnit })}
+                onChange={e =>
+                  setEquipmentTariffForm({
+                    ...equipmentTariffForm,
+                    uniteTarification: e.target.value as EquipmentTariffUnit,
+                  })
+                }
                 options={EQUIPMENT_UNITS}
               />
             </div>
@@ -1907,7 +2067,9 @@ export default function TariffsManagementPage() {
             </label>
             <Select
               value={equipmentTariffForm.seasonId}
-              onChange={e => setEquipmentTariffForm({ ...equipmentTariffForm, seasonId: e.target.value })}
+              onChange={e =>
+                setEquipmentTariffForm({ ...equipmentTariffForm, seasonId: e.target.value })
+              }
               options={[
                 { value: '', label: '— Aucune / Permanent toute l’année —' },
                 ...seasons.map(s => ({
@@ -1928,7 +2090,9 @@ export default function TariffsManagementPage() {
                 step="0.01"
                 min="0"
                 value={equipmentTariffForm.prixHtEuros}
-                onChange={e => setEquipmentTariffForm({ ...equipmentTariffForm, prixHtEuros: e.target.value })}
+                onChange={e =>
+                  setEquipmentTariffForm({ ...equipmentTariffForm, prixHtEuros: e.target.value })
+                }
                 placeholder="Ex: 20.00"
                 isRequired
               />
@@ -1944,7 +2108,9 @@ export default function TariffsManagementPage() {
                 min="0"
                 max="100"
                 value={equipmentTariffForm.tauxTva}
-                onChange={e => setEquipmentTariffForm({ ...equipmentTariffForm, tauxTva: e.target.value })}
+                onChange={e =>
+                  setEquipmentTariffForm({ ...equipmentTariffForm, tauxTva: e.target.value })
+                }
                 placeholder="20.0"
                 isRequired
               />
@@ -1970,7 +2136,9 @@ export default function TariffsManagementPage() {
               step="0.01"
               min="0"
               value={equipmentTariffForm.cautionEuros}
-              onChange={e => setEquipmentTariffForm({ ...equipmentTariffForm, cautionEuros: e.target.value })}
+              onChange={e =>
+                setEquipmentTariffForm({ ...equipmentTariffForm, cautionEuros: e.target.value })
+              }
               placeholder="Ex: 100.00"
               isRequired
             />
@@ -1984,7 +2152,9 @@ export default function TariffsManagementPage() {
               <Input
                 type="date"
                 value={equipmentTariffForm.dateEffet}
-                onChange={e => setEquipmentTariffForm({ ...equipmentTariffForm, dateEffet: e.target.value })}
+                onChange={e =>
+                  setEquipmentTariffForm({ ...equipmentTariffForm, dateEffet: e.target.value })
+                }
                 isRequired
               />
             </div>
@@ -1996,14 +2166,18 @@ export default function TariffsManagementPage() {
               <Input
                 type="date"
                 value={equipmentTariffForm.dateExpiration}
-                onChange={e => setEquipmentTariffForm({ ...equipmentTariffForm, dateExpiration: e.target.value })}
+                onChange={e =>
+                  setEquipmentTariffForm({ ...equipmentTariffForm, dateExpiration: e.target.value })
+                }
               />
             </div>
           </div>
 
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
             <div>
-              <strong className="text-xs text-slate-800 block">Disponibilité du tarif matériel</strong>
+              <strong className="text-xs text-slate-800 block">
+                Disponibilité du tarif matériel
+              </strong>
               <span className="text-xxs text-slate-400">
                 Active ce barème pour le calcul des suppléments de matériel sur les réservations.
               </span>
@@ -2012,7 +2186,9 @@ export default function TariffsManagementPage() {
               <input
                 type="checkbox"
                 checked={equipmentTariffForm.actif}
-                onChange={e => setEquipmentTariffForm({ ...equipmentTariffForm, actif: e.target.checked })}
+                onChange={e =>
+                  setEquipmentTariffForm({ ...equipmentTariffForm, actif: e.target.checked })
+                }
                 className="w-4 h-4 rounded text-[var(--theme-primary)] focus:ring-[var(--theme-primary)] border-slate-300"
               />
               <span className="text-xs font-semibold text-slate-700">Tarif actif</span>

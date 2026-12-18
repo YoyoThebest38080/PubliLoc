@@ -50,7 +50,7 @@ describe('Admin Dashboard Stats & Top Reserved Rooms API Integration Tests', () 
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [adminEmail, USER_ROLES.ADMINISTRATEUR]
+      [adminEmail, USER_ROLES.ADMINISTRATEUR],
     );
     adminUserId = adminRes.rows[0].id;
     createdUserIds.push(adminUserId);
@@ -66,7 +66,7 @@ describe('Admin Dashboard Stats & Top Reserved Rooms API Integration Tests', () 
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [gestionnaireEmail, USER_ROLES.GESTIONNAIRE]
+      [gestionnaireEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -82,7 +82,7 @@ describe('Admin Dashboard Stats & Top Reserved Rooms API Integration Tests', () 
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citoyenRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -158,7 +158,7 @@ describe('Admin Dashboard Stats & Top Reserved Rooms API Integration Tests', () 
         {
           method: 'GET',
           headers: { authorization: `Bearer ${adminToken}` },
-        }
+        },
       );
       const res = await getTopReservedRoomsRoute(req);
       assert.strictEqual(res.status, 200);
@@ -174,7 +174,7 @@ describe('Admin Dashboard Stats & Top Reserved Rooms API Integration Tests', () 
         {
           method: 'GET',
           headers: { authorization: `Bearer ${adminToken}` },
-        }
+        },
       );
       const res = await getTopReservedRoomsRoute(req);
       assert.strictEqual(res.status, 422);
@@ -226,7 +226,9 @@ describe('Admin Dashboard Stats & Top Reserved Rooms API Integration Tests', () 
     });
 
     it('GET /api/reservations/revenus : 401 si non authentifié', async () => {
-      const req = new NextRequest('http://localhost:3000/api/reservations/revenus', { method: 'GET' });
+      const req = new NextRequest('http://localhost:3000/api/reservations/revenus', {
+        method: 'GET',
+      });
       const res = await getReservationsRevenusRoute(req);
       assert.strictEqual(res.status, 401);
     });

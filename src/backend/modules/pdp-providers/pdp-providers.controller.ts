@@ -12,10 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  PdpProvidersService,
-  pdpProvidersService,
-} from './pdp-providers.service';
+import { PdpProvidersService, pdpProvidersService } from './pdp-providers.service';
 import { requireAdministrateur } from '../../middlewares/auth.middleware';
 import {
   getOrCreateCorrelationId,
@@ -29,9 +26,7 @@ export interface RouteContext {
 }
 
 export class PdpProvidersController {
-  constructor(
-    private service: PdpProvidersService = pdpProvidersService
-  ) {}
+  constructor(private service: PdpProvidersService = pdpProvidersService) {}
 
   /**
    * GET /api/pdp-providers
@@ -53,11 +48,7 @@ export class PdpProvidersController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'PdpProvidersController.getAll'
-      );
+      return handleControllerError(error, correlationId, 'PdpProvidersController.getAll');
     }
   }
 
@@ -88,11 +79,7 @@ export class PdpProvidersController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'PdpProvidersController.getById'
-      );
+      return handleControllerError(error, correlationId, 'PdpProvidersController.getById');
     }
   }
 
@@ -146,11 +133,7 @@ export class PdpProvidersController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'PdpProvidersController.patchProvider'
-      );
+      return handleControllerError(error, correlationId, 'PdpProvidersController.patchProvider');
     }
   }
 }

@@ -18,7 +18,10 @@ import {
 } from './etats-des-lieux.types';
 
 export const degradationItemSchema = z.object({
-  id: z.string().min(1).default(() => crypto.randomUUID()),
+  id: z
+    .string()
+    .min(1)
+    .default(() => crypto.randomUUID()),
   element: z.string().min(1, "L'élément concerné est obligatoire").max(150),
   description: z.string().min(1, 'La description est obligatoire').max(1000),
   gravite: z.enum([
@@ -33,11 +36,7 @@ export const degradationItemSchema = z.object({
 export const createEtatDesLieuxSchema = z.object({
   reservation_id: z.string().uuid("L'identifiant de réservation doit être un UUID valide"),
   type: z.enum([ETAT_DES_LIEUX_TYPES.ENTREE, ETAT_DES_LIEUX_TYPES.SORTIE]),
-  date_realisation: z
-    .string()
-    .datetime()
-    .or(z.date())
-    .optional(),
+  date_realisation: z.string().datetime().or(z.date()).optional(),
   etat_general: z.enum([
     ETAT_GENERAL_VALUES.EXCELLENT,
     ETAT_GENERAL_VALUES.BON,

@@ -24,7 +24,12 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert';
 import { AppError } from '../../src/backend/errors/app-error';
-import { ENCRYPTION_PREFIX, decryptSecret, encryptSecret, isEncrypted } from '../../src/backend/utils/encryption';
+import {
+  ENCRYPTION_PREFIX,
+  decryptSecret,
+  encryptSecret,
+  isEncrypted,
+} from '../../src/backend/utils/encryption';
 import {
   SENSITIVE_MASK as PAYMENT_MASK,
   PaymentProviderEntity,
@@ -50,9 +55,15 @@ import {
   AuditLogParams as PdpAuditLogParams,
 } from '../../src/backend/modules/pdp-providers/pdp-providers.repository';
 import { ChorusProService } from '../../src/backend/modules/chorus-pro/chorus-pro.service';
-import { IChorusProRepository, ChorusProTransmissionEntity } from '../../src/backend/modules/chorus-pro/chorus-pro.repository';
+import {
+  IChorusProRepository,
+  ChorusProTransmissionEntity,
+} from '../../src/backend/modules/chorus-pro/chorus-pro.repository';
 import { IPisteChorusClient } from '../../src/backend/modules/chorus-pro/piste-client';
-import { IInvoicesRepository, InvoiceWithDetails } from '../../src/backend/modules/invoices/invoices.types';
+import {
+  IInvoicesRepository,
+  InvoiceWithDetails,
+} from '../../src/backend/modules/invoices/invoices.types';
 import { USER_ROLES } from '../../src/backend/modules/auth/auth.types';
 import { ChorusProConfig } from '../../src/backend/modules/pdp-providers/pdp-providers.validation';
 import { migrateProvidersEncryption } from '../../src/backend/database/scripts/migrate-providers-encryption';
@@ -173,7 +184,10 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
 
         for (const sec of sample.sensitiveKeys) {
           const cipherVal = encrypted[sec] as string;
-          assert.ok(isEncrypted(cipherVal), `${sample.code}.${sec} doit commencer par ${ENCRYPTION_PREFIX}`);
+          assert.ok(
+            isEncrypted(cipherVal),
+            `${sample.code}.${sec} doit commencer par ${ENCRYPTION_PREFIX}`,
+          );
           assert.notStrictEqual(cipherVal, sample.config[sec]);
         }
 
@@ -275,7 +289,10 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
 
         for (const sec of sample.sensitiveKeys) {
           const cipherVal = encrypted[sec] as string;
-          assert.ok(isEncrypted(cipherVal), `${sample.code}.${sec} doit commencer par ${ENCRYPTION_PREFIX}`);
+          assert.ok(
+            isEncrypted(cipherVal),
+            `${sample.code}.${sec} doit commencer par ${ENCRYPTION_PREFIX}`,
+          );
           assert.notStrictEqual(cipherVal, sample.config[sec]);
         }
 
@@ -305,8 +322,8 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
 
       const mockRepo: IPaymentProvidersRepository = {
         findAll: async () => [dbRow],
-        findById: async (id) => (id === dbRow.id ? dbRow : null),
-        findByCode: async (code) => (code === dbRow.code ? dbRow : null),
+        findById: async id => (id === dbRow.id ? dbRow : null),
+        findByCode: async code => (code === dbRow.code ? dbRow : null),
         update: async (_id, fields) => {
           dbRow = {
             ...dbRow,
@@ -317,7 +334,7 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
           };
           return dbRow;
         },
-        recordAuditLog: async (log) => {
+        recordAuditLog: async log => {
           audits.push(log);
         },
       };
@@ -384,7 +401,7 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
               webhookSecret: PAYMENT_MASK,
             },
           }),
-        (err: unknown) => err instanceof AppError && err.code === 'VALIDATION_ERROR'
+        (err: unknown) => err instanceof AppError && err.code === 'VALIDATION_ERROR',
       );
 
       assert.ok(audits.length >= 3);
@@ -405,8 +422,8 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
 
       const mockRepo: IPdpProvidersRepository = {
         findAll: async () => [dbRow],
-        findById: async (id) => (id === dbRow.id ? dbRow : null),
-        findByCode: async (code) => (code === dbRow.code ? dbRow : null),
+        findById: async id => (id === dbRow.id ? dbRow : null),
+        findByCode: async code => (code === dbRow.code ? dbRow : null),
         findActiveProviders: async () => (dbRow.actif ? [dbRow] : []),
         update: async (_id, fields) => {
           dbRow = {
@@ -418,7 +435,7 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
           };
           return dbRow;
         },
-        recordAuditLog: async (log) => {
+        recordAuditLog: async log => {
           audits.push(log);
         },
       };
@@ -465,7 +482,9 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
       assert.strictEqual(dbRow.configuration.motDePasseTechnique, storedPass);
 
       // Lecture interne déchiffrée pour client technique
-      const internal = await service.getInternalDecryptedConfig('CHORUS_PRO', { requireActive: true });
+      const internal = await service.getInternalDecryptedConfig('CHORUS_PRO', {
+        requireActive: true,
+      });
       assert.ok(internal);
       assert.strictEqual(internal.configuration.clientSecret, 'piste_secret_01');
       assert.strictEqual(internal.configuration.motDePasseTechnique, 'CPRO_PASS_01');
@@ -495,7 +514,7 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
       const mockPdpRepo: IPdpProvidersRepository = {
         findAll: async () => [currentRow],
         findById: async () => currentRow,
-        findByCode: async (code) => (code === 'CHORUS_PRO' ? currentRow : null),
+        findByCode: async code => (code === 'CHORUS_PRO' ? currentRow : null),
         findActiveProviders: async () => [currentRow],
         update: async () => currentRow,
         recordAuditLog: async () => {},
@@ -507,14 +526,38 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
         rechercherStructure: async () => ({
           codeRetour: 0,
           libelle: 'OK',
-          listeStructures: [{ idStructureCPP: 1, identifiantStructure: '21380193400010', denominationSociale: 'Mairie' }],
+          listeStructures: [
+            {
+              idStructureCPP: 1,
+              identifiantStructure: '21380193400010',
+              denominationSociale: 'Mairie',
+            },
+          ],
         }),
-        recupererRattachements: async () => ({ codeRetour: 0, libelle: 'OK', idUtilisateurCourant: 2 }),
-        recupererCoordonneesBancaires: async () => ({ codeRetour: 0, libelle: 'OK', listeCoordonneesBancaires: [] }),
-        soumettreFacture: async () => ({ codeRetour: 0, libelle: 'OK', identifiantFactureCPP: 'CPP-1', numeroFacture: 'F1' }),
+        recupererRattachements: async () => ({
+          codeRetour: 0,
+          libelle: 'OK',
+          idUtilisateurCourant: 2,
+        }),
+        recupererCoordonneesBancaires: async () => ({
+          codeRetour: 0,
+          libelle: 'OK',
+          listeCoordonneesBancaires: [],
+        }),
+        soumettreFacture: async () => ({
+          codeRetour: 0,
+          libelle: 'OK',
+          identifiantFactureCPP: 'CPP-1',
+          numeroFacture: 'F1',
+        }),
         consulterFacture: async (_id, cfg) => {
           capturedConfig = cfg;
-          return { codeRetour: 0, libelle: 'OK', identifiantFactureCPP: 'CPP-1', statutFacture: 'DEPOSEE' };
+          return {
+            codeRetour: 0,
+            libelle: 'OK',
+            identifiantFactureCPP: 'CPP-1',
+            statutFacture: 'DEPOSEE',
+          };
         },
       };
 
@@ -554,7 +597,7 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
         mockChorusRepo as IChorusProRepository,
         fakeClient,
         {} as IInvoicesRepository,
-        pdpService
+        pdpService,
       );
 
       // 3.1 Lecture depuis valeur chiffrée
@@ -566,7 +609,10 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
       });
       assert.ok(capturedConfig);
       assert.strictEqual((capturedConfig as ChorusProConfig).clientSecret, 'secret_clair_chiffre');
-      assert.strictEqual((capturedConfig as ChorusProConfig).motDePasseTechnique, 'mdp_clair_chiffre');
+      assert.strictEqual(
+        (capturedConfig as ChorusProConfig).motDePasseTechnique,
+        'mdp_clair_chiffre',
+      );
 
       // 3.2 Tolérance sur données héritées en clair (y compris en snake_case)
       delete process.env.APP_ENCRYPTION_KEY; // Doit continuer à lire les données héritées en clair sans planter
@@ -590,8 +636,14 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
         statut: 'ACTIF',
       });
       assert.ok(capturedConfig);
-      assert.strictEqual((capturedConfig as ChorusProConfig).clientSecret, 'legacy_plaintext_secret');
-      assert.strictEqual((capturedConfig as ChorusProConfig).motDePasseTechnique, 'legacy_plaintext_mdp');
+      assert.strictEqual(
+        (capturedConfig as ChorusProConfig).clientSecret,
+        'legacy_plaintext_secret',
+      );
+      assert.strictEqual(
+        (capturedConfig as ChorusProConfig).motDePasseTechnique,
+        'legacy_plaintext_mdp',
+      );
     });
   });
 
@@ -637,7 +689,7 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
           assert.strictEqual(err.code, 'ENCRYPTION_KEY_MISSING');
           assert.strictEqual(err.statusCode, 500);
           return true;
-        }
+        },
       );
       assert.strictEqual(updateCalled, false, 'Aucun UPDATE en base ne doit avoir lieu sans clé');
 
@@ -671,7 +723,7 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
         (err: unknown) =>
           err instanceof AppError &&
           err.code === 'ENCRYPTION_KEY_MISSING' &&
-          err.statusCode === 500
+          err.statusCode === 500,
       );
       assert.strictEqual(updateCalled, false);
     });
@@ -704,13 +756,13 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
       delete process.env.APP_ENCRYPTION_KEY;
       await assert.rejects(
         () => service.getInternalDecryptedConfig('PAYFIP'),
-        (err: unknown) => err instanceof AppError && err.code === 'ENCRYPTION_KEY_MISSING'
+        (err: unknown) => err instanceof AppError && err.code === 'ENCRYPTION_KEY_MISSING',
       );
 
       process.env.APP_ENCRYPTION_KEY = OTHER_KEY_HEX;
       await assert.rejects(
         () => service.getInternalDecryptedConfig('PAYFIP'),
-        (err: unknown) => err instanceof AppError && err.code === 'DECRYPTION_FAILED'
+        (err: unknown) => err instanceof AppError && err.code === 'DECRYPTION_FAILED',
       );
     });
   });
@@ -723,7 +775,7 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
           migrateProvidersEncryption({
             queryFn: async () => ({ rows: [] }),
           }),
-        (err: unknown) => err instanceof AppError && err.code === 'ENCRYPTION_KEY_MISSING'
+        (err: unknown) => err instanceof AppError && err.code === 'ENCRYPTION_KEY_MISSING',
       );
 
       process.env.APP_ENCRYPTION_KEY = 'cle-invalide';
@@ -732,7 +784,7 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
           migrateProvidersEncryption({
             queryFn: async () => ({ rows: [] }),
           }),
-        (err: unknown) => err instanceof AppError && err.code === 'ENCRYPTION_KEY_INVALID'
+        (err: unknown) => err instanceof AppError && err.code === 'ENCRYPTION_KEY_INVALID',
       );
     });
 
@@ -753,7 +805,10 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
           id: 'p-virement',
           code: 'VIREMENT_MANUEL',
           libelle: 'Virement',
-          configuration: { iban: 'FR76...', bic: 'BIC', titulaire: 'Commune' } as Record<string, unknown>,
+          configuration: { iban: 'FR76...', bic: 'BIC', titulaire: 'Commune' } as Record<
+            string,
+            unknown
+          >,
         },
       ];
 
@@ -784,7 +839,7 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
 
       const mockQuery = async <T = Record<string, unknown>>(
         sql: string,
-        params?: unknown[]
+        params?: unknown[],
       ): Promise<{ rows: T[] }> => {
         if (sql.includes('FROM payment_providers')) {
           return { rows: paymentRows as unknown as T[] };
@@ -795,14 +850,14 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
         if (sql.startsWith('UPDATE payment_providers')) {
           updateCount++;
           const [cfgJson, id] = params as [string, string];
-          const row = paymentRows.find((r) => r.id === id);
+          const row = paymentRows.find(r => r.id === id);
           if (row) row.configuration = JSON.parse(cfgJson);
           return { rows: [] };
         }
         if (sql.startsWith('UPDATE pdp_providers')) {
           updateCount++;
           const [cfgJson, id] = params as [string, string];
-          const row = pdpRows.find((r) => r.id === id);
+          const row = pdpRows.find(r => r.id === id);
           if (row) row.configuration = JSON.parse(cfgJson);
           return { rows: [] };
         }
@@ -825,12 +880,18 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
       assert.ok(isEncrypted(paymentRows[0].configuration.secretKey));
       assert.ok(isEncrypted(paymentRows[0].configuration.webhookSecret));
       assert.strictEqual(paymentRows[0].configuration.publishableKey, 'pk_test_1');
-      assert.strictEqual(decryptSecret(paymentRows[0].configuration.secretKey as string), 'sk_test_legacy_plain');
+      assert.strictEqual(
+        decryptSecret(paymentRows[0].configuration.secretKey as string),
+        'sk_test_legacy_plain',
+      );
 
       assert.ok(isEncrypted(pdpRows[0].configuration.client_secret));
       assert.ok(isEncrypted(pdpRows[0].configuration.mot_de_passe_technique));
       assert.strictEqual(pdpRows[0].configuration.siret, '21380193400010');
-      assert.strictEqual(decryptSecret(pdpRows[0].configuration.client_secret as string), 'cpro_secret_legacy');
+      assert.strictEqual(
+        decryptSecret(pdpRows[0].configuration.client_secret as string),
+        'cpro_secret_legacy',
+      );
 
       // Vérifie qu'aucun secret en clair ou chiffré n'apparaît dans l'audit log
       assert.strictEqual(auditInserts.length, 2);
@@ -844,7 +905,11 @@ describe('Chiffrement au repos des prestataires de paiement et facturation élec
       assert.strictEqual(res2.pdpProvidersMigrated, 0);
       assert.strictEqual(res2.alreadyEncryptedCount, 2);
       assert.strictEqual(res2.emptyOrNoSecretsCount, 2);
-      assert.strictEqual(updateCount, 2, 'Aucune requête UPDATE ne doit être exécutée lors de la 2e passe');
+      assert.strictEqual(
+        updateCount,
+        2,
+        'Aucune requête UPDATE ne doit être exécutée lors de la 2e passe',
+      );
     });
   });
 });

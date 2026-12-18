@@ -12,7 +12,10 @@ import assert from 'node:assert';
 import crypto from 'node:crypto';
 import { closePool } from '../../src/backend/database/pool';
 import { SessionRevocationService } from '../../src/backend/modules/auth/session-revocation.service';
-import { ISessionRevocationRepository, InsertRevocationParams } from '../../src/backend/modules/auth/session-revocation.repository';
+import {
+  ISessionRevocationRepository,
+  InsertRevocationParams,
+} from '../../src/backend/modules/auth/session-revocation.repository';
 import { AuthRevocationRecord } from '../../src/backend/modules/auth/session-revocation.types';
 import { JwtUserPayload } from '../../src/backend/modules/auth/auth.types';
 
@@ -40,12 +43,15 @@ describe('Unit Tests: SessionRevocationService', () => {
         inMemoryDb.push(record);
         return record;
       },
-      isTokenRevokedInDb: async (tokenId?: string | null, tokenHash?: string | null): Promise<boolean> => {
+      isTokenRevokedInDb: async (
+        tokenId?: string | null,
+        tokenHash?: string | null,
+      ): Promise<boolean> => {
         const now = Date.now();
         return inMemoryDb.some(
           r =>
             new Date(r.expires_at).getTime() > now &&
-            ((tokenId && r.token_id === tokenId) || (tokenHash && r.token_hash === tokenHash))
+            ((tokenId && r.token_id === tokenId) || (tokenHash && r.token_hash === tokenHash)),
         );
       },
       isUserRevokedBeforeInDb: async (userId: string, iatDate: Date): Promise<boolean> => {
@@ -55,7 +61,7 @@ describe('Unit Tests: SessionRevocationService', () => {
             r.user_id === userId &&
             r.revocation_type === 'USER_ALL_SESSIONS' &&
             new Date(r.expires_at).getTime() > now &&
-            new Date(r.revoked_at).getTime() >= iatDate.getTime()
+            new Date(r.revoked_at).getTime() >= iatDate.getTime(),
         );
       },
       getActiveRevocations: async (): Promise<AuthRevocationRecord[]> => {
@@ -192,12 +198,24 @@ describe('Unit Tests: SessionRevocationService', () => {
 
     // Vérifier l'état en mémoire
     assert.strictEqual(
-      service.isRevoked({ sub: 'user-active', email: '', role: 'CITOYEN', statut: 'ACTIF', jti: 'active-token-id' }),
-      true
+      service.isRevoked({
+        sub: 'user-active',
+        email: '',
+        role: 'CITOYEN',
+        statut: 'ACTIF',
+        jti: 'active-token-id',
+      }),
+      true,
     );
     assert.strictEqual(
-      service.isRevoked({ sub: 'user-expired', email: '', role: 'CITOYEN', statut: 'ACTIF', jti: 'expired-token-id' }),
-      false
+      service.isRevoked({
+        sub: 'user-expired',
+        email: '',
+        role: 'CITOYEN',
+        statut: 'ACTIF',
+        jti: 'expired-token-id',
+      }),
+      false,
     );
   });
 

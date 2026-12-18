@@ -51,7 +51,7 @@ describe('EquipmentService Unit Tests', () => {
   });
 
   const createSampleMaintenance = (
-    overrides?: Partial<EquipmentMaintenanceEntity>
+    overrides?: Partial<EquipmentMaintenanceEntity>,
   ): EquipmentMaintenanceEntity => ({
     id: 'maint-uuid-1',
     equipment_id: 'equip-uuid-1',
@@ -69,7 +69,7 @@ describe('EquipmentService Unit Tests', () => {
   it('should only query active equipment when listPublicEquipment is invoked', async () => {
     let capturedFilters: unknown;
     const mockRepo: Partial<IEquipmentRepository> = {
-      findAll: async (filters) => {
+      findAll: async filters => {
         capturedFilters = filters;
         return [createSampleEquipment()];
       },
@@ -102,7 +102,7 @@ describe('EquipmentService Unit Tests', () => {
         assert.ok(err instanceof NotFoundError);
         assert.match((err as NotFoundError).message, /inactif/i);
         return true;
-      }
+      },
     );
   });
 
@@ -118,12 +118,16 @@ describe('EquipmentService Unit Tests', () => {
       (err: unknown) => {
         assert.ok(err instanceof NotFoundError);
         return true;
-      }
+      },
     );
   });
 
   it('should return active equipment with computed available stock', async () => {
-    const sample = createSampleEquipment({ quantite_stock: 50, quantite_en_maintenance: 10, quantite_disponible: 40 });
+    const sample = createSampleEquipment({
+      quantite_stock: 50,
+      quantite_en_maintenance: 10,
+      quantite_disponible: 40,
+    });
     const mockRepo: Partial<IEquipmentRepository> = {
       findById: async () => sample,
     };
@@ -167,13 +171,13 @@ describe('EquipmentService Unit Tests', () => {
         assert.ok(err instanceof ValidationError);
         assert.match((err as ValidationError).message, /positive ou nulle/i);
         return true;
-      }
+      },
     );
   });
 
   it('should reject creation with ConflictError if equipment code already exists', async () => {
     const mockRepo: Partial<IEquipmentRepository> = {
-      findByCode: async (code) => {
+      findByCode: async code => {
         if (code === 'DUPLICATE_CODE') {
           return createSampleEquipment({ code: 'DUPLICATE_CODE' });
         }
@@ -192,20 +196,20 @@ describe('EquipmentService Unit Tests', () => {
             categorie: 'MOBILIER',
             quantite_stock: 10,
           },
-          { user: dummyManager }
+          { user: dummyManager },
         ),
       (err: unknown) => {
         assert.ok(err instanceof ConflictError);
         assert.match((err as ConflictError).message, /existe déjà/i);
         return true;
-      }
+      },
     );
   });
 
   it('should create equipment successfully when valid data is provided', async () => {
     const mockRepo: Partial<IEquipmentRepository> = {
       findByCode: async () => null,
-      create: async (data) => ({
+      create: async data => ({
         id: 'new-equip-uuid',
         code: data.code,
         nom: data.nom,
@@ -229,7 +233,7 @@ describe('EquipmentService Unit Tests', () => {
         quantite_stock: 5,
         caution_unitaire_centimes: 15000,
       },
-      { user: dummyManager }
+      { user: dummyManager },
     );
 
     assert.strictEqual(created.id, 'new-equip-uuid');
@@ -266,13 +270,13 @@ describe('EquipmentService Unit Tests', () => {
             quantite: 25,
             motif: 'Immobilisation excessive',
           },
-          { user: dummyManager }
+          { user: dummyManager },
         ),
       (err: unknown) => {
         assert.ok(err instanceof ValidationError);
         assert.match((err as ValidationError).message, /le stock physique total est de 20 unités/i);
         return true;
-      }
+      },
     );
   });
 
@@ -292,13 +296,13 @@ describe('EquipmentService Unit Tests', () => {
             quantite: 5,
             motif: 'Immobilisation dépassant le reliquat',
           },
-          { user: dummyManager }
+          { user: dummyManager },
         ),
       (err: unknown) => {
         assert.ok(err instanceof ValidationError);
         assert.match((err as ValidationError).message, /disponible/i);
         return true;
-      }
+      },
     );
   });
 
@@ -325,12 +329,15 @@ describe('EquipmentService Unit Tests', () => {
         quantite: 5,
         motif: 'Changement de lampe vidéoprojecteur',
       },
-      { user: dummyManager }
+      { user: dummyManager },
     );
 
     assert.strictEqual(result.quantite, 5);
     assert.strictEqual(result.motif, 'Changement de lampe vidéoprojecteur');
-    assert.deepStrictEqual((capturedData as { enregistre_par_user_id: string }).enregistre_par_user_id, 'manager-uuid-1');
+    assert.deepStrictEqual(
+      (capturedData as { enregistre_par_user_id: string }).enregistre_par_user_id,
+      'manager-uuid-1',
+    );
   });
 
   it('should close maintenance successfully and update status to RESOLUE', async () => {
@@ -349,7 +356,7 @@ describe('EquipmentService Unit Tests', () => {
       'equip-uuid-1',
       'maint-uuid-1',
       { statut: 'RESOLUE' },
-      { user: dummyManager }
+      { user: dummyManager },
     );
 
     assert.strictEqual(closed.statut, 'RESOLUE');
@@ -370,13 +377,13 @@ describe('EquipmentService Unit Tests', () => {
           'equip-uuid-1',
           'maint-uuid-1',
           { statut: 'RESOLUE' },
-          { user: dummyManager }
+          { user: dummyManager },
         ),
       (err: unknown) => {
         assert.ok(err instanceof ValidationError);
         assert.match((err as ValidationError).message, /déjà clôturée/i);
         return true;
-      }
+      },
     );
   });
 });

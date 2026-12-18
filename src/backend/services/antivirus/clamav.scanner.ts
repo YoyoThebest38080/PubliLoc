@@ -23,7 +23,11 @@
  */
 
 import net from 'net';
-import { IAntiVirusScanner, AntiVirusScanResult, AntiVirusScanOptions } from './antivirus.interface';
+import {
+  IAntiVirusScanner,
+  AntiVirusScanResult,
+  AntiVirusScanOptions,
+} from './antivirus.interface';
 import { AntiVirusUnavailableError } from './antivirus.errors';
 import { logger } from '../../utils/logger';
 
@@ -44,10 +48,7 @@ export class ClamAvScanner implements IAntiVirusScanner {
   private readonly timeoutMs: number;
 
   constructor(options?: ClamAvScannerOptions) {
-    this.host =
-      options?.host ??
-      process.env.CLAMAV_HOST ??
-      DEFAULT_CLAMAV_HOST;
+    this.host = options?.host ?? process.env.CLAMAV_HOST ?? DEFAULT_CLAMAV_HOST;
 
     const rawPort =
       options?.port ??
@@ -97,7 +98,7 @@ export class ClamAvScanner implements IAntiVirusScanner {
         isSettled = true;
         cleanup();
 
-        logger.error("Indisponibilité ou échec de communication avec le démon ClamAV", {
+        logger.error('Indisponibilité ou échec de communication avec le démon ClamAV', {
           context: 'ClamAvScanner.scan',
           correlationId,
           error: err,
@@ -112,8 +113,8 @@ export class ClamAvScanner implements IAntiVirusScanner {
         reject(
           new AntiVirusUnavailableError(
             `Le service d'analyse antivirus (${this.host}:${this.port}) est temporairement indisponible. Par mesure de sécurité, le téléversement du document ne peut être validé.`,
-            { originalError: err.message }
-          )
+            { originalError: err.message },
+          ),
         );
       };
 
@@ -121,17 +122,17 @@ export class ClamAvScanner implements IAntiVirusScanner {
 
       socket.on('timeout', () => {
         failUnavailable(
-          new Error(`Délai d'attente dépassé (${this.timeoutMs} ms) lors de l'analyse ClamAV`)
+          new Error(`Délai d'attente dépassé (${this.timeoutMs} ms) lors de l'analyse ClamAV`),
         );
       });
 
-      socket.on('error', (err) => {
+      socket.on('error', err => {
         failUnavailable(err);
       });
 
       socket.connect(this.port, this.host, () => {
         // Envoi de la commande INSTREAM terminée par NULL (zINSTREAM)
-        socket.write('zINSTREAM\0', (err) => {
+        socket.write('zINSTREAM\0', err => {
           if (err) {
             failUnavailable(err);
             return;
@@ -158,14 +159,12 @@ export class ClamAvScanner implements IAntiVirusScanner {
             zeroHeader.writeUInt32BE(0, 0);
             socket.write(zeroHeader);
           } catch (streamErr: unknown) {
-            failUnavailable(
-              streamErr instanceof Error ? streamErr : new Error(String(streamErr))
-            );
+            failUnavailable(streamErr instanceof Error ? streamErr : new Error(String(streamErr)));
           }
         });
       });
 
-      socket.on('data', (chunk) => {
+      socket.on('data', chunk => {
         responseData += chunk.toString('utf8');
       });
 
@@ -201,7 +200,7 @@ export class ClamAvScanner implements IAntiVirusScanner {
         const foundMatch = cleanedResponse.match(/stream:\s*(.+?)\s+FOUND/i);
         if (foundMatch) {
           const virusName = foundMatch[1];
-          logger.warn("Menace virale détectée dans le document téléversé", {
+          logger.warn('Menace virale détectée dans le document téléversé', {
             context: 'ClamAvScanner.scan',
             correlationId,
             meta: {
@@ -222,7 +221,7 @@ export class ClamAvScanner implements IAntiVirusScanner {
 
         // Cas 3 : Erreur retournée par ClamAV (ex: "stream: ... ERROR")
         failUnavailable(
-          new Error(`Réponse anormale du démon ClamAV: ${cleanedResponse || '(vide)'}`)
+          new Error(`Réponse anormale du démon ClamAV: ${cleanedResponse || '(vide)'}`),
         );
       });
     });
@@ -232,7 +231,7 @@ export class ClamAvScanner implements IAntiVirusScanner {
    * Vérifie la disponibilité du démon ClamAV via la commande PING.
    */
   async ping(): Promise<boolean> {
-    return new Promise<boolean>((resolve) => {
+    return new Promise<boolean>(resolve => {
       const socket = new net.Socket();
       socket.setTimeout(2000);
 
@@ -255,7 +254,7 @@ export class ClamAvScanner implements IAntiVirusScanner {
         socket.write('zPING\0');
       });
 
-      socket.on('data', (chunk) => {
+      socket.on('data', chunk => {
         const text = chunk.toString('utf8').replace(/\0/g, '').trim();
         cleanup();
         resolve(text.includes('PONG'));

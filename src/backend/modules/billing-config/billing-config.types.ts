@@ -68,10 +68,12 @@ export interface BillingConfigResult {
  */
 export function mapEntityToDto(
   entity: BillingConfigEntity,
-  warning?: string | null
+  warning?: string | null,
 ): BillingConfigDto {
   const pdpConfig =
-    entity.pdp_configuration && typeof entity.pdp_configuration === 'object' && !Array.isArray(entity.pdp_configuration)
+    entity.pdp_configuration &&
+    typeof entity.pdp_configuration === 'object' &&
+    !Array.isArray(entity.pdp_configuration)
       ? entity.pdp_configuration
       : {};
 

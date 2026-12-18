@@ -25,9 +25,7 @@ export class SessionRevocationService {
   private revokedUserCutoffs = new Map<string, number>();
   private isInitialized = false;
 
-  constructor(
-    private repository: ISessionRevocationRepository = sessionRevocationRepository
-  ) {
+  constructor(private repository: ISessionRevocationRepository = sessionRevocationRepository) {
     // Initialisation asynchrone non-bloquante au chargement
     this.syncFromDb().catch(() => {
       // Ignoré lors des étapes de pré-boot ou tests unitaires isolés
@@ -131,7 +129,7 @@ export class SessionRevocationService {
     tokenOrPayload: string | JwtUserPayload,
     reason: RevocationReason,
     correlationId?: string,
-    rawTokenInput?: string
+    rawTokenInput?: string,
   ): Promise<void> {
     let tokenId: string | null = null;
     let tokenHash: string | null = null;
@@ -149,7 +147,9 @@ export class SessionRevocationService {
         if (decoded && typeof decoded === 'object') {
           tokenId = decoded.jti || null;
           userId = decoded.sub || '';
-          expiresAt = decoded.exp ? new Date(decoded.exp * 1000) : new Date(Date.now() + SEVEN_DAYS_MS);
+          expiresAt = decoded.exp
+            ? new Date(decoded.exp * 1000)
+            : new Date(Date.now() + SEVEN_DAYS_MS);
         } else {
           expiresAt = new Date(Date.now() + SEVEN_DAYS_MS);
         }
@@ -220,7 +220,7 @@ export class SessionRevocationService {
   async revokeAllUserSessions(
     userId: string,
     reason: RevocationReason,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<void> {
     const now = Date.now();
     const expiresAt = new Date(now + SEVEN_DAYS_MS);

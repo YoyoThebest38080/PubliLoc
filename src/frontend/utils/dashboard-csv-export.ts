@@ -19,7 +19,10 @@
  * =============================================================================
  */
 
-import { RoomsOccupationResponse, TopReservedRoomsResponse } from '@/src/backend/modules/rooms/rooms.types';
+import {
+  RoomsOccupationResponse,
+  TopReservedRoomsResponse,
+} from '@/src/backend/modules/rooms/rooms.types';
 import { ReservationsRevenusResponse } from '@/src/backend/modules/reservations/reservations.types';
 
 export const CSV_DELIMITER = ';';
@@ -49,7 +52,12 @@ export function escapeCsvValue(value: unknown): string {
   }
 
   // Si la chaîne contient des guillemets, le séparateur, ou des retours chariot
-  if (str.includes('"') || str.includes(CSV_DELIMITER) || str.includes('\n') || str.includes('\r')) {
+  if (
+    str.includes('"') ||
+    str.includes(CSV_DELIMITER) ||
+    str.includes('\n') ||
+    str.includes('\r')
+  ) {
     return `"${str.replace(/"/g, '""')}"`;
   }
 
@@ -97,9 +105,10 @@ function formatDateFr(isoDate: string | Date): string {
  */
 export function generateOccupationCsv(
   data: RoomsOccupationResponse,
-  options?: CsvExportOptions
+  options?: CsvExportOptions,
 ): string {
-  const period = options?.periodLabel ?? `Du ${formatDateFr(data.dateDebut)} au ${formatDateFr(data.dateFin)}`;
+  const period =
+    options?.periodLabel ?? `Du ${formatDateFr(data.dateDebut)} au ${formatDateFr(data.dateFin)}`;
   const dateExport = formatDateFr(options?.generatedAt ?? new Date());
 
   const lines: string[] = [
@@ -120,7 +129,7 @@ export function generateOccupationCsv(
       'Créneaux occupés',
       'Heures occupées (h)',
       'Heures disponibles (h)',
-      'Taux d\'occupation',
+      "Taux d'occupation",
     ].join(CSV_DELIMITER),
   ];
 
@@ -147,9 +156,10 @@ export function generateOccupationCsv(
  */
 export function generateRevenusCsv(
   data: ReservationsRevenusResponse,
-  options?: CsvExportOptions
+  options?: CsvExportOptions,
 ): string {
-  const period = options?.periodLabel ?? `Du ${formatDateFr(data.dateDebut)} au ${formatDateFr(data.dateFin)}`;
+  const period =
+    options?.periodLabel ?? `Du ${formatDateFr(data.dateDebut)} au ${formatDateFr(data.dateFin)}`;
   const dateExport = formatDateFr(options?.generatedAt ?? new Date());
   const prevPeriod = `Du ${formatDateFr(data.dateDebutPrecedente)} au ${formatDateFr(data.dateFinPrecedente)}`;
 
@@ -194,9 +204,10 @@ export function generateRevenusCsv(
  */
 export function generateTopRoomsCsv(
   data: TopReservedRoomsResponse,
-  options?: CsvExportOptions
+  options?: CsvExportOptions,
 ): string {
-  const period = options?.periodLabel ?? `Du ${formatDateFr(data.dateDebut)} au ${formatDateFr(data.dateFin)}`;
+  const period =
+    options?.periodLabel ?? `Du ${formatDateFr(data.dateDebut)} au ${formatDateFr(data.dateFin)}`;
   const dateExport = formatDateFr(options?.generatedAt ?? new Date());
 
   const lines: string[] = [
@@ -215,11 +226,12 @@ export function generateTopRoomsCsv(
       'Capacité assise',
       'Capacité debout',
       'Réservations enregistrées',
-      'Créneaux d\'occupation',
+      "Créneaux d'occupation",
     ].join(CSV_DELIMITER),
   ];
 
-  const sallesToExport = data.allSalles && data.allSalles.length > 0 ? data.allSalles : data.topSalles;
+  const sallesToExport =
+    data.allSalles && data.allSalles.length > 0 ? data.allSalles : data.topSalles;
 
   sallesToExport.forEach((salle, index) => {
     const rank = index + 1;
@@ -248,9 +260,11 @@ export function generateCombinedDashboardCsv(
   occupation: RoomsOccupationResponse,
   revenus: ReservationsRevenusResponse,
   top: TopReservedRoomsResponse,
-  options?: CsvExportOptions
+  options?: CsvExportOptions,
 ): string {
-  const period = options?.periodLabel ?? `Du ${formatDateFr(occupation.dateDebut)} au ${formatDateFr(occupation.dateFin)}`;
+  const period =
+    options?.periodLabel ??
+    `Du ${formatDateFr(occupation.dateDebut)} au ${formatDateFr(occupation.dateFin)}`;
   const dateExport = formatDateFr(options?.generatedAt ?? new Date());
 
   const sections: string[] = [

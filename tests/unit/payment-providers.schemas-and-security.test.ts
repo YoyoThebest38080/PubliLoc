@@ -32,10 +32,7 @@ import {
   getProviderConfigSchema,
   paymentProviderConfigurationUnionSchema,
 } from '../../src/backend/modules/payment-providers/payment-providers.validation';
-import {
-  BadRequestError,
-  ValidationError,
-} from '../../src/backend/errors/app-error';
+import { BadRequestError, ValidationError } from '../../src/backend/errors/app-error';
 import { USER_ROLES } from '../../src/backend/modules/auth/auth.types';
 
 const mockAdminUser = {
@@ -49,7 +46,7 @@ function createMockProvider(
   code: string,
   libelle: string,
   actif = false,
-  configuration: Record<string, unknown> = {}
+  configuration: Record<string, unknown> = {},
 ): PaymentProviderEntity {
   return {
     id: '12345678-1234-4234-8234-123456789012',
@@ -62,8 +59,7 @@ function createMockProvider(
   };
 }
 
-const TEST_ENCRYPTION_KEY =
-  '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+const TEST_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
 describe('Validation typée par prestataire (Zod) & Masquage des Secrets', () => {
   const originalKey = process.env.APP_ENCRYPTION_KEY;
@@ -138,14 +134,14 @@ describe('Validation typée par prestataire (Zod) & Masquage des Secrets', () =>
       const result = await service.updateProvider(
         paypalEntity.id,
         { actif: true, configuration: validPayload },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       // En base de données, la clé est chiffrée AES-256-GCM (enc:v1:) et déchiffrable
       assert.ok(isEncrypted(savedConfig.clientSecret));
       assert.strictEqual(
         decryptSecret(savedConfig.clientSecret as string),
-        'SECRET_KEY_VERY_CONFIDENTIAL'
+        'SECRET_KEY_VERY_CONFIDENTIAL',
       );
       // Mais dans le DTO renvoyé à l'API/IHM, elle est masquée
       assert.strictEqual(result.configuration.clientSecret, SENSITIVE_MASK);
@@ -186,14 +182,14 @@ describe('Validation typée par prestataire (Zod) & Masquage des Secrets', () =>
       const result = await service.updateProvider(
         existingPaypal.id,
         { configuration: updatePayload },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       // La clé réelle existante a été restaurée, chiffrée et n'a pas été écrasée par des puces
       assert.ok(isEncrypted(savedConfig.clientSecret));
       assert.strictEqual(
         decryptSecret(savedConfig.clientSecret as string),
-        'EXISTING_REAL_PROD_SECRET'
+        'EXISTING_REAL_PROD_SECRET',
       );
       assert.strictEqual(savedConfig.webhookId, 'WH-NEW-WEBHOOK-ID');
       assert.strictEqual(result.configuration.clientSecret, SENSITIVE_MASK);
@@ -257,7 +253,7 @@ describe('Validation typée par prestataire (Zod) & Masquage des Secrets', () =>
       const result = await service.updateProvider(
         stripeEntity.id,
         { actif: true, configuration: validStripe },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       // Clés persistées chiffrées en base
@@ -265,11 +261,11 @@ describe('Validation typée par prestataire (Zod) & Masquage des Secrets', () =>
       assert.ok(isEncrypted(savedConfig.webhookSecret));
       assert.strictEqual(
         decryptSecret(savedConfig.secretKey as string),
-        'sk_test_51MzSecretKey123456789'
+        'sk_test_51MzSecretKey123456789',
       );
       assert.strictEqual(
         decryptSecret(savedConfig.webhookSecret as string),
-        'whsec_abcdef1234567890'
+        'whsec_abcdef1234567890',
       );
       // Clés masquées dans le DTO
       assert.strictEqual(result.configuration.secretKey, SENSITIVE_MASK);
@@ -324,13 +320,13 @@ describe('Validation typée par prestataire (Zod) & Masquage des Secrets', () =>
       const result = await service.updateProvider(
         payplugEntity.id,
         { actif: true, configuration: validPayplug },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       assert.ok(isEncrypted(savedConfig.secretKey));
       assert.strictEqual(
         decryptSecret(savedConfig.secretKey as string),
-        'sk_live_payplug_super_secret'
+        'sk_live_payplug_super_secret',
       );
       assert.strictEqual(result.configuration.secretKey, SENSITIVE_MASK);
       assert.strictEqual(result.configuration.mode, 'live');
@@ -378,19 +374,16 @@ describe('Validation typée par prestataire (Zod) & Masquage des Secrets', () =>
       const result = await service.updateProvider(
         adyenEntity.id,
         { actif: true, configuration: validAdyen },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       assert.ok(isEncrypted(savedConfig.apiKey));
       assert.ok(isEncrypted(savedConfig.hmacKey));
       assert.strictEqual(
         decryptSecret(savedConfig.apiKey as string),
-        'AQEyhmfxLI24pxh...SECRET_API_KEY'
+        'AQEyhmfxLI24pxh...SECRET_API_KEY',
       );
-      assert.strictEqual(
-        decryptSecret(savedConfig.hmacKey as string),
-        '4A3D2B1C0F...HMAC_SECRET'
-      );
+      assert.strictEqual(decryptSecret(savedConfig.hmacKey as string), '4A3D2B1C0F...HMAC_SECRET');
       assert.strictEqual(result.configuration.apiKey, SENSITIVE_MASK);
       assert.strictEqual(result.configuration.hmacKey, SENSITIVE_MASK);
       assert.strictEqual(result.configuration.merchantAccount, 'CommuneIdaECOM');
@@ -437,13 +430,13 @@ describe('Validation typée par prestataire (Zod) & Masquage des Secrets', () =>
       const result = await service.updateProvider(
         mollieEntity.id,
         { actif: true, configuration: validMollie },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       assert.ok(isEncrypted(savedConfig.apiKey));
       assert.strictEqual(
         decryptSecret(savedConfig.apiKey as string),
-        'test_dHar4XY7LxsDOtmnkVtjNVWNbSlJw6'
+        'test_dHar4XY7LxsDOtmnkVtjNVWNbSlJw6',
       );
       assert.strictEqual(result.configuration.apiKey, SENSITIVE_MASK);
       assert.strictEqual(result.configuration.profileId, 'pfl_v9EkBNeg3e');

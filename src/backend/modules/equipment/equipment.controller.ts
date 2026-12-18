@@ -30,7 +30,8 @@ import { handleControllerError } from '../../middlewares/error.middleware';
 import { USER_ROLES } from '../auth/auth.types';
 
 type RouteContext = {
-  params: Promise<{ id?: string; maintenanceId?: string }> | { id?: string; maintenanceId?: string };
+  params:
+    Promise<{ id?: string; maintenanceId?: string }> | { id?: string; maintenanceId?: string };
 };
 
 export class EquipmentController {
@@ -129,7 +130,7 @@ export class EquipmentController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de matériel requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -172,7 +173,7 @@ export class EquipmentController {
           success: true,
           data: newEquipment,
         },
-        { status: 201 }
+        { status: 201 },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -197,7 +198,7 @@ export class EquipmentController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de matériel requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -234,7 +235,7 @@ export class EquipmentController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de matériel requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -271,7 +272,7 @@ export class EquipmentController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de matériel requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -304,7 +305,7 @@ export class EquipmentController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de matériel requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -319,7 +320,7 @@ export class EquipmentController {
           success: true,
           data: maintenance,
         },
-        { status: 201 }
+        { status: 201 },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -345,7 +346,7 @@ export class EquipmentController {
       if (!id || !maintenanceId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiants requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -383,7 +384,7 @@ export class EquipmentController {
       if (!id || !maintenanceId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiants requis' } },
-          { status: 400 }
+          { status: 400 },
         );
       }
 

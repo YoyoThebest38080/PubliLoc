@@ -58,7 +58,7 @@ describe('Billing Config API Integration Tests (/api/billing-config)', () => {
          updated_at, 
          updated_by_user_id 
        FROM commune_config 
-       WHERE id = 1;`
+       WHERE id = 1;`,
     );
     assert.ok(initialRes.rows[0], 'La ligne commune_config (id = 1) doit exister');
     originalConfig = { ...initialRes.rows[0] };
@@ -68,7 +68,7 @@ describe('Billing Config API Integration Tests (/api/billing-config)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [adminEmail, USER_ROLES.ADMINISTRATEUR]
+      [adminEmail, USER_ROLES.ADMINISTRATEUR],
     );
     adminUserId = adminRes.rows[0].id;
     createdUserIds.push(adminUserId);
@@ -84,7 +84,7 @@ describe('Billing Config API Integration Tests (/api/billing-config)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [gestEmail, USER_ROLES.GESTIONNAIRE]
+      [gestEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -100,7 +100,7 @@ describe('Billing Config API Integration Tests (/api/billing-config)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citoyenRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -129,20 +129,14 @@ describe('Billing Config API Integration Tests (/api/billing-config)', () => {
           originalConfig.facturation_electronique_active,
           JSON.stringify(originalConfig.pdp_configuration || {}),
           originalConfig.updated_by_user_id || null,
-        ]
+        ],
       );
     }
 
     // 2. Suppression des utilisateurs de test
     if (createdUserIds.length > 0) {
-      await query(
-        `DELETE FROM audit_logs WHERE user_id = ANY($1::uuid[]);`,
-        [createdUserIds]
-      );
-      await query(
-        `DELETE FROM users WHERE id = ANY($1::uuid[]);`,
-        [createdUserIds]
-      );
+      await query(`DELETE FROM audit_logs WHERE user_id = ANY($1::uuid[]);`, [createdUserIds]);
+      await query(`DELETE FROM users WHERE id = ANY($1::uuid[]);`, [createdUserIds]);
     }
 
     await closePool();
@@ -249,7 +243,7 @@ describe('Billing Config API Integration Tests (/api/billing-config)', () => {
   it('PATCH /api/billing-config : 400 Rejet de facturation_electronique_active si pdp_configuration est vide', async () => {
     // S'assurer que pdp_configuration est vide d'abord
     await query(
-      `UPDATE commune_config SET pdp_configuration = '{}'::jsonb, facturation_electronique_active = false WHERE id = 1;`
+      `UPDATE commune_config SET pdp_configuration = '{}'::jsonb, facturation_electronique_active = false WHERE id = 1;`,
     );
 
     const req = new NextRequest('http://localhost:3000/api/billing-config', {
@@ -270,7 +264,7 @@ describe('Billing Config API Integration Tests (/api/billing-config)', () => {
     assert.strictEqual(body.success, false);
     assert.match(
       body.error?.message || '',
-      /activation de la facturation électronique est impossible avec une configuration PDP vide/i
+      /activation de la facturation électronique est impossible avec une configuration PDP vide/i,
     );
   });
 
@@ -339,7 +333,7 @@ describe('Billing Config API Integration Tests (/api/billing-config)', () => {
        FROM audit_logs
        WHERE action = 'ACTION_ADMIN' AND entite_type = 'CONFIGURATION' AND entite_id = '1'
        ORDER BY created_at DESC
-       LIMIT 1;`
+       LIMIT 1;`,
     );
 
     assert.ok(auditRes.rows.length > 0, 'Une entrée dans audit_logs doit avoir été enregistrée');

@@ -16,17 +16,14 @@ describe('RGAA Accessibility - Priority Citizen Pages & Components', () => {
     const content = fs.readFileSync(filePath, 'utf8');
 
     // Vérifie le groupement accessible des filtres d'équipements
-    assert.ok(
-      content.includes('role="group"'),
-      'La barre de filtres doit posséder role="group"'
-    );
+    assert.ok(content.includes('role="group"'), 'La barre de filtres doit posséder role="group"');
     assert.ok(
       content.includes('aria-label="Filtres rapides des équipements"'),
-      'La barre de filtres doit posséder un aria-label explicite'
+      'La barre de filtres doit posséder un aria-label explicite',
     );
     assert.ok(
       content.includes('aria-pressed='),
-      'Les boutons de filtres doivent posséder l\'attribut aria-pressed'
+      "Les boutons de filtres doivent posséder l'attribut aria-pressed",
     );
   });
 
@@ -37,29 +34,29 @@ describe('RGAA Accessibility - Priority Citizen Pages & Components', () => {
     // Recherche et filtres avec labels accessibles
     assert.ok(
       content.includes('aria-label="Rechercher une salle communale par nom ou adresse"'),
-      'Le champ de recherche doit posséder un aria-label'
+      'Le champ de recherche doit posséder un aria-label',
     );
     assert.ok(
       content.includes('aria-label="Filtrer par capacité assise minimale"'),
-      'Le filtre de capacité doit posséder un aria-label'
+      'Le filtre de capacité doit posséder un aria-label',
     );
 
     // Basculeurs vue grille / tableau
     assert.ok(
       content.includes('aria-label="Affichage en grille de cartes"') &&
-        content.includes('aria-pressed={viewMode === \'grid\'}'),
-      'Le bouton grille doit posséder aria-label et aria-pressed'
+        content.includes("aria-pressed={viewMode === 'grid'}"),
+      'Le bouton grille doit posséder aria-label et aria-pressed',
     );
     assert.ok(
       content.includes('aria-label="Affichage en liste tabulaire"') &&
-        content.includes('aria-pressed={viewMode === \'table\'}'),
-      'Le bouton tableau doit posséder aria-label et aria-pressed'
+        content.includes("aria-pressed={viewMode === 'table'}"),
+      'Le bouton tableau doit posséder aria-label et aria-pressed',
     );
 
     // Tri de tableau accessible
     assert.ok(
       content.includes('aria-sort='),
-      'Les en-têtes triables du tableau doivent posséder aria-sort'
+      'Les en-têtes triables du tableau doivent posséder aria-sort',
     );
   });
 
@@ -69,15 +66,16 @@ describe('RGAA Accessibility - Priority Citizen Pages & Components', () => {
 
     // Galerie photos avec aria-label sur chaque miniature
     assert.ok(
-      content.includes('aria-label={`Afficher la photo ${item.legende || idx + 2} de ${room.nom}`}') ||
-        content.includes('Afficher la photo'),
-      'Les miniatures de photos doivent avoir un aria-label'
+      content.includes(
+        'aria-label={`Afficher la photo ${item.legende || idx + 2} de ${room.nom}`}',
+      ) || content.includes('Afficher la photo'),
+      'Les miniatures de photos doivent avoir un aria-label',
     );
 
     // Groupement accessible du calendrier
     assert.ok(
       content.includes('role="group"') && content.includes('label-calendrier-dispo'),
-      'Le calendrier doit être groupé avec un label accessible'
+      'Le calendrier doit être groupé avec un label accessible',
     );
   });
 
@@ -88,17 +86,17 @@ describe('RGAA Accessibility - Priority Citizen Pages & Components', () => {
     // Boutons mois précédent / suivant
     assert.ok(
       content.includes('aria-label="Mois précédent"'),
-      'Le bouton mois précédent doit posséder un aria-label'
+      'Le bouton mois précédent doit posséder un aria-label',
     );
     assert.ok(
       content.includes('aria-label="Mois suivant"'),
-      'Le bouton mois suivant doit posséder un aria-label'
+      'Le bouton mois suivant doit posséder un aria-label',
     );
 
     // Sélecteurs de filtres
     assert.ok(
       content.includes('aria-label="Filtrer par salle communale"'),
-      'Le select salle doit posséder un aria-label'
+      'Le select salle doit posséder un aria-label',
     );
   });
 
@@ -109,7 +107,7 @@ describe('RGAA Accessibility - Priority Citizen Pages & Components', () => {
     // Icônes décoratives masquées pour lecteurs d'écran
     assert.ok(
       content.includes('aria-hidden="true"'),
-      'Les icônes décoratives doivent comporter aria-hidden="true"'
+      'Les icônes décoratives doivent comporter aria-hidden="true"',
     );
   });
 
@@ -119,29 +117,32 @@ describe('RGAA Accessibility - Priority Citizen Pages & Components', () => {
 
     assert.ok(
       content.includes('ShieldCheck className="w-3 h-3" aria-hidden="true"'),
-      'Le badge profil doit masquer son icône avec aria-hidden="true"'
+      'Le badge profil doit masquer son icône avec aria-hidden="true"',
     );
     assert.ok(
       content.includes('UserCheck className="w-3 h-3" aria-hidden="true"'),
-      'Le badge compte doit masquer son icône avec aria-hidden="true"'
+      'Le badge compte doit masquer son icône avec aria-hidden="true"',
     );
   });
 
   it('7. app/connexion/page.tsx : Formulaire, alertes et case à cocher accessibles', () => {
     const pageContent = fs.readFileSync(path.join(rootDir, 'app/connexion/page.tsx'), 'utf8');
-    const clientContent = fs.readFileSync(path.join(rootDir, 'app/connexion/LoginClient.tsx'), 'utf8');
+    const clientContent = fs.readFileSync(
+      path.join(rootDir, 'app/connexion/LoginClient.tsx'),
+      'utf8',
+    );
     const content = `${pageContent}\n${clientContent}`;
 
     // Rôle alerte sur le message d'erreur
     assert.ok(
       content.includes('role="alert"'),
-      'L\'erreur de connexion doit comporter role="alert"'
+      'L\'erreur de connexion doit comporter role="alert"',
     );
 
     // Case Se souvenir de moi associée
     assert.ok(
       content.includes('htmlFor="remember-me"') && content.includes('id="remember-me"'),
-      'La case Se souvenir de moi doit être liée à son label via id/htmlFor'
+      'La case Se souvenir de moi doit être liée à son label via id/htmlFor',
     );
   });
 
@@ -154,17 +155,17 @@ describe('RGAA Accessibility - Priority Citizen Pages & Components', () => {
       content.includes('role="button"') &&
         content.includes('tabIndex={0}') &&
         content.includes('aria-labelledby="label-justificatif"'),
-      'La zone de téléversement doit être accessible au clavier avec role="button" et tabIndex={0}'
+      'La zone de téléversement doit être accessible au clavier avec role="button" et tabIndex={0}',
     );
     assert.ok(
       content.includes('onKeyDown'),
-      'La zone de téléversement doit supporter la frappe clavier (Enter / Space)'
+      'La zone de téléversement doit supporter la frappe clavier (Enter / Space)',
     );
 
     // Lien vers le règlement intérieur
     assert.ok(
       content.includes('href="/reglement-interieur"'),
-      'Le lien vers le règlement intérieur doit pointer vers /reglement-interieur'
+      'Le lien vers le règlement intérieur doit pointer vers /reglement-interieur',
     );
   });
 
@@ -173,17 +174,16 @@ describe('RGAA Accessibility - Priority Citizen Pages & Components', () => {
     const modalContent = fs.readFileSync(modalPath, 'utf8');
 
     assert.ok(
-      modalContent.includes('role="dialog"') &&
-        modalContent.includes('aria-modal="true"'),
-      'Modal doit avoir role="dialog" et aria-modal="true"'
+      modalContent.includes('role="dialog"') && modalContent.includes('aria-modal="true"'),
+      'Modal doit avoir role="dialog" et aria-modal="true"',
     );
     assert.ok(
       modalContent.includes('previouslyFocusedElementRef'),
-      'Modal doit mémoriser et restaurer le focus sur l\'élément déclencheur'
+      "Modal doit mémoriser et restaurer le focus sur l'élément déclencheur",
     );
     assert.ok(
       modalContent.includes('firstElement') && modalContent.includes('lastElement'),
-      'Modal doit implémenter un piège à focus clavier (Tab / Shift+Tab)'
+      'Modal doit implémenter un piège à focus clavier (Tab / Shift+Tab)',
     );
 
     const dropdownPath = path.join(rootDir, 'src/ui/components/DropdownMenu.tsx');
@@ -191,15 +191,15 @@ describe('RGAA Accessibility - Priority Citizen Pages & Components', () => {
 
     assert.ok(
       dropdownContent.includes('aria-haspopup="menu"'),
-      'DropdownMenu doit comporter aria-haspopup="menu"'
+      'DropdownMenu doit comporter aria-haspopup="menu"',
     );
     assert.ok(
       dropdownContent.includes('aria-expanded='),
-      'DropdownMenu doit refléter son état via aria-expanded'
+      'DropdownMenu doit refléter son état via aria-expanded',
     );
     assert.ok(
       dropdownContent.includes('role="menu"'),
-      'Le conteneur déroulant doit avoir role="menu"'
+      'Le conteneur déroulant doit avoir role="menu"',
     );
   });
 
@@ -209,15 +209,15 @@ describe('RGAA Accessibility - Priority Citizen Pages & Components', () => {
 
     assert.ok(
       calContent.includes('aria-label="Mois précédent"'),
-      'Le bouton précédent du calendrier de disponibilité doit avoir un aria-label'
+      'Le bouton précédent du calendrier de disponibilité doit avoir un aria-label',
     );
     assert.ok(
       calContent.includes('aria-label="Mois suivant"'),
-      'Le bouton suivant du calendrier de disponibilité doit avoir un aria-label'
+      'Le bouton suivant du calendrier de disponibilité doit avoir un aria-label',
     );
     assert.ok(
       calContent.includes('aria-pressed='),
-      'Les boutons de jours sélectionnés doivent avoir aria-pressed'
+      'Les boutons de jours sélectionnés doivent avoir aria-pressed',
     );
   });
 });

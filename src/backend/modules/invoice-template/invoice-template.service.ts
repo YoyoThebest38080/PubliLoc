@@ -21,11 +21,7 @@ import {
   updateInvoiceTemplateSchema,
   UpdateInvoiceTemplateInputValidated,
 } from './invoice-template.validation';
-import {
-  BadRequestError,
-  NotFoundError,
-  ValidationError,
-} from '../../errors/app-error';
+import { BadRequestError, NotFoundError, ValidationError } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 import { JwtUserPayload } from '../auth/auth.types';
 
@@ -37,9 +33,7 @@ export interface UpdateTemplateContext {
 }
 
 export class InvoiceTemplateService {
-  constructor(
-    private repository: IInvoiceTemplateRepository = invoiceTemplateRepository
-  ) {}
+  constructor(private repository: IInvoiceTemplateRepository = invoiceTemplateRepository) {}
 
   /**
    * Récupère la configuration actuelle du gabarit de facturation municipal
@@ -64,18 +58,18 @@ export class InvoiceTemplateService {
    */
   async updateTemplateConfig(
     rawInput: UpdateInvoiceTemplateInput,
-    context?: UpdateTemplateContext
+    context?: UpdateTemplateContext,
   ): Promise<InvoiceTemplateDto> {
     // 1. Validation de conformité du schéma
     const parseResult = updateInvoiceTemplateSchema.safeParse(rawInput);
     if (!parseResult.success) {
-      const errorDetails = parseResult.error.issues.map((issue) => ({
+      const errorDetails = parseResult.error.issues.map(issue => ({
         path: issue.path.join('.'),
         message: issue.message,
       }));
       throw new ValidationError(
         'Erreur de validation lors de la mise à jour du gabarit de facturation',
-        errorDetails
+        errorDetails,
       );
     }
 
@@ -86,7 +80,7 @@ export class InvoiceTemplateService {
       const exists = await this.repository.documentExists(input.logoDocumentId);
       if (!exists) {
         throw new BadRequestError(
-          `Le document spécifié pour le logo (ID: ${input.logoDocumentId}) est introuvable. Veuillez téléverser le document au préalable par un autre moyen avant de l’associer au gabarit.`
+          `Le document spécifié pour le logo (ID: ${input.logoDocumentId}) est introuvable. Veuillez téléverser le document au préalable par un autre moyen avant de l’associer au gabarit.`,
         );
       }
     }
@@ -117,7 +111,8 @@ export class InvoiceTemplateService {
         action: 'ACTION_ADMIN',
         entiteType: 'CONFIGURATION',
         entiteId: '1',
-        userId: context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null,
+        userId:
+          context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null,
         details: {
           action: 'UPDATE_INVOICE_TEMPLATE',
           updatedFields: Object.keys(input),
@@ -127,10 +122,13 @@ export class InvoiceTemplateService {
         userAgent: context?.userAgent,
       });
     } catch (auditError) {
-      logger.warn('Échec non-bloquant de l’écriture du journal d’audit pour la mise à jour du gabarit', {
-        context: 'InvoiceTemplateService.updateTemplateConfig',
-        error: auditError instanceof Error ? auditError : new Error(String(auditError)),
-      });
+      logger.warn(
+        'Échec non-bloquant de l’écriture du journal d’audit pour la mise à jour du gabarit',
+        {
+          context: 'InvoiceTemplateService.updateTemplateConfig',
+          error: auditError instanceof Error ? auditError : new Error(String(auditError)),
+        },
+      );
     }
 
     logger.info('Gabarit de facturation mis à jour avec succès', {

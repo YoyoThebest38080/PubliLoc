@@ -50,11 +50,14 @@ export function computeCutoffDate(retentionYears: number, referenceDate?: Date |
 export function checkUserEligibility(
   input: UserEligibilityCheckInput,
   retentionYears: number,
-  referenceDate?: Date | string
+  referenceDate?: Date | string,
 ): { eligible: boolean; reason?: string } {
   // 1. Exclusion des comptes administratifs et gestionnaires
   if (input.roleId === 'ADMINISTRATEUR' || input.roleId === 'GESTIONNAIRE') {
-    return { eligible: false, reason: 'Compte personnel de collectivité non éligible à la purge usager' };
+    return {
+      eligible: false,
+      reason: 'Compte personnel de collectivité non éligible à la purge usager',
+    };
   }
 
   // 2. Exclusion des comptes déjà anonymisés
@@ -63,7 +66,9 @@ export function checkUserEligibility(
   }
 
   const cutoff = computeCutoffDate(retentionYears, referenceDate);
-  const lastActivityDate = input.lastLoginAt ? new Date(input.lastLoginAt) : new Date(input.createdAt);
+  const lastActivityDate = input.lastLoginAt
+    ? new Date(input.lastLoginAt)
+    : new Date(input.createdAt);
 
   // 3. Inactivité insuffisante
   if (lastActivityDate >= cutoff) {
@@ -117,13 +122,13 @@ export class RgpdService {
       correlationId?: string | null;
       ipAddress?: string | null;
       userAgent?: string | null;
-    }
+    },
   ): Promise<RgpdRetentionConfig> {
     const numYears = Number(years);
 
     if (!Number.isInteger(numYears) || numYears < 1 || numYears > 20) {
       throw new ValidationError(
-        'La durée de conservation RGPD doit être un nombre entier compris entre 1 et 20 ans.'
+        'La durée de conservation RGPD doit être un nombre entier compris entre 1 et 20 ans.',
       );
     }
 
@@ -180,19 +185,22 @@ export class RgpdService {
     const retentionYears = config.dureeConservationAnnees;
     const cutoffDate = computeCutoffDate(retentionYears, options.referenceDate);
 
-    logger.info(`[RgpdService] Démarrage de l’anonymisation RGPD (${options.mode}) - Rétention: ${retentionYears} ans`, {
-      context: 'RgpdService.runAnonymisation',
-      correlationId: options.correlationId || undefined,
-      meta: {
-        mode: options.mode,
-        retentionYears,
-        cutoffDate: cutoffDate.toISOString(),
+    logger.info(
+      `[RgpdService] Démarrage de l’anonymisation RGPD (${options.mode}) - Rétention: ${retentionYears} ans`,
+      {
+        context: 'RgpdService.runAnonymisation',
+        correlationId: options.correlationId || undefined,
+        meta: {
+          mode: options.mode,
+          retentionYears,
+          cutoffDate: cutoffDate.toISOString(),
+        },
       },
-    });
+    );
 
     const eligibleUserIds = await this.repository.findEligibleUserIds(
       retentionYears,
-      options.referenceDate
+      options.referenceDate,
     );
 
     const details: AnonymisationItemResult[] = [];
@@ -218,10 +226,14 @@ export class RgpdService {
           await sessionRevocationService.revokeAllUserSessions(
             userId,
             'RGPD_ANONYMISATION',
-            options.correlationId || undefined
+            options.correlationId || undefined,
           );
         } else {
-          details.push({ userId, success: false, error: 'Compte déjà anonymisé ou modifié en cours' });
+          details.push({
+            userId,
+            success: false,
+            error: 'Compte déjà anonymisé ou modifié en cours',
+          });
         }
       } catch (err: unknown) {
         totalErreurs++;
@@ -247,15 +259,18 @@ export class RgpdService {
       details,
     };
 
-    logger.info(`[RgpdService] Fin de l’anonymisation RGPD (${options.mode}) : ${totalAnonymises}/${eligibleUserIds.length} traités`, {
-      context: 'RgpdService.runAnonymisation',
-      correlationId: options.correlationId || undefined,
-      meta: {
-        totalEligibles: eligibleUserIds.length,
-        totalAnonymises,
-        totalErreurs,
+    logger.info(
+      `[RgpdService] Fin de l’anonymisation RGPD (${options.mode}) : ${totalAnonymises}/${eligibleUserIds.length} traités`,
+      {
+        context: 'RgpdService.runAnonymisation',
+        correlationId: options.correlationId || undefined,
+        meta: {
+          totalEligibles: eligibleUserIds.length,
+          totalAnonymises,
+          totalErreurs,
+        },
       },
-    });
+    );
 
     return result;
   }

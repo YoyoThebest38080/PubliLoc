@@ -57,7 +57,8 @@ describe('MFA / TOTP API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
   before(async () => {
     process.env.APP_ENCRYPTION_KEY =
-      process.env.APP_ENCRYPTION_KEY || '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+      process.env.APP_ENCRYPTION_KEY ||
+      '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
     const passwordHash = await bcrypt.hash(commonPassword, 10);
 
@@ -66,7 +67,7 @@ describe('MFA / TOTP API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, $2, 'ADMINISTRATEUR', 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [adminEmail, passwordHash]
+      [adminEmail, passwordHash],
     );
     adminUserId = adminRes.rows[0].id;
     createdUserIds.push(adminUserId);
@@ -76,7 +77,7 @@ describe('MFA / TOTP API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, $2, 'GESTIONNAIRE', 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [gestEmail, passwordHash]
+      [gestEmail, passwordHash],
     );
     gestUserId = gestRes.rows[0].id;
     createdUserIds.push(gestUserId);
@@ -86,7 +87,7 @@ describe('MFA / TOTP API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, $2, 'CITOYEN', 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [citoyenEmail, passwordHash]
+      [citoyenEmail, passwordHash],
     );
     citoyenUserId = citoyenRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -97,7 +98,7 @@ describe('MFA / TOTP API Integration Tests (PostgreSQL Cloud SQL)', () => {
         `INSERT INTO user_profiles (user_id, profile_type, nom, prenom, telephone, adresse_ligne1, code_postal, ville)
          VALUES ($1, 'PARTICULIER_RESIDENT', 'NomTest', 'PrenomTest', '0600000000', '1 rue de la Mairie', '75001', 'Paris')
          ON CONFLICT (user_id) DO NOTHING;`,
-        [uid]
+        [uid],
       );
     }
 
@@ -394,7 +395,7 @@ describe('MFA / TOTP API Integration Tests (PostgreSQL Cloud SQL)', () => {
       {
         method: 'POST',
         headers: { authorization: `Bearer ${citoyenToken}` },
-      }
+      },
     );
     const unauthorizedRes = await adminResetMfaRoute(unauthorizedReq, {
       params: Promise.resolve({ id: gestUserId }),
@@ -407,7 +408,7 @@ describe('MFA / TOTP API Integration Tests (PostgreSQL Cloud SQL)', () => {
       {
         method: 'POST',
         headers: { authorization: `Bearer ${adminToken}` },
-      }
+      },
     );
     const selfResetRes = await adminResetMfaRoute(selfResetReq, {
       params: Promise.resolve({ id: adminUserId }),
@@ -420,7 +421,7 @@ describe('MFA / TOTP API Integration Tests (PostgreSQL Cloud SQL)', () => {
       {
         method: 'POST',
         headers: { authorization: `Bearer ${adminToken}` },
-      }
+      },
     );
     const resetRes = await adminResetMfaRoute(resetReq, {
       params: Promise.resolve({ id: gestUserId }),
@@ -430,7 +431,7 @@ describe('MFA / TOTP API Integration Tests (PostgreSQL Cloud SQL)', () => {
     // Vérifier que le statut MFA du gestionnaire est repassé à false
     const checkUser = await query<{ mfa_enabled: boolean }>(
       'SELECT mfa_enabled FROM users WHERE id = $1;',
-      [gestUserId]
+      [gestUserId],
     );
     assert.strictEqual(checkUser.rows[0].mfa_enabled, false);
 

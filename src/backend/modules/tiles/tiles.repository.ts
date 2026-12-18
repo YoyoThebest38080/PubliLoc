@@ -9,11 +9,7 @@
 
 import { query } from '../../database/pool';
 import { logger } from '../../utils/logger';
-import {
-  TileCacheEntry,
-  CreateTileCacheInput,
-  TileCacheStats,
-} from './tiles.types';
+import { TileCacheEntry, CreateTileCacheInput, TileCacheStats } from './tiles.types';
 
 export interface ITileCacheRepository {
   findByCoordinates(z: number, x: number, y: number): Promise<TileCacheEntry | null>;
@@ -139,7 +135,7 @@ export class TileCacheRepository implements ITileCacheRepository {
 
     try {
       const res = await this.dbQuery<any>(
-        'DELETE FROM osm_tile_cache RETURNING z, x, y, storage_uri, taille_octets, checksum_sha256, cached_at;'
+        'DELETE FROM osm_tile_cache RETURNING z, x, y, storage_uri, taille_octets, checksum_sha256, cached_at;',
       );
       if (res.rows.length > 0) {
         return res.rows.map((row: any) => this.mapRowToEntry(row));

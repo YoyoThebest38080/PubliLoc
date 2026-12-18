@@ -11,11 +11,25 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { env } from '../../config/env.config';
-import { BadRequestError, ConflictError, ForbiddenError, NotFoundError, UnauthorizedError } from '../../errors/app-error';
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+} from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 import { RegisterInput, LoginInput, ChangePasswordInput } from './auth.schemas';
 import { IAuthRepository, authRepository, UserWithProfile } from './auth.repository';
-import { AuthResponseDto, JwtScope, JwtUserPayload, SafeUserDto, UserRgpdExportDto, USER_ROLES, UserRole } from './auth.types';
+import {
+  AuthResponseDto,
+  JwtScope,
+  JwtUserPayload,
+  SafeUserDto,
+  UserRgpdExportDto,
+  USER_ROLES,
+  UserRole,
+} from './auth.types';
 import { sessionRevocationService, SessionRevocationService } from './session-revocation.service';
 import { RevocationReason } from './session-revocation.types';
 import { reservationsRepository } from '../reservations/reservations.repository';
@@ -38,7 +52,7 @@ export class AuthService {
     private reservationsRepo: IReservationsRepository = reservationsRepository,
     private documentsRepo: IDocumentsRepository = documentsRepository,
     private signaturesRepo: ISignaturesRepository = signaturesRepository,
-    private mfa: MfaService = mfaService
+    private mfa: MfaService = mfaService,
   ) {}
 
   /**
@@ -60,7 +74,7 @@ export class AuthService {
    */
   generateToken(
     payload: Omit<JwtUserPayload, 'iat' | 'exp'>,
-    customExpiresIn?: string
+    customExpiresIn?: string,
   ): { token: string; expiresIn: string } {
     const secret = env.JWT_SECRET;
     const expiresIn = customExpiresIn || env.JWT_EXPIRES_IN || '7d';
@@ -112,7 +126,7 @@ export class AuthService {
   async revokeToken(
     token: string,
     reason: RevocationReason = 'LOGOUT',
-    correlationId?: string
+    correlationId?: string,
   ): Promise<void> {
     await sessionRevocationService.revokeToken(token, reason, correlationId);
   }
@@ -123,7 +137,7 @@ export class AuthService {
   async revokeAllUserSessions(
     userId: string,
     reason: RevocationReason,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<void> {
     await sessionRevocationService.revokeAllUserSessions(userId, reason, correlationId);
   }
@@ -141,9 +155,13 @@ export class AuthService {
       statut: user.statut,
       mustChangePassword: Boolean(user.must_change_password),
       mfaEnabled: Boolean(user.mfa_enabled),
-      consentRgpdAt: user.consent_rgpd_at ? new Date(user.consent_rgpd_at).toISOString() : new Date().toISOString(),
+      consentRgpdAt: user.consent_rgpd_at
+        ? new Date(user.consent_rgpd_at).toISOString()
+        : new Date().toISOString(),
       lastLoginAt: user.last_login_at ? new Date(user.last_login_at).toISOString() : null,
-      createdAt: user.created_at ? new Date(user.created_at).toISOString() : new Date().toISOString(),
+      createdAt: user.created_at
+        ? new Date(user.created_at).toISOString()
+        : new Date().toISOString(),
       profile: profile
         ? {
             profileType: profile.profile_type,
@@ -163,7 +181,7 @@ export class AuthService {
    */
   async register(
     input: RegisterInput,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<{ user: SafeUserDto; token: string; expiresIn: string }> {
     const normalizedEmail = input.email.toLowerCase().trim();
 
@@ -295,7 +313,7 @@ export class AuthService {
             meta: { userId: user.id, email: normalizedEmail },
           });
           throw new UnauthorizedError(
-            'Code de double authentification (TOTP ou secours) invalide ou expiré'
+            'Code de double authentification (TOTP ou secours) invalide ou expiré',
           );
         }
       } else {
@@ -314,7 +332,7 @@ export class AuthService {
             statut: user.statut,
             scope: 'MFA_CHALLENGE',
           },
-          '5m'
+          '5m',
         );
 
         return {
@@ -369,7 +387,7 @@ export class AuthService {
   async quickLogin(
     roleId: UserRole,
     correlationId?: string,
-    envMap: Record<string, string | undefined> = process.env
+    envMap: Record<string, string | undefined> = process.env,
   ): Promise<AuthResponseDto> {
     if (!isQuickLoginEnabled(envMap)) {
       throw new NotFoundError('Ressource introuvable');
@@ -385,19 +403,24 @@ export class AuthService {
         meta: { roleId },
       });
       throw new NotFoundError(
-        "Ce compte de démonstration n'est pas encore présent en base. Exécutez 'npm run seed:demo' sur le serveur."
+        "Ce compte de démonstration n'est pas encore présent en base. Exécutez 'npm run seed:demo' sur le serveur.",
       );
     }
 
     const { user } = userWithProfile;
 
     if (user.role_id !== roleId) {
-      logger.warn('Connexion rapide refusée : incohérence entre le rôle demandé et le compte en base', {
-        correlationId,
-        context: 'AuthService.quickLogin',
-        meta: { requestedRole: roleId, actualRole: user.role_id, userId: user.id },
-      });
-      throw new ForbiddenError('Le profil associé à ce compte de démonstration ne correspond pas au rôle demandé');
+      logger.warn(
+        'Connexion rapide refusée : incohérence entre le rôle demandé et le compte en base',
+        {
+          correlationId,
+          context: 'AuthService.quickLogin',
+          meta: { requestedRole: roleId, actualRole: user.role_id, userId: user.id },
+        },
+      );
+      throw new ForbiddenError(
+        'Le profil associé à ce compte de démonstration ne correspond pas au rôle demandé',
+      );
     }
 
     if (user.statut !== 'ACTIF') {
@@ -443,14 +466,16 @@ export class AuthService {
   async completeMfaLogin(
     mfaTicket: string,
     code: string,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<AuthResponseDto> {
     // 1. Vérification du jeton de défi temporaire
     let decoded: JwtUserPayload;
     try {
       decoded = this.verifyToken(mfaTicket);
     } catch {
-      throw new UnauthorizedError('Jeton de défi MFA invalide ou expiré. Veuillez vous reconnecter.');
+      throw new UnauthorizedError(
+        'Jeton de défi MFA invalide ou expiré. Veuillez vous reconnecter.',
+      );
     }
 
     if (decoded.scope !== 'MFA_CHALLENGE') {
@@ -478,7 +503,7 @@ export class AuthService {
         meta: { userId: user.id, email: user.email },
       });
       throw new UnauthorizedError(
-        'Code de double authentification (TOTP ou secours) invalide ou expiré'
+        'Code de double authentification (TOTP ou secours) invalide ou expiré',
       );
     }
 
@@ -529,7 +554,7 @@ export class AuthService {
   async changePassword(
     userId: string,
     input: ChangePasswordInput,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<{ user: SafeUserDto; token: string; expiresIn: string }> {
     // 1. Recherche de l'utilisateur
     const userWithProfile = await this.repository.findById(userId);
@@ -566,7 +591,7 @@ export class AuthService {
     // 4. Vérification du mot de passe actuel
     const isCurrentPasswordValid = await this.comparePassword(
       input.currentPassword,
-      user.password_hash
+      user.password_hash,
     );
     if (!isCurrentPasswordValid) {
       logger.warn('Échec du changement de mot de passe : mot de passe actuel invalide', {
@@ -580,7 +605,9 @@ export class AuthService {
     // 5. Vérification que le nouveau mot de passe diffère de l'actuel
     const isSamePassword = await this.comparePassword(input.newPassword, user.password_hash);
     if (isSamePassword) {
-      throw new BadRequestError('Le nouveau mot de passe doit être différent du mot de passe actuel');
+      throw new BadRequestError(
+        'Le nouveau mot de passe doit être différent du mot de passe actuel',
+      );
     }
 
     // 6. Hachage sécurisé du nouveau mot de passe
@@ -648,7 +675,7 @@ export class AuthService {
    */
   async exportUserData(
     userId: string,
-    options?: { correlationId?: string; ip?: string; userAgent?: string }
+    options?: { correlationId?: string; ip?: string; userAgent?: string },
   ): Promise<UserRgpdExportDto> {
     const correlationId = options?.correlationId;
 
@@ -775,7 +802,7 @@ export class AuthService {
           statutPreparation: eq.statut_preparation,
         })),
       })),
-      documents: documents.map((doc) => ({
+      documents: documents.map(doc => ({
         id: doc.id,
         reference: doc.reference,
         type: doc.type,
@@ -788,7 +815,7 @@ export class AuthService {
         createdAt: doc.created_at ? new Date(doc.created_at).toISOString() : '',
         updatedAt: doc.updated_at ? new Date(doc.updated_at).toISOString() : '',
       })),
-      signatures: signatures.map((sig) => ({
+      signatures: signatures.map(sig => ({
         id: sig.id,
         documentId: sig.document_id,
         roleSignataire: sig.role_signataire,

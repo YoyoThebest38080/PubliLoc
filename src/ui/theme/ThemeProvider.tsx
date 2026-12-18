@@ -81,7 +81,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const currentTheme = useMemo(() => {
-    const found = availableThemes.find((t) => t.id === themeId);
+    const found = availableThemes.find(t => t.id === themeId);
     if (found) return found;
     if (customActiveTheme && customActiveTheme.id === themeId) return customActiveTheme;
     return getThemeById(themeId);
@@ -159,15 +159,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       isHighContrast,
       refreshThemes,
     }),
-    [currentTheme, availableThemes, isHighContrast, refreshThemes]
+    [currentTheme, availableThemes, isHighContrast, refreshThemes],
   );
 
   return (
     <ThemeContext.Provider value={contextValue}>
       <CommuneConfigProvider>
-        <div className="min-h-screen w-full transition-colors duration-200">
-          {children}
-        </div>
+        <div className="min-h-screen w-full transition-colors duration-200">{children}</div>
       </CommuneConfigProvider>
     </ThemeContext.Provider>
   );

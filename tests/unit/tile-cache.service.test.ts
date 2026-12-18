@@ -22,9 +22,7 @@ import {
   OSM_USER_AGENT,
   TILE_CACHE_TTL_MS,
 } from '../../src/backend/modules/tiles/tiles.service';
-import {
-  ITileCacheRepository,
-} from '../../src/backend/modules/tiles/tiles.repository';
+import { ITileCacheRepository } from '../../src/backend/modules/tiles/tiles.repository';
 import {
   TileCacheEntry,
   CreateTileCacheInput,
@@ -184,10 +182,7 @@ describe('TileCacheService Unit Tests', () => {
 
       assert.strictEqual(result.fromCache, false);
       assert.strictEqual(fetchedUrls.length, 1);
-      assert.strictEqual(
-        fetchedUrls[0].url,
-        'https://tile.openstreetmap.org/16/33421/22415.png'
-      );
+      assert.strictEqual(fetchedUrls[0].url, 'https://tile.openstreetmap.org/16/33421/22415.png');
       assert.strictEqual(fetchedUrls[0].headers['User-Agent'], OSM_USER_AGENT);
       assert.ok(OSM_USER_AGENT.includes('PubliLoc'));
       assert.ok(OSM_USER_AGENT.includes('technique@publiloc.fr'));
@@ -227,9 +222,21 @@ describe('TileCacheService Unit Tests', () => {
 
       // Règle d'or : AUCUN effet de bord en écriture lors de la lecture en cache
       assert.strictEqual(fetchedUrls.length, 0, 'Aucun appel réseau ne doit être émis');
-      assert.strictEqual(mockStorage.uploadCalls.length, 0, 'Aucun upload de stockage ne doit avoir lieu');
-      assert.strictEqual(mockStorage.deleteCalls.length, 0, 'Aucune suppression de stockage ne doit avoir lieu');
-      assert.strictEqual(mockRepo.saveCalls.length, 0, 'Aucune écriture en base de données ne doit avoir lieu');
+      assert.strictEqual(
+        mockStorage.uploadCalls.length,
+        0,
+        'Aucun upload de stockage ne doit avoir lieu',
+      );
+      assert.strictEqual(
+        mockStorage.deleteCalls.length,
+        0,
+        'Aucune suppression de stockage ne doit avoir lieu',
+      );
+      assert.strictEqual(
+        mockRepo.saveCalls.length,
+        0,
+        'Aucune écriture en base de données ne doit avoir lieu',
+      );
     });
   });
 
@@ -244,7 +251,10 @@ describe('TileCacheService Unit Tests', () => {
 
       // Vérification du stockage physique
       assert.strictEqual(mockStorage.uploadCalls.length, 1);
-      assert.strictEqual(mockStorage.uploadCalls[0].metadata.filename, 'osm_tile_16_33421_22415.png');
+      assert.strictEqual(
+        mockStorage.uploadCalls[0].metadata.filename,
+        'osm_tile_16_33421_22415.png',
+      );
       assert.strictEqual(mockStorage.uploadCalls[0].metadata.documentType, 'OSM_TILE');
       assert.strictEqual(mockStorage.uploadCalls[0].metadata.customMetadata?.tileZ, '16');
 

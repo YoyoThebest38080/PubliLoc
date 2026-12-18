@@ -22,7 +22,9 @@ export interface AuditLogParams {
 
 export interface IInvoiceTemplateRepository {
   getTemplateConfig(): Promise<InvoiceTemplateConfigEntity | null>;
-  updateTemplateConfig(fields: Partial<Omit<InvoiceTemplateConfigEntity, 'id' | 'updated_at'>>): Promise<InvoiceTemplateConfigEntity>;
+  updateTemplateConfig(
+    fields: Partial<Omit<InvoiceTemplateConfigEntity, 'id' | 'updated_at'>>,
+  ): Promise<InvoiceTemplateConfigEntity>;
   documentExists(documentId: string): Promise<boolean>;
   recordAuditLog(params: AuditLogParams): Promise<void>;
 }
@@ -33,7 +35,7 @@ export class InvoiceTemplateRepository implements IInvoiceTemplateRepository {
    */
   async getTemplateConfig(): Promise<InvoiceTemplateConfigEntity | null> {
     const res = await query<InvoiceTemplateConfigEntity>(
-      'SELECT * FROM invoice_template_config WHERE id = 1 LIMIT 1;'
+      'SELECT * FROM invoice_template_config WHERE id = 1 LIMIT 1;',
     );
     return res.rows[0] || null;
   }
@@ -42,7 +44,7 @@ export class InvoiceTemplateRepository implements IInvoiceTemplateRepository {
    * Mise à jour atomique des champs autorisés du gabarit (id = 1)
    */
   async updateTemplateConfig(
-    fields: Partial<Omit<InvoiceTemplateConfigEntity, 'id' | 'updated_at'>>
+    fields: Partial<Omit<InvoiceTemplateConfigEntity, 'id' | 'updated_at'>>,
   ): Promise<InvoiceTemplateConfigEntity> {
     const entries = Object.entries(fields);
 
@@ -86,7 +88,7 @@ export class InvoiceTemplateRepository implements IInvoiceTemplateRepository {
   async documentExists(documentId: string): Promise<boolean> {
     const res = await query<{ exists: number }>(
       'SELECT 1 AS exists FROM documents WHERE id = $1 LIMIT 1;',
-      [documentId]
+      [documentId],
     );
     return res.rows.length > 0;
   }
@@ -107,7 +109,7 @@ export class InvoiceTemplateRepository implements IInvoiceTemplateRepository {
         JSON.stringify(params.details),
         params.ipAddress || '127.0.0.1',
         params.userAgent || 'PubliLoc API',
-      ]
+      ],
     );
   }
 }

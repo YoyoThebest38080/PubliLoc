@@ -85,7 +85,7 @@ describe('InvoiceTemplateService — Tests Unitaires', () => {
         assert(err instanceof NotFoundError);
         assert.match((err as NotFoundError).message, /Gabarit de facturation introuvable/);
         return true;
-      }
+      },
     );
   });
 
@@ -95,7 +95,7 @@ describe('InvoiceTemplateService — Tests Unitaires', () => {
 
     const mockRepo: IInvoiceTemplateRepository = {
       getTemplateConfig: async () => ({ ...mockDefaultEntity }),
-      updateTemplateConfig: async (fields) => {
+      updateTemplateConfig: async fields => {
         capturedFields = fields;
         return {
           ...mockDefaultEntity,
@@ -150,44 +150,35 @@ describe('InvoiceTemplateService — Tests Unitaires', () => {
     // Trop court (13 chiffres)
     await assert.rejects(
       async () =>
-        service.updateTemplateConfig(
-          { siret: '1234567890123' },
-          { adminUser: mockAdminUser }
-        ),
+        service.updateTemplateConfig({ siret: '1234567890123' }, { adminUser: mockAdminUser }),
       (err: unknown) => {
         assert(err instanceof ValidationError);
         assert.match(
           JSON.stringify((err as ValidationError).details),
-          /Le numéro SIRET doit être composé d’exactement 14 chiffres/
+          /Le numéro SIRET doit être composé d’exactement 14 chiffres/,
         );
         return true;
-      }
+      },
     );
 
     // Caractères non numériques
     await assert.rejects(
       async () =>
-        service.updateTemplateConfig(
-          { siret: '2138019340001A' },
-          { adminUser: mockAdminUser }
-        ),
+        service.updateTemplateConfig({ siret: '2138019340001A' }, { adminUser: mockAdminUser }),
       (err: unknown) => {
         assert(err instanceof ValidationError);
         return true;
-      }
+      },
     );
 
     // Trop long (15 chiffres)
     await assert.rejects(
       async () =>
-        service.updateTemplateConfig(
-          { siret: '213801934000100' },
-          { adminUser: mockAdminUser }
-        ),
+        service.updateTemplateConfig({ siret: '213801934000100' }, { adminUser: mockAdminUser }),
       (err: unknown) => {
         assert(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 
@@ -197,7 +188,7 @@ describe('InvoiceTemplateService — Tests Unitaires', () => {
     const mockRepo: IInvoiceTemplateRepository = {
       getTemplateConfig: async () => ({ ...mockDefaultEntity }),
       updateTemplateConfig: async () => ({ ...mockDefaultEntity }),
-      documentExists: async (docId) => {
+      documentExists: async docId => {
         assert.strictEqual(docId, nonExistentUuid);
         return false; // Document inexistant
       },
@@ -210,16 +201,16 @@ describe('InvoiceTemplateService — Tests Unitaires', () => {
       async () =>
         service.updateTemplateConfig(
           { logoDocumentId: nonExistentUuid },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof BadRequestError);
         assert.match(
           (err as BadRequestError).message,
-          /Le document spécifié pour le logo .* est introuvable\. Veuillez téléverser le document au préalable par un autre moyen/
+          /Le document spécifié pour le logo .* est introuvable\. Veuillez téléverser le document au préalable par un autre moyen/,
         );
         return true;
-      }
+      },
     );
   });
 
@@ -228,11 +219,11 @@ describe('InvoiceTemplateService — Tests Unitaires', () => {
 
     const mockRepo: IInvoiceTemplateRepository = {
       getTemplateConfig: async () => ({ ...mockDefaultEntity }),
-      updateTemplateConfig: async (fields) => ({
+      updateTemplateConfig: async fields => ({
         ...mockDefaultEntity,
         ...fields,
       }),
-      documentExists: async (docId) => docId === validUuid,
+      documentExists: async docId => docId === validUuid,
       recordAuditLog: async () => {},
     };
 
@@ -240,7 +231,7 @@ describe('InvoiceTemplateService — Tests Unitaires', () => {
 
     const result = await service.updateTemplateConfig(
       { logoDocumentId: validUuid },
-      { adminUser: mockAdminUser }
+      { adminUser: mockAdminUser },
     );
 
     assert.strictEqual(result.logoDocumentId, validUuid);
@@ -261,7 +252,7 @@ describe('InvoiceTemplateService — Tests Unitaires', () => {
       (err: unknown) => {
         assert(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 
@@ -276,15 +267,11 @@ describe('InvoiceTemplateService — Tests Unitaires', () => {
     const service = new InvoiceTemplateService(mockRepo);
 
     await assert.rejects(
-      async () =>
-        service.updateTemplateConfig(
-          { nomEntite: '   ' },
-          { adminUser: mockAdminUser }
-        ),
+      async () => service.updateTemplateConfig({ nomEntite: '   ' }, { adminUser: mockAdminUser }),
       (err: unknown) => {
         assert(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 });

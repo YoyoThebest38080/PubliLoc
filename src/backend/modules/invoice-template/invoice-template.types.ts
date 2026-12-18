@@ -79,6 +79,9 @@ export function mapEntityToDto(entity: InvoiceTemplateConfigEntity): InvoiceTemp
     ibanMasque: entity.iban_masque,
     mentionsLegalesPiedPage: entity.mentions_legales_pied_page,
     logoDocumentId: entity.logo_document_id,
-    updatedAt: entity.updated_at instanceof Date ? entity.updated_at.toISOString() : String(entity.updated_at),
+    updatedAt:
+      entity.updated_at instanceof Date
+        ? entity.updated_at.toISOString()
+        : String(entity.updated_at),
   };
 }

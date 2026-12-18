@@ -33,11 +33,7 @@ import {
   EquipmentTariffUnit,
 } from './tariffs.types';
 import { query } from '../../database/pool';
-import {
-  NotFoundError,
-  ConflictError,
-  ValidationError,
-} from '../../errors/app-error';
+import { NotFoundError, ConflictError, ValidationError } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 
 export class TariffsService {
@@ -50,15 +46,13 @@ export class TariffsService {
   private validateAndComputeTtc(
     prixHtCentimes: number,
     tauxTva: number,
-    prixTtcCentimes?: number
+    prixTtcCentimes?: number,
   ): number {
     if (prixHtCentimes < 0) {
       throw new ValidationError('Le prix HT en centimes ne peut pas être négatif.');
     }
     if (tauxTva < 0 || tauxTva > 100) {
-      throw new ValidationError(
-        `Le taux de TVA (${tauxTva}%) doit être compris entre 0% et 100%.`
-      );
+      throw new ValidationError(`Le taux de TVA (${tauxTva}%) doit être compris entre 0% et 100%.`);
     }
 
     const computedTtc = Math.round(prixHtCentimes * (1 + tauxTva / 100));
@@ -70,7 +64,7 @@ export class TariffsService {
       // Tolérance d'un centime pour les arrondis comptables usuels
       if (Math.abs(prixTtcCentimes - computedTtc) > 1) {
         throw new ValidationError(
-          `Incohérence tarifaire : pour un montant HT de ${prixHtCentimes} centimes et une TVA de ${tauxTva}%, le prix TTC attendu est de ${computedTtc} centimes (fourni: ${prixTtcCentimes}).`
+          `Incohérence tarifaire : pour un montant HT de ${prixHtCentimes} centimes et une TVA de ${tauxTva}%, le prix TTC attendu est de ${computedTtc} centimes (fourni: ${prixTtcCentimes}).`,
         );
       }
       return prixTtcCentimes;
@@ -115,11 +109,11 @@ export class TariffsService {
 
   async createSeason(
     data: CreateTariffSeasonInput,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<TariffSeasonEntity> {
     if (data.date_fin < data.date_debut) {
       throw new ValidationError(
-        `La date de fin (${data.date_fin}) doit être postérieure ou égale à la date de début (${data.date_debut}).`
+        `La date de fin (${data.date_fin}) doit être postérieure ou égale à la date de début (${data.date_debut}).`,
       );
     }
 
@@ -131,7 +125,7 @@ export class TariffsService {
         meta: { code: data.code },
       });
       throw new ConflictError(
-        `Une saison tarifaire avec le code [${data.code.trim().toUpperCase()}] existe déjà.`
+        `Une saison tarifaire avec le code [${data.code.trim().toUpperCase()}] existe déjà.`,
       );
     }
 
@@ -149,7 +143,7 @@ export class TariffsService {
   async updateSeason(
     id: string,
     data: UpdateTariffSeasonInput,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<TariffSeasonEntity> {
     const current = await this.getSeasonById(id, correlationId);
 
@@ -158,7 +152,7 @@ export class TariffsService {
 
     if (targetFin < targetDebut) {
       throw new ValidationError(
-        `La date de fin (${targetFin}) doit être postérieure ou égale à la date de début (${targetDebut}).`
+        `La date de fin (${targetFin}) doit être postérieure ou égale à la date de début (${targetDebut}).`,
       );
     }
 
@@ -166,7 +160,7 @@ export class TariffsService {
       const existing = await this.repo.findSeasonByCode(data.code);
       if (existing && existing.id !== id) {
         throw new ConflictError(
-          `Une autre saison tarifaire avec le code [${data.code.trim().toUpperCase()}] existe déjà.`
+          `Une autre saison tarifaire avec le code [${data.code.trim().toUpperCase()}] existe déjà.`,
         );
       }
     }
@@ -228,7 +222,7 @@ export class TariffsService {
       uniteTarification?: RoomTariffUnit;
       actifOnly?: boolean;
       correlationId?: string;
-    }
+    },
   ): Promise<RoomTariffWithSeason[]> {
     await this.ensureRoomExists(roomId);
 
@@ -249,7 +243,7 @@ export class TariffsService {
         roomId,
         options.userProfileType,
         options.date,
-        options.uniteTarification
+        options.uniteTarification,
       );
     }
 
@@ -271,7 +265,7 @@ export class TariffsService {
       date?: string;
       uniteTarification?: RoomTariffUnit;
       correlationId?: string;
-    }
+    },
   ): Promise<RoomTariffWithSeason[]> {
     logger.info('Résolution par lot des tarifs salles', {
       context: 'TariffsService.getRoomTariffsBatch',
@@ -288,7 +282,7 @@ export class TariffsService {
       roomIds,
       options?.userProfileTypes,
       options?.date,
-      options?.uniteTarification
+      options?.uniteTarification,
     );
   }
 
@@ -314,7 +308,7 @@ export class TariffsService {
     userProfileType: UserProfileType,
     dateStr: string,
     uniteTarification: RoomTariffUnit,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<RoomTariffWithSeason | null> {
     await this.ensureRoomExists(roomId);
 
@@ -322,7 +316,7 @@ export class TariffsService {
       roomId,
       userProfileType,
       dateStr,
-      uniteTarification
+      uniteTarification,
     );
 
     if (!tariff) {
@@ -339,7 +333,7 @@ export class TariffsService {
 
   async createRoomTariff(
     data: CreateRoomTariffInput,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<RoomTariffEntity> {
     await this.ensureRoomExists(data.room_id);
 
@@ -351,7 +345,7 @@ export class TariffsService {
     // Cohérence des dates
     if (data.date_effet && data.date_expiration && data.date_expiration < data.date_effet) {
       throw new ValidationError(
-        `La date d'expiration (${data.date_expiration}) doit être postérieure ou égale à la date d'effet (${data.date_effet}).`
+        `La date d'expiration (${data.date_expiration}) doit être postérieure ou égale à la date d'effet (${data.date_effet}).`,
       );
     }
 
@@ -360,7 +354,7 @@ export class TariffsService {
     const finalPrixTtc = this.validateAndComputeTtc(
       data.prix_ht_centimes,
       tauxTva,
-      data.prix_ttc_centimes
+      data.prix_ttc_centimes,
     );
 
     if (data.caution_centimes !== undefined && data.caution_centimes < 0) {
@@ -373,11 +367,11 @@ export class TariffsService {
         data.room_id,
         data.user_profile_type,
         data.unite_tarification,
-        data.season_id || null
+        data.season_id || null,
       );
       if (conflict) {
         throw new ConflictError(
-          `Un tarif actif existe déjà pour cette salle, ce profil usager [${data.user_profile_type}], cette unité [${data.unite_tarification}] et cette saison.`
+          `Un tarif actif existe déjà pour cette salle, ce profil usager [${data.user_profile_type}], cette unité [${data.unite_tarification}] et cette saison.`,
         );
       }
     }
@@ -405,7 +399,7 @@ export class TariffsService {
   async updateRoomTariff(
     id: string,
     data: UpdateRoomTariffInput,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<RoomTariffEntity> {
     const current = await this.getRoomTariffById(id, correlationId);
 
@@ -416,21 +410,19 @@ export class TariffsService {
 
     // Cohérence des dates
     const targetEffet = data.date_effet || current.date_effet;
-    const targetExpiration = data.date_expiration !== undefined ? data.date_expiration : current.date_expiration;
+    const targetExpiration =
+      data.date_expiration !== undefined ? data.date_expiration : current.date_expiration;
     if (targetEffet && targetExpiration && targetExpiration < targetEffet) {
       throw new ValidationError(
-        `La date d'expiration (${targetExpiration}) doit être postérieure ou égale à la date d'effet (${targetEffet}).`
+        `La date d'expiration (${targetExpiration}) doit être postérieure ou égale à la date d'effet (${targetEffet}).`,
       );
     }
 
     // Cohérence des montants
-    const targetHt = data.prix_ht_centimes !== undefined ? data.prix_ht_centimes : current.prix_ht_centimes;
+    const targetHt =
+      data.prix_ht_centimes !== undefined ? data.prix_ht_centimes : current.prix_ht_centimes;
     const targetTva = data.taux_tva !== undefined ? data.taux_tva : current.taux_tva;
-    const finalPrixTtc = this.validateAndComputeTtc(
-      targetHt,
-      targetTva,
-      data.prix_ttc_centimes
-    );
+    const finalPrixTtc = this.validateAndComputeTtc(targetHt, targetTva, data.prix_ttc_centimes);
 
     if (data.caution_centimes !== undefined && data.caution_centimes < 0) {
       throw new ValidationError('Le montant de caution ne peut pas être négatif.');
@@ -448,11 +440,11 @@ export class TariffsService {
         targetProfil,
         targetUnite,
         targetSeason,
-        id
+        id,
       );
       if (conflict) {
         throw new ConflictError(
-          `Un autre tarif actif existe déjà pour cette salle, ce profil usager [${targetProfil}], cette unité [${targetUnite}] et cette saison.`
+          `Un autre tarif actif existe déjà pour cette salle, ce profil usager [${targetProfil}], cette unité [${targetUnite}] et cette saison.`,
         );
       }
     }
@@ -500,7 +492,9 @@ export class TariffsService {
    * Vérifie l'existence de l'équipement référencé
    */
   private async ensureEquipmentExists(equipmentId: string): Promise<void> {
-    const res = await query<{ id: string }>('SELECT id FROM equipment WHERE id = $1;', [equipmentId]);
+    const res = await query<{ id: string }>('SELECT id FROM equipment WHERE id = $1;', [
+      equipmentId,
+    ]);
     if (!res.rows[0]) {
       throw new NotFoundError(`Le matériel communal [${equipmentId}] n'existe pas.`);
     }
@@ -518,7 +512,7 @@ export class TariffsService {
       uniteTarification?: EquipmentTariffUnit;
       actifOnly?: boolean;
       correlationId?: string;
-    }
+    },
   ): Promise<EquipmentTariffWithSeason[]> {
     await this.ensureEquipmentExists(equipmentId);
 
@@ -539,7 +533,7 @@ export class TariffsService {
         equipmentId,
         options.userProfileType,
         options.date,
-        options.uniteTarification
+        options.uniteTarification,
       );
     }
 
@@ -550,7 +544,10 @@ export class TariffsService {
     });
   }
 
-  async getEquipmentTariffById(id: string, correlationId?: string): Promise<EquipmentTariffWithSeason> {
+  async getEquipmentTariffById(
+    id: string,
+    correlationId?: string,
+  ): Promise<EquipmentTariffWithSeason> {
     const tariff = await this.repo.findEquipmentTariffById(id);
     if (!tariff) {
       logger.warn('Tarif équipement introuvable', {
@@ -572,7 +569,7 @@ export class TariffsService {
     userProfileType: UserProfileType,
     dateStr: string,
     uniteTarification: EquipmentTariffUnit,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<EquipmentTariffWithSeason | null> {
     await this.ensureEquipmentExists(equipmentId);
 
@@ -580,7 +577,7 @@ export class TariffsService {
       equipmentId,
       userProfileType,
       dateStr,
-      uniteTarification
+      uniteTarification,
     );
 
     if (!tariff) {
@@ -597,7 +594,7 @@ export class TariffsService {
 
   async createEquipmentTariff(
     data: CreateEquipmentTariffInput,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<EquipmentTariffEntity> {
     await this.ensureEquipmentExists(data.equipment_id);
 
@@ -609,7 +606,7 @@ export class TariffsService {
     // Cohérence des dates
     if (data.date_effet && data.date_expiration && data.date_expiration < data.date_effet) {
       throw new ValidationError(
-        `La date d'expiration (${data.date_expiration}) doit être postérieure ou égale à la date d'effet (${data.date_effet}).`
+        `La date d'expiration (${data.date_expiration}) doit être postérieure ou égale à la date d'effet (${data.date_effet}).`,
       );
     }
 
@@ -618,7 +615,7 @@ export class TariffsService {
     const finalPrixTtc = this.validateAndComputeTtc(
       data.prix_ht_centimes,
       tauxTva,
-      data.prix_ttc_centimes
+      data.prix_ttc_centimes,
     );
 
     if (data.caution_unitaire_centimes !== undefined && data.caution_unitaire_centimes < 0) {
@@ -631,11 +628,11 @@ export class TariffsService {
         data.equipment_id,
         data.user_profile_type,
         data.unite_tarification,
-        data.season_id || null
+        data.season_id || null,
       );
       if (conflict) {
         throw new ConflictError(
-          `Un tarif actif existe déjà pour ce matériel, ce profil usager [${data.user_profile_type}], cette unité [${data.unite_tarification}] et cette saison.`
+          `Un tarif actif existe déjà pour ce matériel, ce profil usager [${data.user_profile_type}], cette unité [${data.unite_tarification}] et cette saison.`,
         );
       }
     }
@@ -663,7 +660,7 @@ export class TariffsService {
   async updateEquipmentTariff(
     id: string,
     data: UpdateEquipmentTariffInput,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<EquipmentTariffEntity> {
     const current = await this.getEquipmentTariffById(id, correlationId);
 
@@ -674,21 +671,19 @@ export class TariffsService {
 
     // Cohérence des dates
     const targetEffet = data.date_effet || current.date_effet;
-    const targetExpiration = data.date_expiration !== undefined ? data.date_expiration : current.date_expiration;
+    const targetExpiration =
+      data.date_expiration !== undefined ? data.date_expiration : current.date_expiration;
     if (targetEffet && targetExpiration && targetExpiration < targetEffet) {
       throw new ValidationError(
-        `La date d'expiration (${targetExpiration}) doit être postérieure ou égale à la date d'effet (${targetEffet}).`
+        `La date d'expiration (${targetExpiration}) doit être postérieure ou égale à la date d'effet (${targetEffet}).`,
       );
     }
 
     // Cohérence des montants
-    const targetHt = data.prix_ht_centimes !== undefined ? data.prix_ht_centimes : current.prix_ht_centimes;
+    const targetHt =
+      data.prix_ht_centimes !== undefined ? data.prix_ht_centimes : current.prix_ht_centimes;
     const targetTva = data.taux_tva !== undefined ? data.taux_tva : current.taux_tva;
-    const finalPrixTtc = this.validateAndComputeTtc(
-      targetHt,
-      targetTva,
-      data.prix_ttc_centimes
-    );
+    const finalPrixTtc = this.validateAndComputeTtc(targetHt, targetTva, data.prix_ttc_centimes);
 
     if (data.caution_unitaire_centimes !== undefined && data.caution_unitaire_centimes < 0) {
       throw new ValidationError('Le montant de caution unitaire ne peut pas être négatif.');
@@ -706,11 +701,11 @@ export class TariffsService {
         targetProfil,
         targetUnite,
         targetSeason,
-        id
+        id,
       );
       if (conflict) {
         throw new ConflictError(
-          `Un autre tarif actif existe déjà pour ce matériel, ce profil usager [${targetProfil}], cette unité [${targetUnite}] et cette saison.`
+          `Un autre tarif actif existe déjà pour ce matériel, ce profil usager [${targetProfil}], cette unité [${targetUnite}] et cette saison.`,
         );
       }
     }
@@ -733,7 +728,10 @@ export class TariffsService {
     return updated;
   }
 
-  async deactivateEquipmentTariff(id: string, correlationId?: string): Promise<EquipmentTariffEntity> {
+  async deactivateEquipmentTariff(
+    id: string,
+    correlationId?: string,
+  ): Promise<EquipmentTariffEntity> {
     await this.getEquipmentTariffById(id, correlationId);
 
     const deactivated = await this.repo.deactivateEquipmentTariff(id);

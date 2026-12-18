@@ -62,36 +62,36 @@ Le schéma compte exactement **28 tables relationnelles** créées par des instr
 
 Chacune des **28 tables** énumérées ci-dessous correspond rigoureusement à une clause `CREATE TABLE IF NOT EXISTS` présente dans `001_initial_schema.sql` :
 
-| # | Nom de la table SQL | Instruction dans `001_initial_schema.sql` |
-|---|---|---|
-| 1 | `roles` | `CREATE TABLE IF NOT EXISTS roles` |
-| 2 | `users` | `CREATE TABLE IF NOT EXISTS users` |
-| 3 | `documents` | `CREATE TABLE IF NOT EXISTS documents` |
-| 4 | `signatures` | `CREATE TABLE IF NOT EXISTS signatures` |
-| 5 | `user_profiles` | `CREATE TABLE IF NOT EXISTS user_profiles` |
-| 6 | `rooms` | `CREATE TABLE IF NOT EXISTS rooms` |
-| 7 | `room_photos` | `CREATE TABLE IF NOT EXISTS room_photos` |
-| 8 | `equipment` | `CREATE TABLE IF NOT EXISTS equipment` |
-| 9 | `equipment_maintenances` | `CREATE TABLE IF NOT EXISTS equipment_maintenances` |
-| 10 | `tariff_seasons` | `CREATE TABLE IF NOT EXISTS tariff_seasons` |
-| 11 | `room_tariffs` | `CREATE TABLE IF NOT EXISTS room_tariffs` |
-| 12 | `equipment_tariffs` | `CREATE TABLE IF NOT EXISTS equipment_tariffs` |
-| 13 | `reservations` | `CREATE TABLE IF NOT EXISTS reservations` |
-| 14 | `reservation_rooms` | `CREATE TABLE IF NOT EXISTS reservation_rooms` |
-| 15 | `reservation_equipments` | `CREATE TABLE IF NOT EXISTS reservation_equipments` |
-| 16 | `contracts` | `CREATE TABLE IF NOT EXISTS contracts` |
-| 17 | `invoices` | `CREATE TABLE IF NOT EXISTS invoices` |
-| 18 | `payments` | `CREATE TABLE IF NOT EXISTS payments` |
-| 19 | `deposits` | `CREATE TABLE IF NOT EXISTS deposits` |
-| 20 | `inventories` | `CREATE TABLE IF NOT EXISTS inventories` |
-| 21 | `inventory_items` | `CREATE TABLE IF NOT EXISTS inventory_items` |
-| 22 | `damages` | `CREATE TABLE IF NOT EXISTS damages` |
-| 23 | `damage_photos` | `CREATE TABLE IF NOT EXISTS damage_photos` |
-| 24 | `technical_tasks` | `CREATE TABLE IF NOT EXISTS technical_tasks` |
-| 25 | `notifications` | `CREATE TABLE IF NOT EXISTS notifications` |
-| 26 | `themes` | `CREATE TABLE IF NOT EXISTS themes` |
-| 27 | `commune_config` | `CREATE TABLE IF NOT EXISTS commune_config` |
-| 28 | `audit_logs` | `CREATE TABLE IF NOT EXISTS audit_logs` |
+| #   | Nom de la table SQL      | Instruction dans `001_initial_schema.sql`           |
+| --- | ------------------------ | --------------------------------------------------- |
+| 1   | `roles`                  | `CREATE TABLE IF NOT EXISTS roles`                  |
+| 2   | `users`                  | `CREATE TABLE IF NOT EXISTS users`                  |
+| 3   | `documents`              | `CREATE TABLE IF NOT EXISTS documents`              |
+| 4   | `signatures`             | `CREATE TABLE IF NOT EXISTS signatures`             |
+| 5   | `user_profiles`          | `CREATE TABLE IF NOT EXISTS user_profiles`          |
+| 6   | `rooms`                  | `CREATE TABLE IF NOT EXISTS rooms`                  |
+| 7   | `room_photos`            | `CREATE TABLE IF NOT EXISTS room_photos`            |
+| 8   | `equipment`              | `CREATE TABLE IF NOT EXISTS equipment`              |
+| 9   | `equipment_maintenances` | `CREATE TABLE IF NOT EXISTS equipment_maintenances` |
+| 10  | `tariff_seasons`         | `CREATE TABLE IF NOT EXISTS tariff_seasons`         |
+| 11  | `room_tariffs`           | `CREATE TABLE IF NOT EXISTS room_tariffs`           |
+| 12  | `equipment_tariffs`      | `CREATE TABLE IF NOT EXISTS equipment_tariffs`      |
+| 13  | `reservations`           | `CREATE TABLE IF NOT EXISTS reservations`           |
+| 14  | `reservation_rooms`      | `CREATE TABLE IF NOT EXISTS reservation_rooms`      |
+| 15  | `reservation_equipments` | `CREATE TABLE IF NOT EXISTS reservation_equipments` |
+| 16  | `contracts`              | `CREATE TABLE IF NOT EXISTS contracts`              |
+| 17  | `invoices`               | `CREATE TABLE IF NOT EXISTS invoices`               |
+| 18  | `payments`               | `CREATE TABLE IF NOT EXISTS payments`               |
+| 19  | `deposits`               | `CREATE TABLE IF NOT EXISTS deposits`               |
+| 20  | `inventories`            | `CREATE TABLE IF NOT EXISTS inventories`            |
+| 21  | `inventory_items`        | `CREATE TABLE IF NOT EXISTS inventory_items`        |
+| 22  | `damages`                | `CREATE TABLE IF NOT EXISTS damages`                |
+| 23  | `damage_photos`          | `CREATE TABLE IF NOT EXISTS damage_photos`          |
+| 24  | `technical_tasks`        | `CREATE TABLE IF NOT EXISTS technical_tasks`        |
+| 25  | `notifications`          | `CREATE TABLE IF NOT EXISTS notifications`          |
+| 26  | `themes`                 | `CREATE TABLE IF NOT EXISTS themes`                 |
+| 27  | `commune_config`         | `CREATE TABLE IF NOT EXISTS commune_config`         |
+| 28  | `audit_logs`             | `CREATE TABLE IF NOT EXISTS audit_logs`             |
 
 ---
 
@@ -100,11 +100,13 @@ Chacune des **28 tables** énumérées ci-dessous correspond rigoureusement à u
 Pour toute modification ultérieure du schéma (ajout de colonnes, nouvelles tables, refonte de contraintes), les règles suivantes sont obligatoires :
 
 ### Règle 1 : Nommage et Versionnement Séquentiel
+
 - Tout nouveau script de migration doit adopter le format numérique séquentiel :  
   `002_<nom_descriptif_en_snake_case>.sql` (ex: `002_add_notification_preferences.sql`).
 - L'historique des migrations appliquées est tracé en base via la table dédiée `schema_migrations` ou le runner `src/backend/database/scripts/run-migrations.ts`.
 
 ### Règle 2 : Idempotence et Rejouabilité
+
 - Tous les scripts doivent être rejouables sans erreur (`IF NOT EXISTS`, `IF EXISTS`, `DROP CONSTRAINT IF EXISTS`).
 - Exemple pour une colonne :
   ```sql
@@ -121,6 +123,7 @@ Pour toute modification ultérieure du schéma (ajout de colonnes, nouvelles tab
   ```
 
 ### Règle 3 : Atomicité Transactionnelle (`BEGIN ... COMMIT`)
+
 - Chaque script de migration doit être encapsulé dans une transaction unique :
   ```sql
   BEGIN;
@@ -130,6 +133,7 @@ Pour toute modification ultérieure du schéma (ajout de colonnes, nouvelles tab
 - En cas d'erreur ou d'échec de contrainte, PostgreSQL annule l'intégralité des instructions (`ROLLBACK` automatique), garantissant l'absence d'états intermédiaires corrompus.
 
 ### Règle 4 : Validation Obligatoire de Non-Régression
+
 - Après chaque nouvelle migration, la suite de tests d'intégrité transactionnelle doit impérativement être exécutée :
   ```bash
   npm run test:integrity
@@ -137,6 +141,7 @@ Pour toute modification ultérieure du schéma (ajout de colonnes, nouvelles tab
 - Ce test vérifie que les 8 règles fondamentales du CDC (anti-chevauchement GiST, contrôle des dates, plafonds de retenue, unicité des états des lieux, etc.) restent strictement respectées.
 
 ### Règle 5 : Stratégie Expand / Contract (Évolution sans interruption)
+
 - Lors de modifications structurelles sur des colonnes existantes :
   1. **Phase Expand** : Créer la nouvelle colonne ou table comme optionnelle (`NULL`) sans casser le code existant.
   2. **Phase Migration de données** : Synchroniser les données existantes par batch ou déclencheur.
@@ -146,23 +151,25 @@ Pour toute modification ultérieure du schéma (ajout de colonnes, nouvelles tab
 
 ## 3. Registre des Migrations Appliquées
 
-| Version | Fichier | Description & Objectif | Statut |
-|---|---|---|---|
-| `001` | `001_initial_schema.sql` | Schéma initial complet : 28 tables métier relationnelles, extensions `pgcrypto` et `btree_gist`, contrainte GiST anti-chevauchement, index et déclencheurs fonctionnels. | **Appliquée** |
-| `002` | `002_add_must_change_password.sql` | Ajout de la colonne `must_change_password BOOLEAN NOT NULL DEFAULT FALSE` sur la table `users` pour forcer le renouvellement de mot de passe lors de la première connexion des comptes provisionnés administrativement (mots de passe temporaires). | **Appliquée** |
-| `003` | `003_add_reservation_reference_sequence.sql` | Création de la séquence PostgreSQL `reservation_reference_seq` pour la génération strictement incrémentale et sans collision des références de réservation au format `RES-YYYY-XXXXXX`. | **Appliquée** |
-| `004` | `004_add_invoice_reference_sequence.sql` | Création de la séquence PostgreSQL `invoice_reference_seq` pour la génération strictement incrémentale et sans collision des références de factures au format `FAC-YYYY-XXXXXX`. | **Appliquée** |
-| `005` | `005_add_billing_payment_config.sql` | Ajout du gabarit de facturation (`invoice_template_config`), catalogue des prestataires de paiement (`payment_providers`), options de paiement et facturation électronique sur `commune_config`, et référence PDP sur `invoices`. | **Appliquée** |
-| `006` | `006_add_validation_formelle_method.sql` | Élargissement de la contrainte CHECK `signatures_methode_signature_check` sur la table `signatures` pour autoriser la valeur `VALIDATION_FORMELLE` (double acquittement horodaté par clic) aux côtés des méthodes existantes. | **Appliquée** |
-| `015` | `015_add_payment_providers.sql` | Extension du catalogue `payment_providers` avec 5 nouveaux prestataires : PayPal, Stripe, Payplug, Adyen et Mollie (inactifs par défaut). | **Appliquée** |
+| Version | Fichier                                      | Description & Objectif                                                                                                                                                                                                                              | Statut        |
+| ------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `001`   | `001_initial_schema.sql`                     | Schéma initial complet : 28 tables métier relationnelles, extensions `pgcrypto` et `btree_gist`, contrainte GiST anti-chevauchement, index et déclencheurs fonctionnels.                                                                            | **Appliquée** |
+| `002`   | `002_add_must_change_password.sql`           | Ajout de la colonne `must_change_password BOOLEAN NOT NULL DEFAULT FALSE` sur la table `users` pour forcer le renouvellement de mot de passe lors de la première connexion des comptes provisionnés administrativement (mots de passe temporaires). | **Appliquée** |
+| `003`   | `003_add_reservation_reference_sequence.sql` | Création de la séquence PostgreSQL `reservation_reference_seq` pour la génération strictement incrémentale et sans collision des références de réservation au format `RES-YYYY-XXXXXX`.                                                             | **Appliquée** |
+| `004`   | `004_add_invoice_reference_sequence.sql`     | Création de la séquence PostgreSQL `invoice_reference_seq` pour la génération strictement incrémentale et sans collision des références de factures au format `FAC-YYYY-XXXXXX`.                                                                    | **Appliquée** |
+| `005`   | `005_add_billing_payment_config.sql`         | Ajout du gabarit de facturation (`invoice_template_config`), catalogue des prestataires de paiement (`payment_providers`), options de paiement et facturation électronique sur `commune_config`, et référence PDP sur `invoices`.                   | **Appliquée** |
+| `006`   | `006_add_validation_formelle_method.sql`     | Élargissement de la contrainte CHECK `signatures_methode_signature_check` sur la table `signatures` pour autoriser la valeur `VALIDATION_FORMELLE` (double acquittement horodaté par clic) aux côtés des méthodes existantes.                       | **Appliquée** |
+| `015`   | `015_add_payment_providers.sql`              | Extension du catalogue `payment_providers` avec 5 nouveaux prestataires : PayPal, Stripe, Payplug, Adyen et Mollie (inactifs par défaut).                                                                                                           | **Appliquée** |
 
 ### Détails de la Migration 002 (`002_add_must_change_password.sql`) :
+
 - **Table cible** : `users`
 - **Colonne ajoutée** : `must_change_password` (`BOOLEAN NOT NULL DEFAULT FALSE`)
 - **Garanties** : Idempotente (`IF NOT EXISTS`), transactionnelle atomique (`BEGIN ... COMMIT`), rétrocompatible (valeur par défaut `FALSE` pour les utilisateurs existants).
 - **Validation** : Intégrité validée via `npm run test:integrity` (8/8 contraintes validées sans régression).
 
 ### Détails de la Migration 003 (`003_add_reservation_reference_sequence.sql`) :
+
 - **Objet créé** : Séquence PostgreSQL `reservation_reference_seq`
 - **Paramètres** : `START WITH 1 INCREMENT BY 1 NO MINVALUE NO MAXVALUE CACHE 1`
 - **Garanties** : Idempotente (`CREATE SEQUENCE IF NOT EXISTS`), transactionnelle atomique (`BEGIN ... COMMIT`), aucune altération de table existante.
@@ -170,6 +177,7 @@ Pour toute modification ultérieure du schéma (ajout de colonnes, nouvelles tab
 - **Validation** : Intégrité validée via `npm run test:integrity` (8/8 contraintes validées sans régression).
 
 ### Détails de la Migration 004 (`004_add_invoice_reference_sequence.sql`) :
+
 - **Objet créé** : Séquence PostgreSQL `invoice_reference_seq`
 - **Paramètres** : `START WITH 1 INCREMENT BY 1 NO MINVALUE NO MAXVALUE CACHE 1`
 - **Garanties** : Idempotente (`CREATE SEQUENCE IF NOT EXISTS`), transactionnelle atomique (`BEGIN ... COMMIT`), aucune altération de table existante.
@@ -177,6 +185,7 @@ Pour toute modification ultérieure du schéma (ajout de colonnes, nouvelles tab
 - **Validation** : Intégrité validée via `npm run test:integrity` (8/8 contraintes validées sans régression).
 
 ### Détails de la Migration 005 (`005_add_billing_payment_config.sql`) :
+
 - **Objets créés & modifiés** :
   1. **Table `invoice_template_config`** : Singleton (`id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1)`) contenant les mentions légales et coordonnées obligatoires (`nom_entite`, `adresse_ligne1`, `code_postal`, `ville`, `siret` 14 car.), ainsi que les champs optionnels (`adresse_ligne2`, `email_contact`, `telephone_contact`, `iban_masque`, `mentions_legales_pied_page`, `logo_document_id` FK documents) et `updated_at`.
   2. **Table `payment_providers`** : Catalogue multi-lignes des prestataires de paiement (`id UUID PK`, `code VARCHAR UNIQUE`, `libelle VARCHAR`, `actif BOOLEAN DEFAULT FALSE`, `configuration JSONB`, `created_at`, `updated_at`).
@@ -191,12 +200,10 @@ Pour toute modification ultérieure du schéma (ajout de colonnes, nouvelles tab
 - **Validation** : Intégrité validée via `npm run test:integrity` (8/8 contraintes validées sans régression).
 
 ### Détails de la Migration 006 (`006_add_validation_formelle_method.sql`) :
+
 - **Table cible** : `signatures`
 - **Contrainte modifiée** : `signatures_methode_signature_check`
 - **Évolution** : Suppression puis recréation à l'identique de la contrainte CHECK afin d'ajouter `'VALIDATION_FORMELLE'` à la liste autorisée : `CHECK (methode_signature IN ('ELECTRONIQUE_OTP', 'TRACE_MANUSCRIT', 'CERTIFICAT', 'VALIDATION_FORMELLE'))`.
 - **Usage métier** : Permet la traçabilité des validations formelles par double clic horodaté sans obliger au recours à un certificat qualifié ou OTP.
 - **Garanties** : Idempotente (`DROP CONSTRAINT IF EXISTS` puis `ADD CONSTRAINT`), transactionnelle atomique (`BEGIN ... COMMIT`), conservation stricte du nom original de la contrainte (`signatures_methode_signature_check`), aucune modification de colonne, de table tierce ou de données préexistantes.
 - **Validation** : Intégrité validée via `npm run test:integrity` (8/8 contraintes validées sans régression).
-
-
-

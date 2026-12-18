@@ -56,8 +56,16 @@ export const createEquipmentSchema = z
       .int('La quantité en stock doit être un entier')
       .min(0, 'La quantité en stock doit être positive ou nulle')
       .optional(),
-    default_room_id: z.string().uuid('Identifiant de salle par défaut invalide').optional().nullable(),
-    defaultRoomId: z.string().uuid('Identifiant de salle par défaut invalide').optional().nullable(),
+    default_room_id: z
+      .string()
+      .uuid('Identifiant de salle par défaut invalide')
+      .optional()
+      .nullable(),
+    defaultRoomId: z
+      .string()
+      .uuid('Identifiant de salle par défaut invalide')
+      .optional()
+      .nullable(),
     caution_unitaire_centimes: z.coerce
       .number()
       .int('La caution doit être un montant entier en centimes')
@@ -71,7 +79,7 @@ export const createEquipmentSchema = z
       .optional(),
     actif: z.boolean().default(true).optional(),
   })
-  .transform((data) => {
+  .transform(data => {
     const quantite = data.quantite_stock ?? data.quantiteStock;
     if (quantite === undefined) {
       throw new z.ZodError([
@@ -90,7 +98,8 @@ export const createEquipmentSchema = z
       categorie: data.categorie,
       quantite_stock: quantite,
       default_room_id: data.default_room_id ?? data.defaultRoomId ?? null,
-      caution_unitaire_centimes: data.caution_unitaire_centimes ?? data.cautionUnitaireCentimes ?? 0,
+      caution_unitaire_centimes:
+        data.caution_unitaire_centimes ?? data.cautionUnitaireCentimes ?? 0,
       actif: data.actif ?? true,
     };
   });
@@ -125,7 +134,7 @@ export const updateEquipmentSchema = z
       .optional(),
     actif: z.boolean().optional(),
   })
-  .transform((data) => {
+  .transform(data => {
     const result: Record<string, unknown> = {};
 
     if (data.code !== undefined) result.code = data.code;
@@ -138,8 +147,12 @@ export const updateEquipmentSchema = z
     if (data.default_room_id !== undefined || data.defaultRoomId !== undefined) {
       result.default_room_id = data.default_room_id ?? data.defaultRoomId;
     }
-    if (data.caution_unitaire_centimes !== undefined || data.cautionUnitaireCentimes !== undefined) {
-      result.caution_unitaire_centimes = data.caution_unitaire_centimes ?? data.cautionUnitaireCentimes;
+    if (
+      data.caution_unitaire_centimes !== undefined ||
+      data.cautionUnitaireCentimes !== undefined
+    ) {
+      result.caution_unitaire_centimes =
+        data.caution_unitaire_centimes ?? data.cautionUnitaireCentimes;
     }
     if (data.actif !== undefined) result.actif = data.actif;
 
@@ -148,21 +161,21 @@ export const updateEquipmentSchema = z
 
 export const equipmentQuerySchema = z.object({
   activesUniquement: z
-    .preprocess((val) => {
+    .preprocess(val => {
       if (val === 'true' || val === true) return true;
       if (val === 'false' || val === false) return false;
       return undefined;
     }, z.boolean().optional())
     .optional(),
   actifOnly: z
-    .preprocess((val) => {
+    .preprocess(val => {
       if (val === 'true' || val === true) return true;
       if (val === 'false' || val === false) return false;
       return undefined;
     }, z.boolean().optional())
     .optional(),
   actif: z
-    .preprocess((val) => {
+    .preprocess(val => {
       if (val === 'true' || val === true) return true;
       if (val === 'false' || val === false) return false;
       return undefined;
@@ -192,7 +205,7 @@ export const createMaintenanceSchema = z
     dateFin: z.coerce.date().optional().nullable(),
     statut: z.enum(EQUIPMENT_MAINTENANCE_STATUSES).default('EN_COURS').optional(),
   })
-  .transform((data) => {
+  .transform(data => {
     const debut = data.date_debut ?? data.dateDebut ?? new Date();
     const fin = data.date_fin ?? data.dateFin ?? null;
 
@@ -217,7 +230,11 @@ export const createMaintenanceSchema = z
 
 export const updateMaintenanceSchema = z
   .object({
-    quantite: z.coerce.number().int().positive('La quantité immobilisée doit être strictement positive').optional(),
+    quantite: z.coerce
+      .number()
+      .int()
+      .positive('La quantité immobilisée doit être strictement positive')
+      .optional(),
     motif: z.string().min(1).max(1000).trim().optional(),
     date_debut: z.coerce.date().optional(),
     dateDebut: z.coerce.date().optional(),
@@ -225,7 +242,7 @@ export const updateMaintenanceSchema = z
     dateFin: z.coerce.date().optional().nullable(),
     statut: z.enum(EQUIPMENT_MAINTENANCE_STATUSES).optional(),
   })
-  .transform((data) => {
+  .transform(data => {
     const result: Record<string, unknown> = {};
 
     if (data.quantite !== undefined) result.quantite = data.quantite;
@@ -248,7 +265,7 @@ export const closeMaintenanceSchema = z
     dateFin: z.coerce.date().optional(),
     motif: z.string().max(1000).trim().optional(),
   })
-  .transform((data) => ({
+  .transform(data => ({
     statut: data.statut ?? ('RESOLUE' as const),
     date_fin: data.date_fin ?? data.dateFin ?? new Date(),
     motif: data.motif,

@@ -39,9 +39,7 @@ export function Switch({
             </label>
           )}
           {description && (
-            <p className="text-xs text-slate-500 mt-0.5 leading-normal">
-              {description}
-            </p>
+            <p className="text-xs text-slate-500 mt-0.5 leading-normal">{description}</p>
           )}
         </div>
       )}

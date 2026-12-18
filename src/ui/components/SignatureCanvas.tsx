@@ -38,7 +38,7 @@ export const SignatureCanvas = forwardRef<SignatureCanvasRef, SignatureCanvasPro
       height = 180,
       className = '',
     },
-    ref
+    ref,
   ) => {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -137,11 +137,11 @@ export const SignatureCanvas = forwardRef<SignatureCanvasRef, SignatureCanvasPro
         getStrokeCount: () => strokesCountRef.current,
         getPointCount: () => pointsCountRef.current,
       }),
-      [clear, hasStrokes, isValidSignature]
+      [clear, hasStrokes, isValidSignature],
     );
 
     const getCanvasCoordinates = (
-      e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+      e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>,
     ): { x: number; y: number } | null => {
       const canvas = canvasRef.current;
       if (!canvas) return null;
@@ -170,7 +170,7 @@ export const SignatureCanvas = forwardRef<SignatureCanvasRef, SignatureCanvasPro
     };
 
     const startDrawing = (
-      e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+      e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>,
     ) => {
       if (disabled) return;
       if ('button' in e && e.button !== 0) return; // Uniquement clic gauche
@@ -199,9 +199,7 @@ export const SignatureCanvas = forwardRef<SignatureCanvasRef, SignatureCanvasPro
       onStrokeChange?.(true);
     };
 
-    const draw = (
-      e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
-    ) => {
+    const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
       if (!isDrawingRef.current || disabled) return;
 
       const coords = getCanvasCoordinates(e);
@@ -314,7 +312,7 @@ export const SignatureCanvas = forwardRef<SignatureCanvasRef, SignatureCanvasPro
         </div>
       </div>
     );
-  }
+  },
 );
 
 SignatureCanvas.displayName = 'SignatureCanvas';

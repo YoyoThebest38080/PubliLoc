@@ -54,18 +54,15 @@ export const stripeConfigSchema = z
     publishableKey: z
       .string({ error: 'La clé publiable Stripe est requise' })
       .min(1, 'La clé publiable Stripe est requise')
-      .refine(
-        (val) => val.startsWith('pk_test_') || val.startsWith('pk_live_'),
-        {
-          message: 'La clé publiable Stripe doit débuter par "pk_test_" ou "pk_live_"',
-        }
-      )
+      .refine(val => val.startsWith('pk_test_') || val.startsWith('pk_live_'), {
+        message: 'La clé publiable Stripe doit débuter par "pk_test_" ou "pk_live_"',
+      })
       .trim(),
     secretKey: z
       .string({ error: 'La clé secrète Stripe est requise' })
       .min(1, 'La clé secrète Stripe est requise')
       .refine(
-        (val) =>
+        val =>
           val === SENSITIVE_MASK ||
           isEncrypted(val) ||
           val.startsWith('sk_test_') ||
@@ -74,18 +71,15 @@ export const stripeConfigSchema = z
           val.startsWith('rk_live_'),
         {
           message: 'La clé secrète Stripe doit débuter par "sk_test_" ou "sk_live_"',
-        }
+        },
       )
       .trim(),
     webhookSecret: z
       .string({ error: 'Le secret de signature de webhook Stripe est requis' })
       .min(1, 'Le secret de signature de webhook Stripe est requis')
-      .refine(
-        (val) => val === SENSITIVE_MASK || isEncrypted(val) || val.startsWith('whsec_'),
-        {
-          message: 'Le secret de signature Stripe doit débuter par "whsec_"',
-        }
-      )
+      .refine(val => val === SENSITIVE_MASK || isEncrypted(val) || val.startsWith('whsec_'), {
+        message: 'Le secret de signature Stripe doit débuter par "whsec_"',
+      })
       .trim(),
   })
   .strict();
@@ -105,14 +99,14 @@ export const payplugConfigSchema = z
       .string({ error: 'La clé secrète Payplug est requise' })
       .min(1, 'La clé secrète Payplug est requise')
       .refine(
-        (val) =>
+        val =>
           val === SENSITIVE_MASK ||
           isEncrypted(val) ||
           val.startsWith('sk_test_') ||
           val.startsWith('sk_live_'),
         {
           message: 'La clé secrète Payplug doit débuter par "sk_test_" ou "sk_live_"',
-        }
+        },
       )
       .trim(),
     notificationUrl: z
@@ -164,14 +158,14 @@ export const mollieConfigSchema = z
       .string({ error: 'La clé API Mollie est requise' })
       .min(1, 'La clé API Mollie est requise')
       .refine(
-        (val) =>
+        val =>
           val === SENSITIVE_MASK ||
           isEncrypted(val) ||
           val.startsWith('test_') ||
           val.startsWith('live_'),
         {
           message: 'La clé API Mollie doit débuter par "test_" ou "live_"',
-        }
+        },
       )
       .trim(),
     webhookUrl: z
@@ -202,21 +196,18 @@ export const payfipConfigSchema = z
   })
   .strict()
   .refine(
-    (data) =>
+    data =>
       (typeof data.numcli === 'string' && data.numcli.length > 0) ||
       (typeof data.identifiantClient === 'string' && data.identifiantClient.length > 0),
     {
       message: 'Le numéro client PayFiP (numcli ou identifiantClient) est requis',
       path: ['numcli'],
-    }
+    },
   )
-  .refine(
-    (data) => data.mode !== undefined || data.modeTest !== undefined,
-    {
-      message: 'Le mode PayFiP (TEST/PRODUCTION ou modeTest) est requis',
-      path: ['mode'],
-    }
-  );
+  .refine(data => data.mode !== undefined || data.modeTest !== undefined, {
+    message: 'Le mode PayFiP (TEST/PRODUCTION ou modeTest) est requis',
+    path: ['mode'],
+  });
 
 export type PayfipConfig = z.infer<typeof payfipConfigSchema>;
 
@@ -282,7 +273,7 @@ export function getProviderConfigSchema(code: string): z.ZodTypeAny | null {
  */
 export function validateProviderConfiguration(
   code: string,
-  config: unknown
+  config: unknown,
 ): { success: true; data: Record<string, unknown> } | { success: false; issues: z.ZodIssue[] } {
   const schema = getProviderConfigSchema(code);
   if (!schema) {
@@ -316,9 +307,7 @@ export function validateProviderConfiguration(
  */
 export const updatePaymentProviderSchema = z
   .object({
-    actif: z
-      .boolean({ error: 'Le champ actif doit être un booléen' })
-      .optional(),
+    actif: z.boolean({ error: 'Le champ actif doit être un booléen' }).optional(),
 
     configuration: z
       .record(z.string(), z.unknown(), {
@@ -327,12 +316,9 @@ export const updatePaymentProviderSchema = z
       .optional(),
   })
   .strict()
-  .refine(
-    (data) => data.actif !== undefined || data.configuration !== undefined,
-    {
-      message: 'Au moins un champ modifiable (actif ou configuration) doit être fourni',
-    }
-  );
+  .refine(data => data.actif !== undefined || data.configuration !== undefined, {
+    message: 'Au moins un champ modifiable (actif ou configuration) doit être fourni',
+  });
 
 export type UpdatePaymentProviderInputValidated = z.infer<typeof updatePaymentProviderSchema>;
 

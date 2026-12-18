@@ -11,11 +11,7 @@
  */
 
 import { z } from 'zod';
-import {
-  PAYMENT_TYPES,
-  PAYMENT_METHODS,
-  PAYMENT_STATUSES,
-} from './payments.types';
+import { PAYMENT_TYPES, PAYMENT_METHODS, PAYMENT_STATUSES } from './payments.types';
 
 export const paymentTypeSchema = z.enum([
   PAYMENT_TYPES.ACOMPTE,
@@ -42,8 +38,8 @@ export const paymentStatusSchema = z.enum([
 /**
  * Schéma de création d'un paiement
  */
-export const createPaymentSchema = z
-  .preprocess((val: any) => {
+export const createPaymentSchema = z.preprocess(
+  (val: any) => {
     if (!val || typeof val !== 'object') return val;
     return {
       invoiceId: val.invoiceId ?? val.invoice_id,
@@ -54,7 +50,8 @@ export const createPaymentSchema = z
       datePaiement: val.datePaiement ?? val.date_paiement,
       statut: val.statut ?? PAYMENT_STATUSES.VALIDE,
     };
-  }, z.object({
+  },
+  z.object({
     invoiceId: z.string().uuid("L'identifiant de la facture doit être un UUID valide"),
     type: paymentTypeSchema,
     moyenPaiement: paymentMethodSchema,
@@ -70,25 +67,28 @@ export const createPaymentSchema = z
     datePaiement: z
       .string()
       .optional()
-      .refine(
-        (val) => !val || !isNaN(Date.parse(val)),
-        { message: 'La date de paiement doit être une date valide' }
-      ),
+      .refine(val => !val || !isNaN(Date.parse(val)), {
+        message: 'La date de paiement doit être une date valide',
+      }),
     statut: paymentStatusSchema.optional().default(PAYMENT_STATUSES.VALIDE),
-  }));
+  }),
+);
 
 /**
  * Schéma de filtrage des paiements
  */
-export const paymentQuerySchema = z.preprocess((val: any) => {
-  if (!val || typeof val !== 'object') return val;
-  return {
-    invoiceId: val.invoiceId ?? val.invoice_id,
-    statut: val.statut,
-    type: val.type,
-  };
-}, z.object({
-  invoiceId: z.string().uuid("L'identifiant de la facture doit être un UUID valide").optional(),
-  statut: paymentStatusSchema.optional(),
-  type: paymentTypeSchema.optional(),
-}));
+export const paymentQuerySchema = z.preprocess(
+  (val: any) => {
+    if (!val || typeof val !== 'object') return val;
+    return {
+      invoiceId: val.invoiceId ?? val.invoice_id,
+      statut: val.statut,
+      type: val.type,
+    };
+  },
+  z.object({
+    invoiceId: z.string().uuid("L'identifiant de la facture doit être un UUID valide").optional(),
+    statut: paymentStatusSchema.optional(),
+    type: paymentTypeSchema.optional(),
+  }),
+);

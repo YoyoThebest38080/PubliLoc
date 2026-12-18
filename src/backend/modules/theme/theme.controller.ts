@@ -135,7 +135,7 @@ export class ThemeController {
           data: result,
           message: 'Thème personnalisé créé avec succès',
         },
-        { status: 201 }
+        { status: 201 },
       );
 
       return withCorrelationHeader(response, correlationId);

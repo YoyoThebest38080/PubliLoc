@@ -21,10 +21,7 @@ import {
   etatDesLieuxQuerySchema,
 } from './etats-des-lieux.schemas';
 import { requireAuth, requireGestionnaire } from '../../middlewares/auth.middleware';
-import {
-  validateRequestBody,
-  validateQueryParams,
-} from '../../middlewares/validation.middleware';
+import { validateRequestBody, validateQueryParams } from '../../middlewares/validation.middleware';
 import { ValidationError } from '../../errors/app-error';
 import {
   getOrCreateCorrelationId,
@@ -59,7 +56,7 @@ export class EtatsDesLieuxController {
           success: true,
           data: etatDesLieux,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -67,7 +64,7 @@ export class EtatsDesLieuxController {
       return handleControllerError(
         error,
         correlationId,
-        'EtatsDesLieuxController.createEtatDesLieux'
+        'EtatsDesLieuxController.createEtatDesLieux',
       );
     }
   }
@@ -93,7 +90,7 @@ export class EtatsDesLieuxController {
             reservation_id: reservationId,
             type: filters.type,
           },
-          user
+          user,
         );
       }
 
@@ -110,7 +107,7 @@ export class EtatsDesLieuxController {
       return handleControllerError(
         error,
         correlationId,
-        'EtatsDesLieuxController.getEtatsDesLieux'
+        'EtatsDesLieuxController.getEtatsDesLieux',
       );
     }
   }
@@ -143,7 +140,7 @@ export class EtatsDesLieuxController {
       return handleControllerError(
         error,
         correlationId,
-        'EtatsDesLieuxController.getEtatDesLieuxById'
+        'EtatsDesLieuxController.getEtatDesLieuxById',
       );
     }
   }
@@ -177,7 +174,7 @@ export class EtatsDesLieuxController {
       return handleControllerError(
         error,
         correlationId,
-        'EtatsDesLieuxController.updateEtatDesLieux'
+        'EtatsDesLieuxController.updateEtatDesLieux',
       );
     }
   }
@@ -203,12 +200,12 @@ export class EtatsDesLieuxController {
       const documentIds: string[] = Array.isArray(body.document_ids)
         ? body.document_ids
         : body.document_id
-        ? [body.document_id]
-        : [];
+          ? [body.document_id]
+          : [];
 
       if (documentIds.length === 0) {
         throw new ValidationError(
-          'Au moins un identifiant de document (document_id ou document_ids) est requis.'
+          'Au moins un identifiant de document (document_id ou document_ids) est requis.',
         );
       }
 
@@ -221,11 +218,7 @@ export class EtatsDesLieuxController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'EtatsDesLieuxController.attachPhotos'
-      );
+      return handleControllerError(error, correlationId, 'EtatsDesLieuxController.attachPhotos');
     }
   }
 }

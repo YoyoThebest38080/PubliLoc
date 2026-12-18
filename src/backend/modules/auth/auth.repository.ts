@@ -45,12 +45,12 @@ export interface IAuthRepository {
   enableMfa?(
     userId: string,
     encryptedSecret: string,
-    backupCodes: Array<{ code_hash: string; used_at: string | null }>
+    backupCodes: Array<{ code_hash: string; used_at: string | null }>,
   ): Promise<void>;
   disableMfa?(userId: string): Promise<void>;
   updateBackupCodes?(
     userId: string,
-    backupCodes: Array<{ code_hash: string; used_at: string | null }>
+    backupCodes: Array<{ code_hash: string; used_at: string | null }>,
   ): Promise<void>;
 }
 
@@ -59,10 +59,9 @@ export class AuthRepository implements IAuthRepository {
    * Recherche un utilisateur par son email normalisé (avec son profil si existant)
    */
   async findByEmail(email: string): Promise<UserWithProfile | null> {
-    const userRes = await query<UserEntity>(
-      'SELECT * FROM users WHERE email = $1 LIMIT 1',
-      [email.toLowerCase().trim()]
-    );
+    const userRes = await query<UserEntity>('SELECT * FROM users WHERE email = $1 LIMIT 1', [
+      email.toLowerCase().trim(),
+    ]);
 
     if (userRes.rows.length === 0) {
       return null;
@@ -71,7 +70,7 @@ export class AuthRepository implements IAuthRepository {
     const user = userRes.rows[0];
     const profileRes = await query<UserProfileEntity>(
       'SELECT * FROM user_profiles WHERE user_id = $1 LIMIT 1',
-      [user.id]
+      [user.id],
     );
 
     return {
@@ -84,10 +83,7 @@ export class AuthRepository implements IAuthRepository {
    * Recherche un utilisateur par son identifiant unique UUID
    */
   async findById(id: string): Promise<UserWithProfile | null> {
-    const userRes = await query<UserEntity>(
-      'SELECT * FROM users WHERE id = $1 LIMIT 1',
-      [id]
-    );
+    const userRes = await query<UserEntity>('SELECT * FROM users WHERE id = $1 LIMIT 1', [id]);
 
     if (userRes.rows.length === 0) {
       return null;
@@ -96,7 +92,7 @@ export class AuthRepository implements IAuthRepository {
     const user = userRes.rows[0];
     const profileRes = await query<UserProfileEntity>(
       'SELECT * FROM user_profiles WHERE user_id = $1 LIMIT 1',
-      [user.id]
+      [user.id],
     );
 
     return {
@@ -194,10 +190,7 @@ export class AuthRepository implements IAuthRepository {
    * Met à jour la date de dernière connexion de l'utilisateur
    */
   async updateLastLogin(userId: string): Promise<void> {
-    await query(
-      'UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = $1',
-      [userId]
-    );
+    await query('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = $1', [userId]);
   }
 
   /**
@@ -211,7 +204,7 @@ export class AuthRepository implements IAuthRepository {
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $2
        RETURNING *;`,
-      [newPasswordHash, userId]
+      [newPasswordHash, userId],
     );
 
     if (userRes.rows.length === 0) {
@@ -221,7 +214,7 @@ export class AuthRepository implements IAuthRepository {
     const user = userRes.rows[0];
     const profileRes = await query<UserProfileEntity>(
       'SELECT * FROM user_profiles WHERE user_id = $1 LIMIT 1',
-      [user.id]
+      [user.id],
     );
 
     return {
@@ -234,10 +227,7 @@ export class AuthRepository implements IAuthRepository {
    * Vérifie qu'un rôle existe bien dans la table `roles`
    */
   async roleExists(roleId: string): Promise<boolean> {
-    const res = await query(
-      'SELECT 1 FROM roles WHERE id = $1 LIMIT 1',
-      [roleId]
-    );
+    const res = await query('SELECT 1 FROM roles WHERE id = $1 LIMIT 1', [roleId]);
     return res.rows.length > 0;
   }
 
@@ -247,7 +237,7 @@ export class AuthRepository implements IAuthRepository {
   async enableMfa(
     userId: string,
     encryptedSecret: string,
-    backupCodes: Array<{ code_hash: string; used_at: string | null }>
+    backupCodes: Array<{ code_hash: string; used_at: string | null }>,
   ): Promise<void> {
     await query(
       `UPDATE users
@@ -257,7 +247,7 @@ export class AuthRepository implements IAuthRepository {
            mfa_enrolled_at = CURRENT_TIMESTAMP,
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $3;`,
-      [encryptedSecret, JSON.stringify(backupCodes), userId]
+      [encryptedSecret, JSON.stringify(backupCodes), userId],
     );
   }
 
@@ -273,7 +263,7 @@ export class AuthRepository implements IAuthRepository {
            mfa_enrolled_at = NULL,
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $1;`,
-      [userId]
+      [userId],
     );
   }
 
@@ -282,14 +272,14 @@ export class AuthRepository implements IAuthRepository {
    */
   async updateBackupCodes(
     userId: string,
-    backupCodes: Array<{ code_hash: string; used_at: string | null }>
+    backupCodes: Array<{ code_hash: string; used_at: string | null }>,
   ): Promise<void> {
     await query(
       `UPDATE users
        SET mfa_backup_codes = $1,
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $2;`,
-      [JSON.stringify(backupCodes), userId]
+      [JSON.stringify(backupCodes), userId],
     );
   }
 }

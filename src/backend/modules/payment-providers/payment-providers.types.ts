@@ -7,11 +7,7 @@
  * =============================================================================
  */
 
-import {
-  decryptSecret,
-  encryptSecret,
-  isEncrypted,
-} from '../../utils/encryption';
+import { decryptSecret, encryptSecret, isEncrypted } from '../../utils/encryption';
 
 /**
  * Valeur de masquage utilisée pour protéger les secrets en lecture
@@ -73,7 +69,7 @@ export interface UpdatePaymentProviderInput {
  */
 export function findPreEncryptedSensitiveInputs(
   code: string,
-  config: Record<string, unknown>
+  config: Record<string, unknown>,
 ): string[] {
   const sensitiveKeys = SENSITIVE_FIELDS_BY_PROVIDER[code] || [];
   const flagged: string[] = [];
@@ -90,7 +86,7 @@ export function findPreEncryptedSensitiveInputs(
  */
 export function hasUnencryptedSensitiveFields(
   code: string,
-  config: Record<string, unknown>
+  config: Record<string, unknown>,
 ): boolean {
   const sensitiveKeys = SENSITIVE_FIELDS_BY_PROVIDER[code] || [];
   for (const key of sensitiveKeys) {
@@ -111,7 +107,7 @@ export function hasUnencryptedSensitiveFields(
 export function encryptSensitiveConfiguration(
   code: string,
   config: Record<string, unknown>,
-  keyOverride?: string | Buffer
+  keyOverride?: string | Buffer,
 ): Record<string, unknown> {
   const sensitiveKeys = SENSITIVE_FIELDS_BY_PROVIDER[code] || [];
   const encrypted: Record<string, unknown> = { ...(config || {}) };
@@ -132,7 +128,7 @@ export function encryptSensitiveConfiguration(
 export function decryptSensitiveConfiguration(
   code: string,
   config: Record<string, unknown>,
-  keyOverride?: string | Buffer
+  keyOverride?: string | Buffer,
 ): Record<string, unknown> {
   const sensitiveKeys = SENSITIVE_FIELDS_BY_PROVIDER[code] || [];
   const decrypted: Record<string, unknown> = { ...(config || {}) };
@@ -150,7 +146,7 @@ export function decryptSensitiveConfiguration(
  */
 export function maskSensitiveConfiguration(
   code: string,
-  config: Record<string, unknown>
+  config: Record<string, unknown>,
 ): Record<string, unknown> {
   const sensitiveKeys = SENSITIVE_FIELDS_BY_PROVIDER[code] || [];
   const masked: Record<string, unknown> = { ...(config || {}) };
@@ -168,7 +164,7 @@ export function maskSensitiveConfiguration(
 export function restoreSensitiveConfiguration(
   code: string,
   incomingConfig: Record<string, unknown>,
-  existingConfig: Record<string, unknown>
+  existingConfig: Record<string, unknown>,
 ): Record<string, unknown> {
   const sensitiveKeys = SENSITIVE_FIELDS_BY_PROVIDER[code] || [];
   const restored: Record<string, unknown> = { ...(incomingConfig || {}) };

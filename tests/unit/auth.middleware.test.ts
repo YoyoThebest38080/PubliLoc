@@ -23,7 +23,10 @@ import { authService } from '../../src/backend/modules/auth/auth.service';
 import { ForbiddenError, UnauthorizedError } from '../../src/backend/errors/app-error';
 
 describe('Auth Middleware & RBAC Unit Tests', () => {
-  const generateTestToken = (role: 'CITOYEN' | 'GESTIONNAIRE' | 'ADMINISTRATEUR', statut: 'ACTIF' | 'SUSPENDU' = 'ACTIF') => {
+  const generateTestToken = (
+    role: 'CITOYEN' | 'GESTIONNAIRE' | 'ADMINISTRATEUR',
+    statut: 'ACTIF' | 'SUSPENDU' = 'ACTIF',
+  ) => {
     return authService.generateToken({
       sub: 'test-user-id-123',
       email: `${role.toLowerCase()}@publiloc.fr`,
@@ -73,7 +76,7 @@ describe('Auth Middleware & RBAC Unit Tests', () => {
           assert.ok(err instanceof UnauthorizedError);
           assert.strictEqual(err.statusCode, 401);
           return true;
-        }
+        },
       );
     });
 
@@ -91,7 +94,7 @@ describe('Auth Middleware & RBAC Unit Tests', () => {
           assert.ok(err instanceof ForbiddenError);
           assert.strictEqual(err.statusCode, 403);
           return true;
-        }
+        },
       );
     });
 
@@ -133,7 +136,7 @@ describe('Auth Middleware & RBAC Unit Tests', () => {
           assert.ok(err instanceof ForbiddenError);
           assert.strictEqual(err.statusCode, 403);
           return true;
-        }
+        },
       );
     });
 
@@ -149,7 +152,7 @@ describe('Auth Middleware & RBAC Unit Tests', () => {
           assert.ok(err instanceof ForbiddenError);
           assert.strictEqual(err.statusCode, 403);
           return true;
-        }
+        },
       );
     });
 
@@ -175,7 +178,7 @@ describe('Auth Middleware & RBAC Unit Tests', () => {
           assert.ok(err instanceof ForbiddenError);
           assert.strictEqual(err.statusCode, 403);
           return true;
-        }
+        },
       );
     });
 
@@ -207,7 +210,9 @@ describe('Auth Middleware & RBAC Unit Tests', () => {
   });
 
   describe('Scope Restriction (must_change_password)', () => {
-    const generateLimitedToken = (role: 'CITOYEN' | 'GESTIONNAIRE' | 'ADMINISTRATEUR' = 'GESTIONNAIRE') => {
+    const generateLimitedToken = (
+      role: 'CITOYEN' | 'GESTIONNAIRE' | 'ADMINISTRATEUR' = 'GESTIONNAIRE',
+    ) => {
       return authService.generateToken({
         sub: 'limited-user-123',
         email: `${role.toLowerCase()}@publiloc.fr`,
@@ -232,7 +237,7 @@ describe('Auth Middleware & RBAC Unit Tests', () => {
           assert.match(err.message, /Changement de mot de passe obligatoire/i);
           assert.match(err.message, /\/api\/auth\/change-password/i);
           return true;
-        }
+        },
       );
     });
 
@@ -248,7 +253,7 @@ describe('Auth Middleware & RBAC Unit Tests', () => {
           assert.ok(err instanceof ForbiddenError);
           assert.strictEqual(err.statusCode, 403);
           return true;
-        }
+        },
       );
 
       assert.throws(
@@ -257,7 +262,7 @@ describe('Auth Middleware & RBAC Unit Tests', () => {
           assert.ok(err instanceof ForbiddenError);
           assert.strictEqual(err.statusCode, 403);
           return true;
-        }
+        },
       );
 
       assert.throws(
@@ -266,7 +271,7 @@ describe('Auth Middleware & RBAC Unit Tests', () => {
           assert.ok(err instanceof ForbiddenError);
           assert.strictEqual(err.statusCode, 403);
           return true;
-        }
+        },
       );
     });
 

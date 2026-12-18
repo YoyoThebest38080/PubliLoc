@@ -96,7 +96,7 @@ function isLocalhostUrl(url: URL): boolean {
 }
 
 export function validateProdEnv(
-  envMap: Record<string, string | undefined> = process.env
+  envMap: Record<string, string | undefined> = process.env,
 ): ProdEnvCheckResult {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -126,7 +126,7 @@ export function validateProdEnv(
   if (!rawAppUrl) {
     errors.push('APP_URL (ou NEXT_PUBLIC_APP_URL) : obligatoire en production.');
   } else if (isKnownPlaceholder(rawAppUrl)) {
-    errors.push('APP_URL : valeur d\'exemple (.env.example) refusée en production.');
+    errors.push("APP_URL : valeur d'exemple (.env.example) refusée en production.");
   } else {
     try {
       const parsedUrl = new URL(rawAppUrl);
@@ -134,10 +134,12 @@ export function validateProdEnv(
         errors.push('APP_URL : le schéma HTTPS est obligatoire en production.');
       }
       if (isLocalhostUrl(parsedUrl)) {
-        errors.push('APP_URL : les adresses locales (localhost / 127.0.0.1) sont interdites en production.');
+        errors.push(
+          'APP_URL : les adresses locales (localhost / 127.0.0.1) sont interdites en production.',
+        );
       }
     } catch {
-      errors.push('APP_URL : format d\'URL invalide.');
+      errors.push("APP_URL : format d'URL invalide.");
     }
   }
 
@@ -166,7 +168,7 @@ export function validateProdEnv(
   if (!pgPassword) {
     errors.push('PGPASSWORD (ou SQL_PASSWORD) : obligatoire en production.');
   } else if (isKnownPlaceholder(pgPassword)) {
-    errors.push('PGPASSWORD : mot de passe par défaut ou d\'exemple refusé en production.');
+    errors.push("PGPASSWORD : mot de passe par défaut ou d'exemple refusé en production.");
   } else if (pgPassword.length < 12) {
     errors.push('PGPASSWORD : longueur insuffisante (minimum 12 caractères requis en production).');
   }
@@ -174,7 +176,9 @@ export function validateProdEnv(
   const isUnixSocket = pgHost.startsWith('/');
   const pgSsl = (envMap.PGSSL || '').trim().toLowerCase();
   if (!isUnixSocket && pgSsl !== 'true' && pgSsl !== '1') {
-    errors.push('PGSSL : doit être activé ("true" ou "1") pour toute connexion TCP PostgreSQL en production.');
+    errors.push(
+      'PGSSL : doit être activé ("true" ou "1") pour toute connexion TCP PostgreSQL en production.',
+    );
   }
 
   // 4. JWT_SECRET
@@ -182,7 +186,7 @@ export function validateProdEnv(
   if (!jwtSecret) {
     errors.push('JWT_SECRET : obligatoire en production.');
   } else if (isKnownPlaceholder(jwtSecret)) {
-    errors.push('JWT_SECRET : valeur d\'exemple ou triviale refusée en production.');
+    errors.push("JWT_SECRET : valeur d'exemple ou triviale refusée en production.");
   } else if (jwtSecret.length < 32) {
     errors.push('JWT_SECRET : doit comporter au moins 32 caractères.');
   }
@@ -192,10 +196,10 @@ export function validateProdEnv(
   if (!encryptionKey) {
     errors.push('APP_ENCRYPTION_KEY : obligatoire en production.');
   } else if (isKnownPlaceholder(encryptionKey)) {
-    errors.push('APP_ENCRYPTION_KEY : valeur d\'exemple ou triviale refusée en production.');
+    errors.push("APP_ENCRYPTION_KEY : valeur d'exemple ou triviale refusée en production.");
   } else if (!isValidEncryptionKeyFormat(encryptionKey)) {
     errors.push(
-      'APP_ENCRYPTION_KEY : format invalide (32 octets requis : 64 caractères hexadécimaux, base64 de 32 octets ou 32 octets UTF-8).'
+      'APP_ENCRYPTION_KEY : format invalide (32 octets requis : 64 caractères hexadécimaux, base64 de 32 octets ou 32 octets UTF-8).',
     );
   }
 
@@ -204,7 +208,7 @@ export function validateProdEnv(
   if (!cronSecret) {
     errors.push('CRON_SECRET : obligatoire en production pour sécuriser /api/cron/*.');
   } else if (isKnownPlaceholder(cronSecret)) {
-    errors.push('CRON_SECRET : valeur d\'exemple ou triviale refusée en production.');
+    errors.push("CRON_SECRET : valeur d'exemple ou triviale refusée en production.");
   } else if (cronSecret.length < 24) {
     errors.push('CRON_SECRET : doit comporter au moins 24 caractères.');
   }
@@ -212,24 +216,32 @@ export function validateProdEnv(
   // 7. Stockage de documents
   const storageProvider = (envMap.STORAGE_PROVIDER || '').trim().toLowerCase();
   if (!storageProvider) {
-    errors.push('STORAGE_PROVIDER : doit être explicitement défini ("local" ou "gcs") en production.');
+    errors.push(
+      'STORAGE_PROVIDER : doit être explicitement défini ("local" ou "gcs") en production.',
+    );
   } else if (storageProvider === 'local') {
     checkedVars.push('LOCAL_STORAGE_DIR');
     const localDir = (envMap.LOCAL_STORAGE_DIR || '').trim();
     if (!localDir) {
       errors.push('LOCAL_STORAGE_DIR : obligatoire lorsque STORAGE_PROVIDER vaut "local".');
     } else if (!localDir.startsWith('/')) {
-      warnings.push('LOCAL_STORAGE_DIR : un chemin absolu vers un volume persistant est recommandé en production.');
+      warnings.push(
+        'LOCAL_STORAGE_DIR : un chemin absolu vers un volume persistant est recommandé en production.',
+      );
     }
   } else if (storageProvider === 'gcs') {
     checkedVars.push('GCS_BUCKET_NAME', 'GCS_PROJECT_ID');
     const bucketName = (envMap.GCS_BUCKET_NAME || '').trim();
     const projectId = (envMap.GCS_PROJECT_ID || '').trim();
     if (!bucketName || isKnownPlaceholder(bucketName)) {
-      errors.push('GCS_BUCKET_NAME : obligatoire (et non factice) lorsque STORAGE_PROVIDER vaut "gcs".');
+      errors.push(
+        'GCS_BUCKET_NAME : obligatoire (et non factice) lorsque STORAGE_PROVIDER vaut "gcs".',
+      );
     }
     if (!projectId || isKnownPlaceholder(projectId)) {
-      errors.push('GCS_PROJECT_ID : obligatoire (et non factice) lorsque STORAGE_PROVIDER vaut "gcs".');
+      errors.push(
+        'GCS_PROJECT_ID : obligatoire (et non factice) lorsque STORAGE_PROVIDER vaut "gcs".',
+      );
     }
   } else {
     errors.push('STORAGE_PROVIDER : valeur non supportée (attendu : "local" ou "gcs").');
@@ -266,7 +278,9 @@ export function validateProdEnv(
 
   if (envMap.GEMINI_API_KEY && isKnownPlaceholder(envMap.GEMINI_API_KEY)) {
     checkedVars.push('GEMINI_API_KEY');
-    errors.push('GEMINI_API_KEY : valeur d\'exemple (.env.example) refusée si la variable est définie.');
+    errors.push(
+      "GEMINI_API_KEY : valeur d'exemple (.env.example) refusée si la variable est définie.",
+    );
   }
 
   const enableQuickLogin = (envMap.ENABLE_QUICK_LOGIN || '').trim().toLowerCase();
@@ -288,11 +302,11 @@ export function formatProdEnvReport(result: ProdEnvCheckResult): string {
 
   if (result.valid) {
     lines.push(
-      `[OK] Contrôle de configuration production réussi (${result.checkedVars.length} variables vérifiées, aucun secret affiché).`
+      `[OK] Contrôle de configuration production réussi (${result.checkedVars.length} variables vérifiées, aucun secret affiché).`,
     );
   } else {
     lines.push(
-      `[ERREUR] Échec du contrôle de configuration production (${result.errors.length} anomalie(s)) :`
+      `[ERREUR] Échec du contrôle de configuration production (${result.errors.length} anomalie(s)) :`,
     );
     for (const err of result.errors) {
       lines.push(`  - ${err}`);

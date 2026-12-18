@@ -30,7 +30,9 @@ function sanitizeUuid(val?: string | null): string | null {
 export interface ITechnicalTasksRepository {
   create(data: CreateTechnicalTaskInput): Promise<TechnicalTaskEntity>;
   findById(id: string): Promise<TechnicalTaskWithDetails | null>;
-  findAll(options?: TechnicalTaskFilterOptions): Promise<{ tasks: TechnicalTaskWithDetails[]; total: number }>;
+  findAll(
+    options?: TechnicalTaskFilterOptions,
+  ): Promise<{ tasks: TechnicalTaskWithDetails[]; total: number }>;
   update(id: string, data: UpdateTechnicalTaskInput): Promise<TechnicalTaskEntity | null>;
   delete(id: string): Promise<boolean>;
   findExistingTask(criteria: {
@@ -205,7 +207,7 @@ export class TechnicalTasksRepository implements ITechnicalTasksRepository {
   }
 
   async findAll(
-    options: TechnicalTaskFilterOptions = {}
+    options: TechnicalTaskFilterOptions = {},
   ): Promise<{ tasks: TechnicalTaskWithDetails[]; total: number }> {
     const conditions: string[] = [];
     const params: any[] = [];
@@ -257,7 +259,9 @@ export class TechnicalTasksRepository implements ITechnicalTasksRepository {
     }
 
     if (options.search) {
-      conditions.push(`(t.titre ILIKE $${idx} OR t.description ILIKE $${idx} OR t.rapport ILIKE $${idx})`);
+      conditions.push(
+        `(t.titre ILIKE $${idx} OR t.description ILIKE $${idx} OR t.rapport ILIKE $${idx})`,
+      );
       params.push(`%${options.search}%`);
       idx++;
     }
@@ -308,7 +312,7 @@ export class TechnicalTasksRepository implements ITechnicalTasksRepository {
     `;
 
     const dataRes = await this.dbQuery(dataSql, dataParams);
-    const tasks = dataRes.rows.map((row) => this.mapRowToWithDetails(row));
+    const tasks = dataRes.rows.map(row => this.mapRowToWithDetails(row));
 
     return { tasks, total };
   }

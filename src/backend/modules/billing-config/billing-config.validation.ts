@@ -53,7 +53,7 @@ export const updateBillingConfigSchema = z
   })
   .strict()
   .refine(
-    (data) =>
+    data =>
       data.paiement_en_ligne_actif !== undefined ||
       data.paiementEnLigneActif !== undefined ||
       data.suivi_paiements_actif !== undefined ||
@@ -64,7 +64,7 @@ export const updateBillingConfigSchema = z
       data.pdpConfiguration !== undefined,
     {
       message: 'Au moins un champ de configuration doit être fourni pour la mise à jour',
-    }
+    },
   );
 
 export type UpdateBillingConfigValidated = z.infer<typeof updateBillingConfigSchema>;
@@ -80,7 +80,7 @@ export interface NormalizedBillingConfigUpdate {
  * Normalise l'objet validé vers les clés de la base de données (snake_case)
  */
 export function normalizeUpdateInput(
-  validated: UpdateBillingConfigValidated
+  validated: UpdateBillingConfigValidated,
 ): NormalizedBillingConfigUpdate {
   const normalized: NormalizedBillingConfigUpdate = {};
 

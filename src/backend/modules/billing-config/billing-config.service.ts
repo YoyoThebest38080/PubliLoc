@@ -15,19 +15,9 @@ import {
   mapEntityToDto,
   UpdateBillingConfigInput,
 } from './billing-config.types';
-import {
-  IBillingConfigRepository,
-  billingConfigRepository,
-} from './billing-config.repository';
-import {
-  updateBillingConfigSchema,
-  normalizeUpdateInput,
-} from './billing-config.validation';
-import {
-  BadRequestError,
-  NotFoundError,
-  ValidationError,
-} from '../../errors/app-error';
+import { IBillingConfigRepository, billingConfigRepository } from './billing-config.repository';
+import { updateBillingConfigSchema, normalizeUpdateInput } from './billing-config.validation';
+import { BadRequestError, NotFoundError, ValidationError } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 import { JwtUserPayload } from '../auth/auth.types';
 
@@ -42,9 +32,7 @@ export const BILLING_WARNING_NO_TRACKING =
   "Attention : Le paiement en ligne et le suivi manuel des paiements sont tous deux désactivés. Aucune traçabilité des paiements ne sera alors assurée par l'application.";
 
 export class BillingConfigService {
-  constructor(
-    private repository: IBillingConfigRepository = billingConfigRepository
-  ) {}
+  constructor(private repository: IBillingConfigRepository = billingConfigRepository) {}
 
   /**
    * Récupère la configuration actuelle des options de facturation et de paiement
@@ -58,7 +46,7 @@ export class BillingConfigService {
     const config = await this.repository.getConfig();
     if (!config) {
       throw new NotFoundError(
-        'Configuration communale introuvable. La ligne de configuration doit être initialisée (id = 1).'
+        'Configuration communale introuvable. La ligne de configuration doit être initialisée (id = 1).',
       );
     }
 
@@ -84,18 +72,18 @@ export class BillingConfigService {
    */
   async updateBillingConfig(
     rawInput: UpdateBillingConfigInput,
-    context?: BillingConfigContext
+    context?: BillingConfigContext,
   ): Promise<BillingConfigResult> {
     // 1. Validation syntaxique Zod
     const parseResult = updateBillingConfigSchema.safeParse(rawInput);
     if (!parseResult.success) {
-      const errorDetails = parseResult.error.issues.map((issue) => ({
+      const errorDetails = parseResult.error.issues.map(issue => ({
         path: issue.path.join('.'),
         message: issue.message,
       }));
       throw new ValidationError(
         'Erreur de validation lors de la mise à jour de la configuration de facturation',
-        errorDetails
+        errorDetails,
       );
     }
 
@@ -105,7 +93,7 @@ export class BillingConfigService {
     const existing = await this.repository.getConfig();
     if (!existing) {
       throw new NotFoundError(
-        'Configuration communale introuvable. La ligne de configuration doit être initialisée (id = 1).'
+        'Configuration communale introuvable. La ligne de configuration doit être initialisée (id = 1).',
       );
     }
 
@@ -129,7 +117,7 @@ export class BillingConfigService {
 
       if (isConfigEmpty) {
         throw new BadRequestError(
-          "L'activation de la facturation électronique est impossible avec une configuration PDP vide. Veuillez renseigner les paramètres requis avant activation."
+          "L'activation de la facturation électronique est impossible avec une configuration PDP vide. Veuillez renseigner les paramètres requis avant activation.",
         );
       }
     }
@@ -157,14 +145,12 @@ export class BillingConfigService {
       facturation_electronique_active: normalized.facturation_electronique_active,
       pdp_configuration: normalized.pdp_configuration,
       updated_by_user_id:
-        context?.adminUser?.sub ||
-        (context?.adminUser as unknown as { id?: string })?.id ||
-        null,
+        context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null,
     });
 
     if (!updated) {
       throw new NotFoundError(
-        'Échec de la mise à jour de la configuration de facturation communale'
+        'Échec de la mise à jour de la configuration de facturation communale',
       );
     }
 
@@ -175,9 +161,7 @@ export class BillingConfigService {
         entiteType: 'CONFIGURATION',
         entiteId: '1',
         userId:
-          context?.adminUser?.sub ||
-          (context?.adminUser as unknown as { id?: string })?.id ||
-          null,
+          context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null,
         details: {
           action: 'UPDATE_BILLING_CONFIG',
           updatedFields: Object.keys(normalized),
@@ -203,7 +187,7 @@ export class BillingConfigService {
         {
           context: 'BillingConfigService.updateBillingConfig',
           error: auditErr instanceof Error ? auditErr : new Error(String(auditErr)),
-        }
+        },
       );
     }
 

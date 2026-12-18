@@ -31,11 +31,7 @@ import {
   UpdatePaymentProviderInputValidated,
   validateProviderConfiguration,
 } from './payment-providers.validation';
-import {
-  BadRequestError,
-  NotFoundError,
-  ValidationError,
-} from '../../errors/app-error';
+import { BadRequestError, NotFoundError, ValidationError } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 import { JwtUserPayload } from '../auth/auth.types';
 
@@ -57,14 +53,12 @@ export interface DecryptedPaymentProviderConfig {
 export interface IPaymentProvidersInternalReader {
   getInternalDecryptedConfig(
     code: string,
-    options?: { txClient?: QueryableClient; requireActive?: boolean }
+    options?: { txClient?: QueryableClient; requireActive?: boolean },
   ): Promise<DecryptedPaymentProviderConfig | null>;
 }
 
 export class PaymentProvidersService implements IPaymentProvidersInternalReader {
-  constructor(
-    private repository: IPaymentProvidersRepository = paymentProvidersRepository
-  ) {}
+  constructor(private repository: IPaymentProvidersRepository = paymentProvidersRepository) {}
 
   /**
    * Point d'interception unique de lecture interne (clients techniques uniquement).
@@ -73,7 +67,7 @@ export class PaymentProvidersService implements IPaymentProvidersInternalReader 
    */
   async getInternalDecryptedConfig(
     code: string,
-    options?: { txClient?: QueryableClient; requireActive?: boolean }
+    options?: { txClient?: QueryableClient; requireActive?: boolean },
   ): Promise<DecryptedPaymentProviderConfig | null> {
     const entity = await this.repository.findByCode(code, options?.txClient);
     if (!entity) {
@@ -95,10 +89,7 @@ export class PaymentProvidersService implements IPaymentProvidersInternalReader 
       code: entity.code,
       libelle: entity.libelle,
       actif: entity.actif,
-      configuration: decryptSensitiveConfiguration(
-        entity.code,
-        entity.configuration || {}
-      ),
+      configuration: decryptSensitiveConfiguration(entity.code, entity.configuration || {}),
     };
   }
 
@@ -149,7 +140,7 @@ export class PaymentProvidersService implements IPaymentProvidersInternalReader 
   async updateProvider(
     id: string,
     rawInput: UpdatePaymentProviderInput,
-    context?: UpdateProviderContext
+    context?: UpdateProviderContext,
   ): Promise<PaymentProviderDto> {
     // 1. Validation de l'identifiant UUID
     const parseId = paymentProviderIdParamSchema.safeParse(id);
@@ -163,13 +154,13 @@ export class PaymentProvidersService implements IPaymentProvidersInternalReader 
     // 2. Validation du payload racine (actif et/ou configuration)
     const parseResult = updatePaymentProviderSchema.safeParse(rawInput);
     if (!parseResult.success) {
-      const errorDetails = parseResult.error.issues.map((issue) => ({
+      const errorDetails = parseResult.error.issues.map(issue => ({
         path: issue.path.join('.'),
         message: issue.message,
       }));
       throw new ValidationError(
         'Erreur de validation lors de la mise à jour du prestataire de paiement',
-        errorDetails
+        errorDetails,
       );
     }
     const input: UpdatePaymentProviderInputValidated = parseResult.data;
@@ -189,15 +180,15 @@ export class PaymentProvidersService implements IPaymentProvidersInternalReader 
       // Interdire l'injection directe de valeurs préfixées enc:v1: depuis l'API
       const preEncryptedFields = findPreEncryptedSensitiveInputs(
         existing.code,
-        input.configuration
+        input.configuration,
       );
       if (preEncryptedFields.length > 0) {
         throw new ValidationError(
           `Erreur de validation lors de la mise à jour du prestataire [${existing.libelle}]`,
-          preEncryptedFields.map((field) => ({
+          preEncryptedFields.map(field => ({
             path: `configuration.${field}`,
             message: `Le champ sensible "${field}" ne doit pas être transmis déjà chiffré.`,
-          }))
+          })),
         );
       }
 
@@ -205,27 +196,27 @@ export class PaymentProvidersService implements IPaymentProvidersInternalReader 
       const mergedConfig = restoreSensitiveConfiguration(
         existing.code,
         input.configuration,
-        existing.configuration
+        existing.configuration,
       );
 
       const isConfigEmpty = Object.keys(mergedConfig).length === 0;
 
       if (willBeActive && isConfigEmpty) {
         throw new BadRequestError(
-          `L'activation du prestataire de paiement [${existing.libelle}] est impossible avec une configuration vide. Veuillez renseigner les paramètres requis avant activation.`
+          `L'activation du prestataire de paiement [${existing.libelle}] est impossible avec une configuration vide. Veuillez renseigner les paramètres requis avant activation.`,
         );
       }
 
       if (!isConfigEmpty) {
         const validation = validateProviderConfiguration(existing.code, mergedConfig);
         if (!validation.success) {
-          const errorDetails = validation.issues.map((issue) => ({
+          const errorDetails = validation.issues.map(issue => ({
             path: issue.path.join('.'),
             message: issue.message,
           }));
           throw new ValidationError(
             `Configuration invalide pour le prestataire [${existing.libelle}]`,
-            errorDetails
+            errorDetails,
           );
         }
         finalConfigToPersist = validation.data;
@@ -239,18 +230,18 @@ export class PaymentProvidersService implements IPaymentProvidersInternalReader 
 
       if (isConfigEmpty) {
         throw new BadRequestError(
-          `L'activation du prestataire de paiement [${existing.libelle}] est impossible avec une configuration vide. Veuillez renseigner les paramètres requis avant activation.`
+          `L'activation du prestataire de paiement [${existing.libelle}] est impossible avec une configuration vide. Veuillez renseigner les paramètres requis avant activation.`,
         );
       }
 
       const validation = validateProviderConfiguration(existing.code, existingConfig);
       if (!validation.success) {
-        const errorDetails = validation.issues.map((issue) => ({
+        const errorDetails = validation.issues.map(issue => ({
           path: issue.path.join('.'),
           message: issue.message,
         }));
         throw new BadRequestError(
-          `L'activation du prestataire de paiement [${existing.libelle}] est impossible : la configuration actuelle ne satisfait pas les paramètres requis (${errorDetails.map((e) => e.message).join(', ')}).`
+          `L'activation du prestataire de paiement [${existing.libelle}] est impossible : la configuration actuelle ne satisfait pas les paramètres requis (${errorDetails.map(e => e.message).join(', ')}).`,
         );
       }
 
@@ -262,10 +253,7 @@ export class PaymentProvidersService implements IPaymentProvidersInternalReader 
 
     // Point d'interception unique en écriture : chiffrement des champs sensibles avant UPDATE
     if (finalConfigToPersist !== undefined) {
-      finalConfigToPersist = encryptSensitiveConfiguration(
-        existing.code,
-        finalConfigToPersist
-      );
+      finalConfigToPersist = encryptSensitiveConfiguration(existing.code, finalConfigToPersist);
     }
 
     // 5. Persistance en base de données
@@ -276,7 +264,7 @@ export class PaymentProvidersService implements IPaymentProvidersInternalReader 
 
     if (!updated) {
       throw new NotFoundError(
-        `Échec de la mise à jour : prestataire introuvable (ID: ${validatedId})`
+        `Échec de la mise à jour : prestataire introuvable (ID: ${validatedId})`,
       );
     }
 
@@ -287,9 +275,7 @@ export class PaymentProvidersService implements IPaymentProvidersInternalReader 
         entiteType: 'CONFIGURATION',
         entiteId: validatedId,
         userId:
-          context?.adminUser?.sub ||
-          (context?.adminUser as unknown as { id?: string })?.id ||
-          null,
+          context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null,
         details: {
           action: 'UPDATE_PAYMENT_PROVIDER',
           providerCode: existing.code,
@@ -309,7 +295,7 @@ export class PaymentProvidersService implements IPaymentProvidersInternalReader 
         {
           context: 'PaymentProvidersService.updateProvider',
           error: auditErr instanceof Error ? auditErr : new Error(String(auditErr)),
-        }
+        },
       );
     }
 

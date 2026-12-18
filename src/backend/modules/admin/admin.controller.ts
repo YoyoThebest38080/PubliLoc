@@ -58,7 +58,7 @@ export class AdminController {
           success: true,
           data: result,
         },
-        { status: 201 }
+        { status: 201 },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -115,7 +115,7 @@ export class AdminController {
         return handleControllerError(
           new Error("L'identifiant de l'utilisateur cible est obligatoire"),
           correlationId,
-          'AdminController.forceLogoutUser'
+          'AdminController.forceLogoutUser',
         );
       }
 

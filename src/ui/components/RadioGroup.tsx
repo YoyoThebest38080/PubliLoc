@@ -42,9 +42,7 @@ export function RadioGroup({
 
       <div
         className={`flex ${
-          orientation === 'horizontal'
-            ? 'flex-row flex-wrap gap-4'
-            : 'flex-col gap-2.5'
+          orientation === 'horizontal' ? 'flex-row flex-wrap gap-4' : 'flex-col gap-2.5'
         }`}
       >
         {options.map((option, idx) => {

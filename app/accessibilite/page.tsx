@@ -7,13 +7,7 @@
 import React from 'react';
 import { PublicLayout } from '@/src/ui/layout/PublicLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/ui/components/Card';
-import {
-  ShieldCheck,
-  Eye,
-  CheckCircle,
-  HelpCircle,
-  Keyboard,
-} from 'lucide-react';
+import { ShieldCheck, Eye, CheckCircle, HelpCircle, Keyboard } from 'lucide-react';
 import { useCommuneConfig } from '@/src/ui/commune/CommuneConfigProvider';
 
 export default function AccessibilitePage() {
@@ -23,8 +17,8 @@ export default function AccessibilitePage() {
     commune.accessibiliteStatut === 'totalement_conforme'
       ? 'Totalement conforme'
       : commune.accessibiliteStatut === 'non_conforme'
-      ? 'Non conforme'
-      : 'Partiellement conforme';
+        ? 'Non conforme'
+        : 'Partiellement conforme';
 
   return (
     <PublicLayout
@@ -44,7 +38,8 @@ export default function AccessibilitePage() {
             Déclaration d&apos;Accessibilité Numérique
           </h1>
           <p className="text-sm text-slate-600">
-            Engagement de la collectivité en faveur de l&apos;inclusion numérique (Article 47 de la loi n° 2005-102 du 11 février 2005).
+            Engagement de la collectivité en faveur de l&apos;inclusion numérique (Article 47 de la
+            loi n° 2005-102 du 11 février 2005).
           </p>
         </div>
 
@@ -57,10 +52,12 @@ export default function AccessibilitePage() {
               </span>
             </div>
             <p className="text-lg font-bold text-emerald-950">
-              Accessibilité : <span className="underline decoration-emerald-500">{statutLabel}</span> au RGAA 4.1
+              Accessibilité :{' '}
+              <span className="underline decoration-emerald-500">{statutLabel}</span> au RGAA 4.1
             </p>
             <p className="text-xs text-emerald-800/90 leading-relaxed max-w-xl">
-              Le portail PubliLoc applique rigoureusement les critères du Référentiel Général d&apos;Amélioration de l&apos;Accessibilité (RGAA version 4.1) niveau Double-A (AA).
+              Le portail PubliLoc applique rigoureusement les critères du Référentiel Général
+              d&apos;Amélioration de l&apos;Accessibilité (RGAA version 4.1) niveau Double-A (AA).
             </p>
           </div>
           <div className="shrink-0 p-3 bg-white rounded-xl border border-emerald-300 shadow-2xs flex items-center gap-2.5">
@@ -89,7 +86,10 @@ export default function AccessibilitePage() {
               </div>
             ) : (
               <p>
-                <strong>{commune.nomCommune}</strong> s&apos;engage à rendre son service numérique accessible conformément à l&apos;article 47 de la loi n° 2005-102 du 11 février 2005 et applique le Référentiel Général d&apos;Amélioration de l&apos;Accessibilité (RGAA 4.1) pour l&apos;ensemble des citoyennes et citoyens.
+                <strong>{commune.nomCommune}</strong> s&apos;engage à rendre son service numérique
+                accessible conformément à l&apos;article 47 de la loi n° 2005-102 du 11 février 2005
+                et applique le Référentiel Général d&apos;Amélioration de l&apos;Accessibilité (RGAA
+                4.1) pour l&apos;ensemble des citoyennes et citoyens.
               </p>
             )}
           </CardContent>
@@ -111,7 +111,9 @@ export default function AccessibilitePage() {
                   <span>Mode Contraste Élevé rapide</span>
                 </div>
                 <p className="text-slate-600 text-xxs leading-relaxed">
-                  Un bouton dédié situé dans la barre de navigation principale permet de basculer instantanément l&apos;ensemble de la charte en contraste maximal (noir sur fond ambré/jaune vif) pour les usagers malvoyants.
+                  Un bouton dédié situé dans la barre de navigation principale permet de basculer
+                  instantanément l&apos;ensemble de la charte en contraste maximal (noir sur fond
+                  ambré/jaune vif) pour les usagers malvoyants.
                 </p>
               </div>
 
@@ -121,7 +123,12 @@ export default function AccessibilitePage() {
                   <span>Navigation complète au clavier &amp; Liens d&apos;évitement</span>
                 </div>
                 <p className="text-slate-600 text-xxs leading-relaxed">
-                  Tous les formulaires, boutons et menus sont pilotables via la touche <kbd className="px-1 py-0.5 bg-white border border-slate-300 rounded text-xxs font-mono">Tab</kbd>. Un lien d&apos;évitement initial permet de sauter directement au contenu principal sans parcourir le menu.
+                  Tous les formulaires, boutons et menus sont pilotables via la touche{' '}
+                  <kbd className="px-1 py-0.5 bg-white border border-slate-300 rounded text-xxs font-mono">
+                    Tab
+                  </kbd>
+                  . Un lien d&apos;évitement initial permet de sauter directement au contenu
+                  principal sans parcourir le menu.
                 </p>
               </div>
             </div>
@@ -138,7 +145,8 @@ export default function AccessibilitePage() {
           </CardHeader>
           <CardContent className="p-6 pt-0 space-y-3 text-xs text-slate-700 leading-relaxed">
             <p>
-              Si vous constatez un défaut d&apos;accessibilité vous empêchant d&apos;accéder à un contenu ou à une fonctionnalité du portail, vous êtes invité à nous le signaler :
+              Si vous constatez un défaut d&apos;accessibilité vous empêchant d&apos;accéder à un
+              contenu ou à une fonctionnalité du portail, vous êtes invité à nous le signaler :
             </p>
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
               <p className="font-semibold text-slate-900 text-xs">
@@ -148,7 +156,9 @@ export default function AccessibilitePage() {
                 Courriel : <strong>{commune.emailContact || 'Non renseigné'}</strong>
               </p>
               <p className="text-xxs text-slate-500 pt-1">
-                Voie de recours : Si vous n&apos;obtenez pas de réponse satisfaisante, vous pouvez saisir le Défenseur des droits (formulaire en ligne sur defenseurdesdroits.fr ou téléphone au 09 69 39 00 00).
+                Voie de recours : Si vous n&apos;obtenez pas de réponse satisfaisante, vous pouvez
+                saisir le Défenseur des droits (formulaire en ligne sur defenseurdesdroits.fr ou
+                téléphone au 09 69 39 00 00).
               </p>
             </div>
           </CardContent>

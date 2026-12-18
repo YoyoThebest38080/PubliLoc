@@ -43,24 +43,27 @@ export const equipmentTariffUnitSchema = z.enum(EQUIPMENT_TARIFF_UNITS);
  * Schéma pour un créneau de salle individuel
  */
 export const createReservationRoomSchema = z
-  .preprocess((val: any) => {
-    if (!val || typeof val !== 'object') return val;
-    return {
-      roomId: val.roomId ?? val.room_id,
-      dateDebut: val.dateDebut ?? val.date_debut,
-      dateFin: val.dateFin ?? val.date_fin,
-      uniteTarification: val.uniteTarification ?? val.unite_tarification ?? 'JOURNEE',
-    };
-  }, z.object({
-    roomId: z.string().uuid("L'identifiant de la salle doit être un UUID valide"),
-    dateDebut: z.string().refine(val => !isNaN(Date.parse(val)), {
-      message: 'La date de début doit être une date valide au format ISO-8601',
+  .preprocess(
+    (val: any) => {
+      if (!val || typeof val !== 'object') return val;
+      return {
+        roomId: val.roomId ?? val.room_id,
+        dateDebut: val.dateDebut ?? val.date_debut,
+        dateFin: val.dateFin ?? val.date_fin,
+        uniteTarification: val.uniteTarification ?? val.unite_tarification ?? 'JOURNEE',
+      };
+    },
+    z.object({
+      roomId: z.string().uuid("L'identifiant de la salle doit être un UUID valide"),
+      dateDebut: z.string().refine(val => !isNaN(Date.parse(val)), {
+        message: 'La date de début doit être une date valide au format ISO-8601',
+      }),
+      dateFin: z.string().refine(val => !isNaN(Date.parse(val)), {
+        message: 'La date de fin doit être une date valide au format ISO-8601',
+      }),
+      uniteTarification: roomTariffUnitSchema.optional().default('JOURNEE'),
     }),
-    dateFin: z.string().refine(val => !isNaN(Date.parse(val)), {
-      message: 'La date de fin doit être une date valide au format ISO-8601',
-    }),
-    uniteTarification: roomTariffUnitSchema.optional().default('JOURNEE'),
-  }))
+  )
   .refine(data => new Date(data.dateFin).getTime() > new Date(data.dateDebut).getTime(), {
     message: 'La date de fin doit être strictement postérieure à la date de début',
     path: ['dateFin'],
@@ -70,35 +73,38 @@ export const createReservationRoomSchema = z
  * Schéma pour un équipement associé
  */
 export const createReservationEquipmentSchema = z
-  .preprocess((val: any) => {
-    if (!val || typeof val !== 'object') return val;
-    return {
-      equipmentId: val.equipmentId ?? val.equipment_id,
-      quantite: val.quantite,
-      dateDebut: val.dateDebut ?? val.date_debut,
-      dateFin: val.dateFin ?? val.date_fin,
-      uniteTarification: val.uniteTarification ?? val.unite_tarification ?? 'UNITE_JOUR',
-    };
-  }, z.object({
-    equipmentId: z.string().uuid("L'identifiant du matériel doit être un UUID valide"),
-    quantite: z
-      .number({ message: 'La quantité doit être un nombre' })
-      .int('La quantité doit être un nombre entier')
-      .positive('La quantité doit être strictement supérieure à 0'),
-    dateDebut: z
-      .string()
-      .refine(val => !isNaN(Date.parse(val)), {
-        message: 'La date de début doit être une date valide au format ISO-8601',
-      })
-      .optional(),
-    dateFin: z
-      .string()
-      .refine(val => !isNaN(Date.parse(val)), {
-        message: 'La date de fin doit être une date valide au format ISO-8601',
-      })
-      .optional(),
-    uniteTarification: equipmentTariffUnitSchema.optional().default('UNITE_JOUR'),
-  }))
+  .preprocess(
+    (val: any) => {
+      if (!val || typeof val !== 'object') return val;
+      return {
+        equipmentId: val.equipmentId ?? val.equipment_id,
+        quantite: val.quantite,
+        dateDebut: val.dateDebut ?? val.date_debut,
+        dateFin: val.dateFin ?? val.date_fin,
+        uniteTarification: val.uniteTarification ?? val.unite_tarification ?? 'UNITE_JOUR',
+      };
+    },
+    z.object({
+      equipmentId: z.string().uuid("L'identifiant du matériel doit être un UUID valide"),
+      quantite: z
+        .number({ message: 'La quantité doit être un nombre' })
+        .int('La quantité doit être un nombre entier')
+        .positive('La quantité doit être strictement supérieure à 0'),
+      dateDebut: z
+        .string()
+        .refine(val => !isNaN(Date.parse(val)), {
+          message: 'La date de début doit être une date valide au format ISO-8601',
+        })
+        .optional(),
+      dateFin: z
+        .string()
+        .refine(val => !isNaN(Date.parse(val)), {
+          message: 'La date de fin doit être une date valide au format ISO-8601',
+        })
+        .optional(),
+      uniteTarification: equipmentTariffUnitSchema.optional().default('UNITE_JOUR'),
+    }),
+  )
   .refine(
     data => {
       if (data.dateDebut && data.dateFin) {
@@ -109,7 +115,7 @@ export const createReservationEquipmentSchema = z
     {
       message: 'La date de fin de location du matériel doit être postérieure à la date de début',
       path: ['dateFin'],
-    }
+    },
   );
 
 export const recurrenceFrequencySchema = z.enum(['HEBDOMADAIRE', 'MENSUELLE']);
@@ -130,7 +136,7 @@ export const recurrenceSchema = z
       .default(1),
     dateFinSerie: z
       .string()
-      .refine((val) => !isNaN(Date.parse(val)), {
+      .refine(val => !isNaN(Date.parse(val)), {
         message: 'La date de fin de série doit être une date valide au format ISO-8601',
       })
       .optional(),
@@ -142,20 +148,21 @@ export const recurrenceSchema = z
       .optional(),
     modeConflit: recurrenceConflictModeSchema.optional().default('IGNORER_CONFLITS'),
   })
-  .refine(
-    (data) => Boolean(data.dateFinSerie || data.nombreOccurrences),
-    {
-      message:
-        'Une date de fin de série ou un nombre d’occurrences doit être renseigné pour définir la limite de la récurrence.',
-      path: ['dateFinSerie'],
-    }
-  );
+  .refine(data => Boolean(data.dateFinSerie || data.nombreOccurrences), {
+    message:
+      'Une date de fin de série ou un nombre d’occurrences doit être renseigné pour définir la limite de la récurrence.',
+    path: ['dateFinSerie'],
+  });
 
 export const cancelSeriesSchema = z.object({
-  motifAnnulation: z.string().trim().max(500, "Le motif d'annulation ne peut dépasser 500 caractères").optional(),
+  motifAnnulation: z
+    .string()
+    .trim()
+    .max(500, "Le motif d'annulation ne peut dépasser 500 caractères")
+    .optional(),
   aPartirDeDate: z
     .string()
-    .refine((val) => !isNaN(Date.parse(val)), {
+    .refine(val => !isNaN(Date.parse(val)), {
       message: 'La date de référence doit être valide au format ISO-8601',
     })
     .optional(),
@@ -203,7 +210,7 @@ export const createReservationSchema = z.preprocess(
       .min(1, 'Au moins un créneau de salle doit être réservé'),
     equipements: z.array(createReservationEquipmentSchema).optional().default([]),
     recurrence: recurrenceSchema.optional(),
-  })
+  }),
 );
 
 /**
@@ -216,9 +223,7 @@ export const reservationQuerySchema = z
       if (data && typeof data === 'object') {
         const dateDebut = data.dateDebut ?? data.date_debut;
         const dateFin = data.dateFin ?? data.date_fin;
-        const limit = data.limit !== undefined
-          ? data.limit
-          : (dateDebut || dateFin ? 100 : 20);
+        const limit = data.limit !== undefined ? data.limit : dateDebut || dateFin ? 100 : 20;
         return {
           ...data,
           userId: data.userId ?? data.user_id,
@@ -246,7 +251,7 @@ export const reservationQuerySchema = z
         .optional(),
       page: z.coerce.number().int().positive().optional().default(1),
       limit: z.coerce.number().int().positive().max(100).optional().default(20),
-    })
+    }),
   )
   .refine(
     data => {
@@ -258,7 +263,7 @@ export const reservationQuerySchema = z
     {
       message: 'La date de fin de période doit être postérieure ou égale à la date de début',
       path: ['dateFin'],
-    }
+    },
   );
 
 export type ReservationQueryDTO = z.infer<typeof reservationQuerySchema>;
@@ -282,7 +287,7 @@ export const refuserReservationSchema = z.preprocess(
       .trim()
       .min(1, 'Le motif de refus ne peut pas être vide')
       .max(1000, 'Le motif de refus ne peut pas dépasser 1000 caractères'),
-  })
+  }),
 );
 
 /**
@@ -306,7 +311,7 @@ export const annulerReservationSchema = z.preprocess(
       .max(1000, "Le motif d'annulation ne peut pas dépasser 1000 caractères")
       .optional()
       .nullable(),
-  })
+  }),
 );
 
 export type AnnulerReservationDTO = z.infer<typeof annulerReservationSchema>;
@@ -321,11 +326,9 @@ export const reservationRevenusQuerySchema = z
     dateFin: z.string().optional(),
     date_fin: z.string().optional(),
   })
-  .transform((data) => ({
+  .transform(data => ({
     dateDebut: data.dateDebut ?? data.date_debut,
     dateFin: data.dateFin ?? data.date_fin,
   }));
 
 export type ReservationRevenusQueryDTO = z.infer<typeof reservationRevenusQuerySchema>;
-
-

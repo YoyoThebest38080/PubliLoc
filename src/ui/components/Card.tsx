@@ -26,11 +26,7 @@ export function CardHeader({
   children: React.ReactNode;
   className?: string;
 }) {
-  return (
-    <div className={`p-5 pb-3 border-b border-slate-100 ${className}`}>
-      {children}
-    </div>
-  );
+  return <div className={`p-5 pb-3 border-b border-slate-100 ${className}`}>{children}</div>;
 }
 
 export function CardTitle({
@@ -56,11 +52,7 @@ export function CardDescription({
   children: React.ReactNode;
   className?: string;
 }) {
-  return (
-    <p className={`text-xs text-slate-500 mt-1 leading-relaxed ${className}`}>
-      {children}
-    </p>
-  );
+  return <p className={`text-xs text-slate-500 mt-1 leading-relaxed ${className}`}>{children}</p>;
 }
 
 export function CardContent({

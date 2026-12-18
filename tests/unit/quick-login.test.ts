@@ -66,7 +66,7 @@ function buildMockRepo(usersByEmail: Record<string, UserWithProfile>): {
       return usersByEmail[email.toLowerCase().trim()] ?? null;
     },
     async findById(id: string) {
-      return Object.values(usersByEmail).find((u) => u.user.id === id) ?? null;
+      return Object.values(usersByEmail).find(u => u.user.id === id) ?? null;
     },
     async createUser() {
       throw new Error('Not implemented in mock');
@@ -93,23 +93,20 @@ describe('Connexion rapide hors production (quick-login)', () => {
     it('retourne toujours false en production même si ENABLE_QUICK_LOGIN=true', () => {
       assert.equal(
         isQuickLoginEnabled({ NODE_ENV: 'production', ENABLE_QUICK_LOGIN: 'true' }),
-        false
+        false,
       );
-      assert.equal(
-        isQuickLoginEnabled({ NODE_ENV: 'prod', ENABLE_QUICK_LOGIN: 'true' }),
-        false
-      );
+      assert.equal(isQuickLoginEnabled({ NODE_ENV: 'prod', ENABLE_QUICK_LOGIN: 'true' }), false);
       assert.equal(
         isQuickLoginEnabled({
           NODE_ENV: 'development',
           APP_ENV: 'production',
           ENABLE_QUICK_LOGIN: 'true',
         }),
-        false
+        false,
       );
       assert.deepEqual(
         getQuickLoginProfiles({ NODE_ENV: 'production', ENABLE_QUICK_LOGIN: 'true' }),
-        []
+        [],
       );
     });
 
@@ -118,12 +115,9 @@ describe('Connexion rapide hors production (quick-login)', () => {
       assert.equal(isQuickLoginEnabled({ NODE_ENV: 'development' }), false);
       assert.equal(
         isQuickLoginEnabled({ NODE_ENV: 'development', ENABLE_QUICK_LOGIN: 'false' }),
-        false
+        false,
       );
-      assert.equal(
-        isQuickLoginEnabled({ NODE_ENV: 'test', ENABLE_QUICK_LOGIN: '' }),
-        false
-      );
+      assert.equal(isQuickLoginEnabled({ NODE_ENV: 'test', ENABLE_QUICK_LOGIN: '' }), false);
     });
 
     it('retourne les 3 profils sans email ni mot de passe hors production avec ENABLE_QUICK_LOGIN=true', () => {
@@ -134,8 +128,8 @@ describe('Connexion rapide hors production (quick-login)', () => {
         const profiles = getQuickLoginProfiles(envMap);
         assert.equal(profiles.length, 3);
         assert.deepEqual(
-          profiles.map((p) => p.role_id),
-          [USER_ROLES.CITOYEN, USER_ROLES.GESTIONNAIRE, USER_ROLES.ADMINISTRATEUR]
+          profiles.map(p => p.role_id),
+          [USER_ROLES.CITOYEN, USER_ROLES.GESTIONNAIRE, USER_ROLES.ADMINISTRATEUR],
         );
         for (const p of profiles) {
           assert.equal('email' in p, false);
@@ -157,7 +151,7 @@ describe('Connexion rapide hors production (quick-login)', () => {
             NODE_ENV: 'production',
             ENABLE_QUICK_LOGIN: 'true',
           }),
-        (err: unknown) => err instanceof NotFoundError && err.statusCode === 404
+        (err: unknown) => err instanceof NotFoundError && err.statusCode === 404,
       );
     });
 
@@ -196,7 +190,7 @@ describe('Connexion rapide hors production (quick-login)', () => {
             NODE_ENV: 'development',
             ENABLE_QUICK_LOGIN: 'true',
           }),
-        (err: unknown) => err instanceof NotFoundError && err.statusCode === 404
+        (err: unknown) => err instanceof NotFoundError && err.statusCode === 404,
       );
     });
 
@@ -211,7 +205,7 @@ describe('Connexion rapide hors production (quick-login)', () => {
             NODE_ENV: 'development',
             ENABLE_QUICK_LOGIN: 'true',
           }),
-        (err: unknown) => err instanceof ForbiddenError && err.statusCode === 403
+        (err: unknown) => err instanceof ForbiddenError && err.statusCode === 403,
       );
     });
   });
@@ -321,7 +315,7 @@ describe('Connexion rapide hors production (quick-login)', () => {
           assert.equal(
             content.includes(literal),
             false,
-            `Identifiant sensible détecté dans ${path.basename(filePath)} : ${literal}`
+            `Identifiant sensible détecté dans ${path.basename(filePath)} : ${literal}`,
           );
         }
       }

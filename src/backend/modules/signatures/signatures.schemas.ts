@@ -95,7 +95,7 @@ export const createSignaturePayloadSchema = z
       }
     }
   })
-  .transform((data) => {
+  .transform(data => {
     const rawMethod = data.methode_signature ?? data.methodeSignature;
     const hasTrace = Boolean(data.trace_image || data.traceImage);
     const hasOtp = Boolean(data.code_otp || data.codeOtp || data.code);
@@ -139,7 +139,7 @@ export const requestOtpPayloadSchema = z
       .uuid("L'identifiant du signataire doit être un UUID valide")
       .optional(),
   })
-  .transform((data) => ({
+  .transform(data => ({
     role_signataire: data.role_signataire ?? data.roleSignataire,
     signed_by_user_id: data.signed_by_user_id ?? data.signedByUserId,
   }));
@@ -181,7 +181,7 @@ export const verifyOtpPayloadSchema = z
       });
     }
   })
-  .transform((data) => {
+  .transform(data => {
     const rawCode = data.code ?? data.code_otp ?? data.codeOtp ?? '';
     const trimmed = rawCode.trim();
 

@@ -32,21 +32,27 @@ export interface IRoomsRepository {
   addPhoto(roomId: string, data: AddPhotoInput): Promise<RoomPhotoEntity>;
   deletePhoto(roomId: string, photoId: string): Promise<boolean>;
   setPrimaryPhoto(roomId: string, photoId: string): Promise<RoomPhotoEntity | null>;
-  updatePhoto(roomId: string, photoId: string, data: UpdatePhotoInput): Promise<RoomPhotoEntity | null>;
+  updatePhoto(
+    roomId: string,
+    photoId: string,
+    data: UpdatePhotoInput,
+  ): Promise<RoomPhotoEntity | null>;
   reorderPhotos(roomId: string, orders: PhotoOrderInput[]): Promise<void>;
   getRoomOccupiedSlots(
     roomId: string,
     dateDebut?: string,
-    dateFin?: string
-  ): Promise<{
-    id: string;
-    dateDebut: string;
-    dateFin: string;
-    statutCreneau: string;
-  }[]>;
+    dateFin?: string,
+  ): Promise<
+    {
+      id: string;
+      dateDebut: string;
+      dateFin: string;
+      statutCreneau: string;
+    }[]
+  >;
   getRoomsReservationCounts(
     dateDebutIso: string,
-    dateFinIso: string
+    dateFinIso: string,
   ): Promise<{ roomId: string; reservationsCount: number; creneauxCount: number }[]>;
 }
 
@@ -67,13 +73,17 @@ export class RoomsRepository implements IRoomsRepository {
     }
 
     if (filters?.capaciteMin !== undefined && filters.capaciteMin > 0) {
-      conditions.push(`(r.capacite_assise >= $${paramIndex} OR r.capacite_debout >= $${paramIndex})`);
+      conditions.push(
+        `(r.capacite_assise >= $${paramIndex} OR r.capacite_debout >= $${paramIndex})`,
+      );
       values.push(filters.capaciteMin);
       paramIndex++;
     }
 
     if (filters?.search && filters.search.trim().length > 0) {
-      conditions.push(`(r.nom ILIKE $${paramIndex} OR r.code ILIKE $${paramIndex} OR r.description ILIKE $${paramIndex})`);
+      conditions.push(
+        `(r.nom ILIKE $${paramIndex} OR r.code ILIKE $${paramIndex} OR r.description ILIKE $${paramIndex})`,
+      );
       values.push(`%${filters.search.trim()}%`);
       paramIndex++;
     }
@@ -115,7 +125,7 @@ export class RoomsRepository implements IRoomsRepository {
     }
 
     // Récupération en bloc des photos pour toutes les salles sélectionnées
-    const roomIds = rooms.map((r) => r.id);
+    const roomIds = rooms.map(r => r.id);
     const photosRes = await query<RoomPhotoEntity>(
       `
       SELECT
@@ -135,7 +145,7 @@ export class RoomsRepository implements IRoomsRepository {
       WHERE rp.room_id = ANY($1::uuid[])
       ORDER BY rp.is_principale DESC, rp.ordre ASC, rp.created_at ASC;
       `,
-      [roomIds]
+      [roomIds],
     );
 
     const photosByRoomId = new Map<string, RoomPhotoEntity[]>();
@@ -145,7 +155,7 @@ export class RoomsRepository implements IRoomsRepository {
       photosByRoomId.set(photo.room_id, existing);
     }
 
-    return rooms.map((room) => ({
+    return rooms.map(room => ({
       ...room,
       photos: photosByRoomId.get(room.id) || [],
     }));
@@ -183,7 +193,7 @@ export class RoomsRepository implements IRoomsRepository {
       WHERE r.id = $1
       LIMIT 1;
       `,
-      [id]
+      [id],
     );
 
     if (res.rows.length === 0) {
@@ -231,7 +241,7 @@ export class RoomsRepository implements IRoomsRepository {
       WHERE code = $1
       LIMIT 1;
       `,
-      [code.trim()]
+      [code.trim()],
     );
 
     return res.rows[0] || null;
@@ -425,7 +435,7 @@ export class RoomsRepository implements IRoomsRepository {
         created_at,
         updated_at;
       `,
-      [id]
+      [id],
     );
 
     return res.rows[0] || null;
@@ -454,7 +464,7 @@ export class RoomsRepository implements IRoomsRepository {
       WHERE rp.room_id = $1
       ORDER BY rp.is_principale DESC, rp.ordre ASC, rp.created_at ASC;
       `,
-      [roomId]
+      [roomId],
     );
 
     return res.rows;
@@ -483,7 +493,7 @@ export class RoomsRepository implements IRoomsRepository {
       WHERE rp.room_id = $1 AND rp.id = $2
       LIMIT 1;
       `,
-      [roomId, photoId]
+      [roomId, photoId],
     );
 
     return res.rows[0] || null;
@@ -534,7 +544,7 @@ export class RoomsRepository implements IRoomsRepository {
             data.taille_octets || 1024000,
             data.storage_uri,
             data.uploader_user_id || null,
-          ]
+          ],
         );
 
         documentId = docRes.rows[0].id;
@@ -542,10 +552,9 @@ export class RoomsRepository implements IRoomsRepository {
 
       // Si la nouvelle photo est déclarée comme principale, on désactive la photo principale précédente
       if (data.is_principale) {
-        await client.query(
-          `UPDATE room_photos SET is_principale = FALSE WHERE room_id = $1`,
-          [roomId]
-        );
+        await client.query(`UPDATE room_photos SET is_principale = FALSE WHERE room_id = $1`, [
+          roomId,
+        ]);
       }
 
       // Insertion dans room_photos
@@ -569,13 +578,7 @@ export class RoomsRepository implements IRoomsRepository {
           is_principale,
           created_at;
         `,
-        [
-          roomId,
-          documentId,
-          data.ordre ?? 0,
-          data.legende ?? null,
-          data.is_principale ?? false,
-        ]
+        [roomId, documentId, data.ordre ?? 0, data.legende ?? null, data.is_principale ?? false],
       );
 
       const inserted = photoRes.rows[0];
@@ -586,10 +589,9 @@ export class RoomsRepository implements IRoomsRepository {
         nom_fichier: string;
         mime_type: string;
         taille_octets: number;
-      }>(
-        `SELECT storage_uri, nom_fichier, mime_type, taille_octets FROM documents WHERE id = $1`,
-        [documentId]
-      );
+      }>(`SELECT storage_uri, nom_fichier, mime_type, taille_octets FROM documents WHERE id = $1`, [
+        documentId,
+      ]);
 
       await client.query('COMMIT');
 
@@ -612,10 +614,10 @@ export class RoomsRepository implements IRoomsRepository {
    * Supprime une photo rattachée à une salle
    */
   async deletePhoto(roomId: string, photoId: string): Promise<boolean> {
-    const res = await query(
-      `DELETE FROM room_photos WHERE room_id = $1 AND id = $2`,
-      [roomId, photoId]
-    );
+    const res = await query(`DELETE FROM room_photos WHERE room_id = $1 AND id = $2`, [
+      roomId,
+      photoId,
+    ]);
 
     return (res.rowCount ?? 0) > 0;
   }
@@ -633,7 +635,7 @@ export class RoomsRepository implements IRoomsRepository {
       // Vérifie l'existence de la photo pour cette salle
       const checkRes = await client.query(
         `SELECT id FROM room_photos WHERE room_id = $1 AND id = $2`,
-        [roomId, photoId]
+        [roomId, photoId],
       );
 
       if (checkRes.rows.length === 0) {
@@ -642,10 +644,9 @@ export class RoomsRepository implements IRoomsRepository {
       }
 
       // Remet toutes les photos de la salle en secondaire
-      await client.query(
-        `UPDATE room_photos SET is_principale = FALSE WHERE room_id = $1`,
-        [roomId]
-      );
+      await client.query(`UPDATE room_photos SET is_principale = FALSE WHERE room_id = $1`, [
+        roomId,
+      ]);
 
       // Active la photo cible en principale
       const updateRes = await client.query<RoomPhotoEntity>(
@@ -655,7 +656,7 @@ export class RoomsRepository implements IRoomsRepository {
         WHERE room_id = $1 AND id = $2
         RETURNING id, room_id, document_id, ordre, legende, is_principale, created_at;
         `,
-        [roomId, photoId]
+        [roomId, photoId],
       );
 
       await client.query('COMMIT');
@@ -674,7 +675,7 @@ export class RoomsRepository implements IRoomsRepository {
   async updatePhoto(
     roomId: string,
     photoId: string,
-    data: UpdatePhotoInput
+    data: UpdatePhotoInput,
   ): Promise<RoomPhotoEntity | null> {
     if (data.is_principale) {
       return this.setPrimaryPhoto(roomId, photoId);
@@ -722,10 +723,11 @@ export class RoomsRepository implements IRoomsRepository {
       await client.query('BEGIN');
 
       for (const item of orders) {
-        await client.query(
-          `UPDATE room_photos SET ordre = $1 WHERE room_id = $2 AND id = $3`,
-          [item.ordre, roomId, item.id]
-        );
+        await client.query(`UPDATE room_photos SET ordre = $1 WHERE room_id = $2 AND id = $3`, [
+          item.ordre,
+          roomId,
+          item.id,
+        ]);
       }
 
       await client.query('COMMIT');
@@ -743,13 +745,15 @@ export class RoomsRepository implements IRoomsRepository {
   async getRoomOccupiedSlots(
     roomId: string,
     dateDebut?: string,
-    dateFin?: string
-  ): Promise<{
-    id: string;
-    dateDebut: string;
-    dateFin: string;
-    statutCreneau: string;
-  }[]> {
+    dateFin?: string,
+  ): Promise<
+    {
+      id: string;
+      dateDebut: string;
+      dateFin: string;
+      statutCreneau: string;
+    }[]
+  > {
     const conditions: string[] = [
       'rr.room_id = $1',
       "r.statut NOT IN ('REFUSEE', 'ANNULEE_USAGER', 'ANNULEE_ADMIN')",
@@ -799,7 +803,7 @@ export class RoomsRepository implements IRoomsRepository {
    */
   async getRoomsReservationCounts(
     dateDebutIso: string,
-    dateFinIso: string
+    dateFinIso: string,
   ): Promise<{ roomId: string; reservationsCount: number; creneauxCount: number }[]> {
     const sql = `
       SELECT

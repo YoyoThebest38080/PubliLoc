@@ -19,7 +19,10 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { EtatsDesLieuxService, VALID_RESERVATION_STATUSES } from '../../src/backend/modules/etats-des-lieux/etats-des-lieux.service';
+import {
+  EtatsDesLieuxService,
+  VALID_RESERVATION_STATUSES,
+} from '../../src/backend/modules/etats-des-lieux/etats-des-lieux.service';
 import { IEtatsDesLieuxRepository } from '../../src/backend/modules/etats-des-lieux/etats-des-lieux.repository';
 import {
   CreateEtatDesLieuxInput,
@@ -99,7 +102,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
       const mockRepo: Partial<IEtatsDesLieuxRepository> = {
         getReservationSummary: async () => sampleReservation,
         findByReservationAndType: async () => null,
-        create: async (data) => {
+        create: async data => {
           createdData = data;
           return createSampleEtat({
             ...data,
@@ -135,7 +138,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
           statut: 'TERMINEE',
         }),
         findByReservationAndType: async () => null,
-        create: async (data) => {
+        create: async data => {
           createdData = data;
           return createSampleEtat({
             ...data,
@@ -192,7 +195,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
           assert(err instanceof ConflictError);
           assert(err.message.includes('existe déjà pour cette réservation'));
           return true;
-        }
+        },
       );
     });
 
@@ -214,7 +217,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
           assert(err instanceof NotFoundError);
           assert(err.message.includes('introuvable'));
           return true;
-        }
+        },
       );
     });
 
@@ -249,9 +252,13 @@ describe('EtatsDesLieuxService Unit Tests', () => {
           async () => service.createEtatDesLieux(input, dummyManager),
           (err: any) => {
             assert(err instanceof BadRequestError);
-            assert(err.message.includes('ne peut être créé que pour une réservation validée ou terminée'));
+            assert(
+              err.message.includes(
+                'ne peut être créé que pour une réservation validée ou terminée',
+              ),
+            );
             return true;
-          }
+          },
         );
       }
     });
@@ -272,7 +279,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
           assert(err instanceof ForbiddenError);
           assert(err.message.includes('Seuls les gestionnaires et administrateurs'));
           return true;
-        }
+        },
       );
     });
 
@@ -291,7 +298,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         (err: any) => {
           assert(err instanceof UnauthorizedError);
           return true;
-        }
+        },
       );
     });
 
@@ -310,7 +317,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         (err: any) => {
           assert(err instanceof ValidationError);
           return true;
-        }
+        },
       );
     });
   });
@@ -353,7 +360,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
           assert(err instanceof ForbiddenError);
           assert(err.message.includes('vos propres réservations'));
           return true;
-        }
+        },
       );
     });
 
@@ -400,7 +407,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
       assert.strictEqual('cout_estime_centimes' in result.degradations[0], false);
       assert.strictEqual(
         Object.prototype.hasOwnProperty.call(result.degradations[0], 'cout_estime_centimes'),
-        false
+        false,
       );
       assert.strictEqual(result.degradations[0].cout_estime_centimes, undefined);
       assert.strictEqual(JSON.stringify(result).includes('cout_estime_centimes'), false);
@@ -447,7 +454,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         (err: any) => {
           assert(err instanceof NotFoundError);
           return true;
-        }
+        },
       );
     });
   });
@@ -463,7 +470,10 @@ describe('EtatsDesLieuxService Unit Tests', () => {
       };
 
       const service = new EtatsDesLieuxService(mockRepo as IEtatsDesLieuxRepository);
-      const results = await service.getEtatsDesLieuxByReservation(sampleReservation.id, dummyOwnerCitoyen);
+      const results = await service.getEtatsDesLieuxByReservation(
+        sampleReservation.id,
+        dummyOwnerCitoyen,
+      );
 
       assert.strictEqual(results.length, 1);
       assert.strictEqual(results[0].id, sampleEtat.id);
@@ -498,7 +508,10 @@ describe('EtatsDesLieuxService Unit Tests', () => {
       };
 
       const service = new EtatsDesLieuxService(mockRepo as IEtatsDesLieuxRepository);
-      const results = await service.getEtatsDesLieuxByReservation(sampleReservation.id, dummyOwnerCitoyen);
+      const results = await service.getEtatsDesLieuxByReservation(
+        sampleReservation.id,
+        dummyOwnerCitoyen,
+      );
 
       assert.strictEqual(results.length, 1);
       const edl = results[0];
@@ -509,7 +522,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         assert.strictEqual(
           Object.prototype.hasOwnProperty.call(degradation, 'cout_estime_centimes'),
           false,
-          'cout_estime_centimes ne doit pas exister comme propriété'
+          'cout_estime_centimes ne doit pas exister comme propriété',
         );
         assert.strictEqual('cout_estime_centimes' in degradation, false);
         assert.strictEqual(degradation.cout_estime_centimes, undefined);
@@ -524,7 +537,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
       assert.strictEqual(
         rawSerialized.includes('cout_estime_centimes'),
         false,
-        'La réponse brute renvoyée au citoyen ne doit contenir cout_estime_centimes à aucun niveau'
+        'La réponse brute renvoyée au citoyen ne doit contenir cout_estime_centimes à aucun niveau',
       );
       assert.strictEqual(rawSerialized.includes('35000'), false);
       assert.strictEqual(rawSerialized.includes('5000'), false);
@@ -552,7 +565,10 @@ describe('EtatsDesLieuxService Unit Tests', () => {
       };
 
       const service = new EtatsDesLieuxService(mockRepo as IEtatsDesLieuxRepository);
-      const results = await service.getEtatsDesLieuxByReservation(sampleReservation.id, dummyManager);
+      const results = await service.getEtatsDesLieuxByReservation(
+        sampleReservation.id,
+        dummyManager,
+      );
 
       assert.strictEqual(results.length, 1);
       assert.strictEqual(results[0].degradations[0].cout_estime_centimes, 35000);
@@ -572,7 +588,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         (err: any) => {
           assert(err instanceof ForbiddenError);
           return true;
-        }
+        },
       );
     });
 
@@ -586,7 +602,10 @@ describe('EtatsDesLieuxService Unit Tests', () => {
       };
 
       const service = new EtatsDesLieuxService(mockRepo as IEtatsDesLieuxRepository);
-      const results = await service.getEtatsDesLieuxByReservation(sampleReservation.id, dummyManager);
+      const results = await service.getEtatsDesLieuxByReservation(
+        sampleReservation.id,
+        dummyManager,
+      );
 
       assert.strictEqual(results.length, 1);
     });
@@ -614,7 +633,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         (err: any) => {
           assert(err instanceof ForbiddenError);
           return true;
-        }
+        },
       );
     });
 
@@ -640,14 +659,14 @@ describe('EtatsDesLieuxService Unit Tests', () => {
       const service = new EtatsDesLieuxService(mockRepo as IEtatsDesLieuxRepository);
       const results = await service.listEtatsDesLieux(
         { reservation_id: sampleReservation.id },
-        dummyOwnerCitoyen
+        dummyOwnerCitoyen,
       );
 
       assert.strictEqual(results.length, 1);
       assert.strictEqual('cout_estime_centimes' in results[0].degradations[0], false);
       assert.strictEqual(
         Object.prototype.hasOwnProperty.call(results[0].degradations[0], 'cout_estime_centimes'),
-        false
+        false,
       );
       assert.strictEqual(results[0].degradations[0].cout_estime_centimes, undefined);
       assert.strictEqual(JSON.stringify(results).includes('cout_estime_centimes'), false);
@@ -661,11 +680,12 @@ describe('EtatsDesLieuxService Unit Tests', () => {
       const service = new EtatsDesLieuxService(mockRepo as IEtatsDesLieuxRepository);
 
       await assert.rejects(
-        async () => service.listEtatsDesLieux({ reservation_id: sampleReservation.id }, dummyOtherCitoyen),
+        async () =>
+          service.listEtatsDesLieux({ reservation_id: sampleReservation.id }, dummyOtherCitoyen),
         (err: any) => {
           assert(err instanceof ForbiddenError);
           return true;
-        }
+        },
       );
     });
   });
@@ -684,7 +704,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
       const result = await service.updateEtatDesLieux(
         sampleEtat.id,
         { etat_general: 'DEGRADE' },
-        dummyManager
+        dummyManager,
       );
 
       assert.strictEqual(result.etat_general, 'DEGRADE');
@@ -699,7 +719,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         (err: any) => {
           assert(err instanceof ForbiddenError);
           return true;
-        }
+        },
       );
     });
 
@@ -715,7 +735,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         (err: any) => {
           assert(err instanceof NotFoundError);
           return true;
-        }
+        },
       );
     });
   });
@@ -764,7 +784,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         (err: any) => {
           assert(err instanceof ForbiddenError);
           return true;
-        }
+        },
       );
     });
 
@@ -777,7 +797,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         (err: any) => {
           assert(err instanceof UnauthorizedError);
           return true;
-        }
+        },
       );
     });
 
@@ -792,7 +812,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         (err: any) => {
           assert(err instanceof NotFoundError);
           return true;
-        }
+        },
       );
     });
 
@@ -808,7 +828,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
         (err: any) => {
           assert(err instanceof NotFoundError);
           return true;
-        }
+        },
       );
     });
 
@@ -830,7 +850,7 @@ describe('EtatsDesLieuxService Unit Tests', () => {
       const result = await service.attachPhotos(
         'edl-uuid-1',
         ['doc-valid-1', 'doc-missing', 'doc-valid-2', 'doc-error'],
-        dummyManager
+        dummyManager,
       );
 
       // Verify that the operation succeeded without throwing

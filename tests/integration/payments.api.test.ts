@@ -25,10 +25,7 @@ import { NextRequest } from 'next/server';
 import { query, closePool } from '../../src/backend/database/pool';
 import { authService } from '../../src/backend/modules/auth/auth.service';
 import { USER_ROLES } from '../../src/backend/modules/auth/auth.types';
-import {
-  PAYMENT_TYPES,
-  PAYMENT_METHODS,
-} from '../../src/backend/modules/payments/payments.types';
+import { PAYMENT_TYPES, PAYMENT_METHODS } from '../../src/backend/modules/payments/payments.types';
 import { POST as postPaymentRoute, GET as getPaymentsRoute } from '../../app/api/payments/route';
 import { GET as getPaymentByIdRoute } from '../../app/api/payments/[id]/route';
 
@@ -62,7 +59,7 @@ describe('Payments API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'hash_test', $2, 'ACTIF')
        RETURNING id;`,
-      [`gest-pay-${testRunId}@publiloc.fr`, USER_ROLES.GESTIONNAIRE]
+      [`gest-pay-${testRunId}@publiloc.fr`, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -78,7 +75,7 @@ describe('Payments API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'hash_test', $2, 'ACTIF')
        RETURNING id;`,
-      [`cit1-pay-${testRunId}@publiloc.fr`, USER_ROLES.CITOYEN]
+      [`cit1-pay-${testRunId}@publiloc.fr`, USER_ROLES.CITOYEN],
     );
     citoyen1UserId = cit1Res.rows[0].id;
     createdUserIds.push(citoyen1UserId);
@@ -94,7 +91,7 @@ describe('Payments API Integration Tests', () => {
          user_id, profile_type, nom, prenom, telephone,
          adresse_ligne1, code_postal, ville, justificatif_domicile_valide
        ) VALUES ($1, 'PARTICULIER_RESIDENT', 'Dupont', 'Alice', '0601020304', '1 rue de Paris', '38080', 'L''Isle-d''Abeau', TRUE);`,
-      [citoyen1UserId]
+      [citoyen1UserId],
     );
 
     // 3. Création Citoyen 2
@@ -102,7 +99,7 @@ describe('Payments API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'hash_test', $2, 'ACTIF')
        RETURNING id;`,
-      [`cit2-pay-${testRunId}@publiloc.fr`, USER_ROLES.CITOYEN]
+      [`cit2-pay-${testRunId}@publiloc.fr`, USER_ROLES.CITOYEN],
     );
     citoyen2UserId = cit2Res.rows[0].id;
     createdUserIds.push(citoyen2UserId);
@@ -118,7 +115,7 @@ describe('Payments API Integration Tests', () => {
          user_id, profile_type, nom, prenom, telephone,
          adresse_ligne1, code_postal, ville, justificatif_domicile_valide
        ) VALUES ($1, 'PARTICULIER_RESIDENT', 'Durand', 'Paul', '0605060708', '5 avenue Victor Hugo', '38080', 'L''Isle-d''Abeau', TRUE);`,
-      [citoyen2UserId]
+      [citoyen2UserId],
     );
 
     // 4. Réservations
@@ -128,7 +125,7 @@ describe('Payments API Integration Tests', () => {
          montant_total_ttc_centimes
        ) VALUES ($1, $2, 'Concert Citoyen 1', 'SPECTACLE', 'VALIDEE', 10000)
        RETURNING id;`,
-      [citoyen1UserId, `RES-P1-${testRunId}`]
+      [citoyen1UserId, `RES-P1-${testRunId}`],
     );
     resCitoyen1Id = res1.rows[0].id;
     createdReservationIds.push(resCitoyen1Id);
@@ -139,7 +136,7 @@ describe('Payments API Integration Tests', () => {
          montant_total_ttc_centimes
        ) VALUES ($1, $2, 'Stage Citoyen 2', 'REUNION', 'VALIDEE', 8000)
        RETURNING id;`,
-      [citoyen2UserId, `RES-P2-${testRunId}`]
+      [citoyen2UserId, `RES-P2-${testRunId}`],
     );
     resCitoyen2Id = res2.rows[0].id;
     createdReservationIds.push(resCitoyen2Id);
@@ -151,7 +148,7 @@ describe('Payments API Integration Tests', () => {
          montant_ttc_centimes, statut, date_emission, date_echeance
        ) VALUES ($1, 'SOLDE', $2, 8333, 1667, 10000, 'EMISE', '2026-09-15', '2026-10-15')
        RETURNING id;`,
-      [resCitoyen1Id, `FAC-P1-${testRunId}`]
+      [resCitoyen1Id, `FAC-P1-${testRunId}`],
     );
     invoice1EmiseId = inv1.rows[0].id;
     createdInvoiceIds.push(invoice1EmiseId);
@@ -163,7 +160,7 @@ describe('Payments API Integration Tests', () => {
          montant_ttc_centimes, statut, date_emission, date_echeance, date_paiement
        ) VALUES ($1, 'ACOMPTE', $2, 4167, 833, 5000, 'PAYEE', '2026-09-01', '2026-09-30', '2026-09-10 14:00:00+02')
        RETURNING id;`,
-      [resCitoyen1Id, `FAC-P2-${testRunId}`]
+      [resCitoyen1Id, `FAC-P2-${testRunId}`],
     );
     invoice2PayeeId = inv2.rows[0].id;
     createdInvoiceIds.push(invoice2PayeeId);
@@ -175,7 +172,7 @@ describe('Payments API Integration Tests', () => {
          montant_ttc_centimes, statut, date_emission, date_echeance
        ) VALUES ($1, 'SOLDE', $2, 2500, 500, 3000, 'ANNULEE', '2026-09-01', '2026-09-30')
        RETURNING id;`,
-      [resCitoyen1Id, `FAC-P3-${testRunId}`]
+      [resCitoyen1Id, `FAC-P3-${testRunId}`],
     );
     invoice3AnnuleeId = inv3.rows[0].id;
     createdInvoiceIds.push(invoice3AnnuleeId);
@@ -187,7 +184,7 @@ describe('Payments API Integration Tests', () => {
          montant_ttc_centimes, statut, date_emission, date_echeance
        ) VALUES ($1, 'SOLDE', $2, 6667, 1333, 8000, 'EMISE', '2026-09-15', '2026-10-15')
        RETURNING id;`,
-      [resCitoyen2Id, `FAC-P4-${testRunId}`]
+      [resCitoyen2Id, `FAC-P4-${testRunId}`],
     );
     invoice4Citoyen2Id = inv4.rows[0].id;
     createdInvoiceIds.push(invoice4Citoyen2Id);
@@ -213,7 +210,7 @@ describe('Payments API Integration Tests', () => {
   });
 
   describe('1. Création de paiement (POST /api/payments)', () => {
-    it('doit refuser l\'enregistrement si l\'utilisateur n\'est pas authentifié (401)', async () => {
+    it("doit refuser l'enregistrement si l'utilisateur n'est pas authentifié (401)", async () => {
       const req = new NextRequest('http://localhost:3000/api/payments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -229,7 +226,7 @@ describe('Payments API Integration Tests', () => {
       assert.strictEqual(res.status, 401);
     });
 
-    it('doit refuser l\'enregistrement à un utilisateur de rôle CITOYEN (403)', async () => {
+    it("doit refuser l'enregistrement à un utilisateur de rôle CITOYEN (403)", async () => {
       const req = new NextRequest('http://localhost:3000/api/payments', {
         method: 'POST',
         headers: {
@@ -283,7 +280,7 @@ describe('Payments API Integration Tests', () => {
       // Vérification en base de données : la facture doit rester à EMISE
       const dbInvoice = await query<{ statut: string; date_paiement: string | null }>(
         `SELECT statut, date_paiement FROM invoices WHERE id = $1;`,
-        [invoice1EmiseId]
+        [invoice1EmiseId],
       );
       assert.strictEqual(dbInvoice.rows[0].statut, 'EMISE');
       assert.strictEqual(dbInvoice.rows[0].date_paiement, null);
@@ -348,13 +345,13 @@ describe('Payments API Integration Tests', () => {
       // Vérification en base de données : la facture doit maintenant être PAYEE avec date_paiement
       const dbInvoice = await query<{ statut: string; date_paiement: string | null }>(
         `SELECT statut, date_paiement FROM invoices WHERE id = $1;`,
-        [invoice1EmiseId]
+        [invoice1EmiseId],
       );
       assert.strictEqual(dbInvoice.rows[0].statut, 'PAYEE');
       assert.ok(dbInvoice.rows[0].date_paiement !== null);
     });
 
-    it('doit rejeter l\'enregistrement d\'un paiement sur une facture déjà PAYEE (400)', async () => {
+    it("doit rejeter l'enregistrement d'un paiement sur une facture déjà PAYEE (400)", async () => {
       const payload = {
         invoiceId: invoice2PayeeId,
         type: PAYMENT_TYPES.SOLDE,
@@ -379,7 +376,7 @@ describe('Payments API Integration Tests', () => {
       assert.match(json.error.message, /déjà intégralement réglée/);
     });
 
-    it('doit rejeter l\'enregistrement d\'un paiement sur une facture ANNULEE (400)', async () => {
+    it("doit rejeter l'enregistrement d'un paiement sur une facture ANNULEE (400)", async () => {
       const payload = {
         invoiceId: invoice3AnnuleeId,
         type: PAYMENT_TYPES.ACOMPTE,
@@ -426,13 +423,13 @@ describe('Payments API Integration Tests', () => {
     });
   });
 
-  describe('2. Consultation et Isolation d\'accès (GET /api/payments)', () => {
+  describe("2. Consultation et Isolation d'accès (GET /api/payments)", () => {
     it('un usager citoyen peut consulter les règlements de sa propre facture (200)', async () => {
       const req = new NextRequest(
         `http://localhost:3000/api/payments?invoiceId=${invoice1EmiseId}`,
         {
           headers: { Authorization: `Bearer ${citoyen1Token}` },
-        }
+        },
       );
 
       const res = await getPaymentsRoute(req);
@@ -445,13 +442,13 @@ describe('Payments API Integration Tests', () => {
       assert.strictEqual(json.data[0].invoice_id, invoice1EmiseId);
     });
 
-    it('un usager citoyen est interdit de consulter les règlements d\'une facture d\'un tiers (403)', async () => {
+    it("un usager citoyen est interdit de consulter les règlements d'une facture d'un tiers (403)", async () => {
       // Citoyen 2 essaie de consulter les paiements de la facture de Citoyen 1
       const req = new NextRequest(
         `http://localhost:3000/api/payments?invoiceId=${invoice1EmiseId}`,
         {
           headers: { Authorization: `Bearer ${citoyen2Token}` },
-        }
+        },
       );
 
       const res = await getPaymentsRoute(req);
@@ -471,13 +468,13 @@ describe('Payments API Integration Tests', () => {
       assert.strictEqual(res.status, 400);
     });
 
-    it('un gestionnaire peut consulter la liste des règlements d\'une facture ou tous les règlements', async () => {
+    it("un gestionnaire peut consulter la liste des règlements d'une facture ou tous les règlements", async () => {
       // Filtré par facture
       const reqByInvoice = new NextRequest(
         `http://localhost:3000/api/payments?invoiceId=${invoice1EmiseId}`,
         {
           headers: { Authorization: `Bearer ${gestionnaireToken}` },
-        }
+        },
       );
       const resByInvoice = await getPaymentsRoute(reqByInvoice);
       assert.strictEqual(resByInvoice.status, 200);
@@ -510,7 +507,7 @@ describe('Payments API Integration Tests', () => {
       assert.strictEqual(json.data.id, paymentId);
     });
 
-    it('un usager citoyen est rejeté (403) s\'il tente de consulter le règlement d\'un tiers', async () => {
+    it("un usager citoyen est rejeté (403) s'il tente de consulter le règlement d'un tiers", async () => {
       const paymentId = createdPaymentIds[0]; // Appartient à Citoyen 1
       const req = new NextRequest(`http://localhost:3000/api/payments/${paymentId}`, {
         headers: { Authorization: `Bearer ${citoyen2Token}` },

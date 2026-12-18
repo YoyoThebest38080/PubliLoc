@@ -61,7 +61,7 @@ export interface TestNotificationInput {
  */
 export function mapEntityToNotificationConfigDto(
   entity: NotificationConfigEntity,
-  supportedProviders: string[] = ['log', 'smtp']
+  supportedProviders: string[] = ['log', 'smtp'],
 ): NotificationConfigDto {
   const config =
     entity.notification_config &&

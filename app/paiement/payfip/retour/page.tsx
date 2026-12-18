@@ -37,7 +37,7 @@ function PayfipReturnContent() {
 
   const [loading, setLoading] = useState<boolean>(() => Boolean(idOpParam));
   const [error, setError] = useState<string | null>(() =>
-    !idOpParam ? "Identifiant d'opération PayFiP manquant." : null
+    !idOpParam ? "Identifiant d'opération PayFiP manquant." : null,
   );
   const [statusData, setStatusData] = useState<PayfipStatusData | null>(null);
 
@@ -51,25 +51,20 @@ function PayfipReturnContent() {
     async function fetchStatus() {
       try {
         const res = await fetch(
-          `/api/payments/payfip/status?idOp=${encodeURIComponent(idOpParam!)}`
+          `/api/payments/payfip/status?idOp=${encodeURIComponent(idOpParam!)}`,
         );
         const data = await res.json();
         if (!isMounted) return;
 
         if (!res.ok || !data.success) {
-          setError(
-            data.message ||
-              "Impossible de récupérer l'état de la transaction PayFiP."
-          );
+          setError(data.message || "Impossible de récupérer l'état de la transaction PayFiP.");
         } else {
           setStatusData(data.data);
         }
       } catch (err: unknown) {
         if (!isMounted) return;
         const msg =
-          err instanceof Error
-            ? err.message
-            : 'Erreur réseau lors de la vérification du paiement.';
+          err instanceof Error ? err.message : 'Erreur réseau lors de la vérification du paiement.';
         setError(msg);
       } finally {
         if (isMounted) setLoading(false);
@@ -92,9 +87,7 @@ function PayfipReturnContent() {
               <Receipt className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-slate-900">
-                Paiement sécurisé PayFiP (DGFiP)
-              </h1>
+              <h1 className="text-lg font-bold text-slate-900">Paiement sécurisé PayFiP (DGFiP)</h1>
               <p className="text-xs text-slate-500">
                 Direction Générale des Finances Publiques — Télépaiement des collectivités
               </p>
@@ -143,10 +136,8 @@ function PayfipReturnContent() {
                       {formatCentimesToEuros(statusData.montantCentimes)} TTC
                     </strong>{' '}
                     pour la facture{' '}
-                    <span className="font-mono font-semibold">
-                      {statusData.invoiceReference}
-                    </span>{' '}
-                    a été confirmé par le serveur PayFiP. Votre facture est désormais réglée.
+                    <span className="font-mono font-semibold">{statusData.invoiceReference}</span> a
+                    été confirmé par le serveur PayFiP. Votre facture est désormais réglée.
                   </p>
                 </div>
               </div>
@@ -164,9 +155,7 @@ function PayfipReturnContent() {
                   <span className="text-slate-400 block text-xxs font-medium uppercase tracking-wider">
                     Identifiant transaction PayFiP
                   </span>
-                  <span className="font-mono font-semibold text-slate-800">
-                    {statusData.idOp}
-                  </span>
+                  <span className="font-mono font-semibold text-slate-800">{statusData.idOp}</span>
                 </div>
               </div>
 
@@ -187,15 +176,11 @@ function PayfipReturnContent() {
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
-                  <h2 className="text-base font-bold text-amber-900">
-                    Paiement annulé
-                  </h2>
+                  <h2 className="text-base font-bold text-amber-900">Paiement annulé</h2>
                   <p className="text-xs text-amber-800 leading-relaxed">
-                    La transaction a été interrompue à votre demande. Votre compte n&apos;a
-                    pas été débité. La facture{' '}
-                    <span className="font-mono font-semibold">
-                      {statusData.invoiceReference}
-                    </span>{' '}
+                    La transaction a été interrompue à votre demande. Votre compte n&apos;a pas été
+                    débité. La facture{' '}
+                    <span className="font-mono font-semibold">{statusData.invoiceReference}</span>{' '}
                     demeure en attente de règlement et vous pouvez renouveler le paiement à tout
                     moment.
                   </p>
@@ -214,19 +199,14 @@ function PayfipReturnContent() {
           ) : statusData?.statut === 'REFUSE' ? (
             <div className="space-y-6">
               <div className="p-5 bg-red-50/80 border border-red-200 text-red-950 rounded-2xl flex items-start gap-4">
-                <XCircle
-                  className="w-7 h-7 text-red-600 flex-shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
+                <XCircle className="w-7 h-7 text-red-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="space-y-1">
                   <h2 className="text-base font-bold text-red-900">
                     Paiement refusé par l&apos;établissement bancaire
                   </h2>
                   <p className="text-xs text-red-800 leading-relaxed">
                     La transaction de télépaiement pour la facture{' '}
-                    <span className="font-mono font-semibold">
-                      {statusData.invoiceReference}
-                    </span>{' '}
+                    <span className="font-mono font-semibold">{statusData.invoiceReference}</span>{' '}
                     n&apos;a pas pu être autorisée. Aucun débit n&apos;a été effectué. Vous pouvez
                     renouveler votre tentative avec un autre moyen de règlement.
                   </p>
@@ -245,10 +225,7 @@ function PayfipReturnContent() {
           ) : (
             <div className="space-y-6">
               <div className="p-5 bg-blue-50/80 border border-blue-200 text-blue-950 rounded-2xl flex items-start gap-4">
-                <Clock
-                  className="w-7 h-7 text-blue-600 flex-shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
+                <Clock className="w-7 h-7 text-blue-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="space-y-1">
                   <h2 className="text-base font-bold text-blue-900">
                     Paiement en cours de notification

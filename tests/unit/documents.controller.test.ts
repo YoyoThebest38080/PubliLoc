@@ -171,10 +171,7 @@ describe('DocumentsController Unit Tests', () => {
       const controller = new DocumentsController(mockService, mockStorage);
 
       const formData = new FormData();
-      formData.set(
-        'file',
-        new File(['binaire orphelin'], 'test.pdf', { type: 'application/pdf' })
-      );
+      formData.set('file', new File(['binaire orphelin'], 'test.pdf', { type: 'application/pdf' }));
       formData.set('type', 'CONVENTION');
       formData.set('nom_fichier', 'test.pdf');
 
@@ -219,10 +216,7 @@ describe('DocumentsController Unit Tests', () => {
       const controller = new DocumentsController(mockService, mockStorage);
 
       const formData = new FormData();
-      formData.set(
-        'file',
-        new File(['binaire'], 'test.pdf', { type: 'application/pdf' })
-      );
+      formData.set('file', new File(['binaire'], 'test.pdf', { type: 'application/pdf' }));
       formData.set('type', 'CONVENTION');
       formData.set('nom_fichier', 'test.pdf');
 
@@ -257,7 +251,7 @@ describe('DocumentsController Unit Tests', () => {
 
       assert.ok(
         bigJpegBuffer.length > 2 * 1024 * 1024,
-        `Taille initiale ${bigJpegBuffer.length} doit être > 2 Mo`
+        `Taille initiale ${bigJpegBuffer.length} doit être > 2 Mo`,
       );
 
       let storedBuffer: Buffer | null = null;
@@ -317,11 +311,11 @@ describe('DocumentsController Unit Tests', () => {
       const storedBuf = storedBuffer as Buffer;
       assert.ok(
         storedBuf.length <= 2 * 1024 * 1024,
-        `Taille physique ${storedBuf.length} doit être <= 2 Mo`
+        `Taille physique ${storedBuf.length} doit être <= 2 Mo`,
       );
       assert.ok(
         storedBuf.length < bigJpegBuffer.length,
-        'La taille physique doit être inférieure à l’original'
+        'La taille physique doit être inférieure à l’original',
       );
 
       // Vérification de la fidélité des métadonnées
@@ -338,7 +332,7 @@ describe('DocumentsController Unit Tests', () => {
         isImage: () => true,
         compressIfNeeded: async () => {
           throw new ValidationError(
-            "L'image dépasse la limite de 2 Mo et ne peut pas être compressée sous ce seuil sans dégradation excessive de sa lisibilité ou de ses dimensions (inutilisable comme pièce justificative ou preuve)."
+            "L'image dépasse la limite de 2 Mo et ne peut pas être compressée sous ce seuil sans dégradation excessive de sa lisibilité ou de ses dimensions (inutilisable comme pièce justificative ou preuve).",
           );
         },
       } as any;
@@ -417,7 +411,7 @@ describe('DocumentsController Unit Tests', () => {
         mockService,
         mockStorage,
         undefined,
-        mockCleanScanner
+        mockCleanScanner,
       );
 
       const formData = new FormData();
@@ -425,7 +419,7 @@ describe('DocumentsController Unit Tests', () => {
         'file',
         new File(['Contenu d’un document PDF administratif valide'], 'contrat.pdf', {
           type: 'application/pdf',
-        })
+        }),
       );
       formData.set('type', 'CONVENTION');
       formData.set('nom_fichier', 'contrat.pdf');
@@ -480,7 +474,7 @@ describe('DocumentsController Unit Tests', () => {
         mockService,
         mockStorage,
         undefined,
-        mockInfectedScanner
+        mockInfectedScanner,
       );
 
       const formData = new FormData();
@@ -488,7 +482,7 @@ describe('DocumentsController Unit Tests', () => {
         'file',
         new File(['%PDF-1.4 malveillant exploitable'], 'facture_piegee.pdf', {
           type: 'application/pdf',
-        })
+        }),
       );
       formData.set('type', 'FACTURE');
       formData.set('nom_fichier', 'facture_piegee.pdf');
@@ -511,7 +505,7 @@ describe('DocumentsController Unit Tests', () => {
       assert.strictEqual(
         storageUploaded,
         false,
-        'Aucune écriture sur le stockage ne doit avoir lieu pour un fichier infecté'
+        'Aucune écriture sur le stockage ne doit avoir lieu pour un fichier infecté',
       );
     });
 
@@ -521,7 +515,7 @@ describe('DocumentsController Unit Tests', () => {
       const mockUnavailableScanner: IAntiVirusScanner = {
         async scan() {
           throw new AntiVirusUnavailableError(
-            "Le service d'analyse antivirus est temporairement indisponible. Par mesure de sécurité, le téléversement du document ne peut être validé."
+            "Le service d'analyse antivirus est temporairement indisponible. Par mesure de sécurité, le téléversement du document ne peut être validé.",
           );
         },
       };
@@ -529,7 +523,9 @@ describe('DocumentsController Unit Tests', () => {
       const mockStorage: IDocumentStorage = {
         async uploadFile(): Promise<UploadResult> {
           storageUploaded = true;
-          throw new Error('uploadFile ne doit JAMAIS être appelé en cas d’indisponibilité antivirus');
+          throw new Error(
+            'uploadFile ne doit JAMAIS être appelé en cas d’indisponibilité antivirus',
+          );
         },
         async getDownloadUrl(): Promise<DownloadUrlResult> {
           return { url: '', mode: 'proxy' };
@@ -543,7 +539,7 @@ describe('DocumentsController Unit Tests', () => {
         mockService,
         mockStorage,
         undefined,
-        mockUnavailableScanner
+        mockUnavailableScanner,
       );
 
       const formData = new FormData();
@@ -551,7 +547,7 @@ describe('DocumentsController Unit Tests', () => {
         'file',
         new File(['Contenu du fichier légitime'], 'piece_justificative.pdf', {
           type: 'application/pdf',
-        })
+        }),
       );
       formData.set('type', 'JUSTIFICATIF_DOMICILE');
       formData.set('nom_fichier', 'piece_justificative.pdf');
@@ -569,12 +565,15 @@ describe('DocumentsController Unit Tests', () => {
       const body = await res.json();
       assert.strictEqual(body.success, false);
       assert.strictEqual(body.error.code, 'ANTIVIRUS_UNAVAILABLE');
-      assert.match(body.error.message, /service d'analyse antivirus est temporairement indisponible/);
+      assert.match(
+        body.error.message,
+        /service d'analyse antivirus est temporairement indisponible/,
+      );
       assert.match(body.error.message, /Par mesure de sécurité/);
       assert.strictEqual(
         storageUploaded,
         false,
-        'Aucune écriture sur le stockage ne doit avoir lieu en cas d’indisponibilité du scanner'
+        'Aucune écriture sur le stockage ne doit avoir lieu en cas d’indisponibilité du scanner',
       );
     });
   });
@@ -736,7 +735,7 @@ describe('DocumentsController Unit Tests', () => {
           headers: {
             authorization: createAuthHeader(),
           },
-        }
+        },
       );
 
       const res = await controller.getRawDocument(req);
@@ -745,7 +744,7 @@ describe('DocumentsController Unit Tests', () => {
       assert.strictEqual(res.headers.get('content-length'), String(fileBytes.length));
       assert.strictEqual(
         res.headers.get('cache-control'),
-        'private, no-cache, no-store, must-revalidate'
+        'private, no-cache, no-store, must-revalidate',
       );
       assert.ok(res.headers.get('content-disposition')?.includes('justificatif_domicile.pdf'));
 
@@ -777,7 +776,7 @@ describe('DocumentsController Unit Tests', () => {
           headers: {
             authorization: createAuthHeader(),
           },
-        }
+        },
       );
 
       const res = await controller.getRawDocument(req);
@@ -814,7 +813,10 @@ describe('DocumentsController Unit Tests', () => {
       // Fournisseur sans méthode readFile (ex: mode redirect pur / stockage distant type GCS)
       const mockStorage: IDocumentStorage = {
         uploadFile: async () => ({ storageUri: '', checksumSha256: '' }),
-        getDownloadUrl: async () => ({ url: 'https://storage.googleapis.com/signed-url', mode: 'redirect' }),
+        getDownloadUrl: async () => ({
+          url: 'https://storage.googleapis.com/signed-url',
+          mode: 'redirect',
+        }),
         deleteFile: async () => {},
       };
 
@@ -840,7 +842,7 @@ describe('DocumentsController Unit Tests', () => {
           headers: {
             authorization: createAuthHeader(),
           },
-        }
+        },
       );
 
       const res = await controller.getRawDocument(req);
@@ -877,7 +879,7 @@ describe('DocumentsController Unit Tests', () => {
       formData.set(
         'file',
         new Blob([oversizedBuffer], { type: 'application/pdf' }),
-        'grand_document.pdf'
+        'grand_document.pdf',
       );
       formData.set('type', 'CONVENTION');
       formData.set('nom_fichier', 'grand_document.pdf');
@@ -892,7 +894,11 @@ describe('DocumentsController Unit Tests', () => {
 
       const res = await controller.uploadDocument(req);
       assert.strictEqual(res.status, HttpStatus.UNPROCESSABLE_ENTITY);
-      assert.strictEqual(storageCalled, false, 'Le stockage ne doit pas être sollicité si la taille dépasse 10 Mo');
+      assert.strictEqual(
+        storageCalled,
+        false,
+        'Le stockage ne doit pas être sollicité si la taille dépasse 10 Mo',
+      );
       const body = await res.json();
       assert.strictEqual(body.success, false);
       assert.ok(body.error.message.includes('10 Mo'));
@@ -914,7 +920,7 @@ describe('DocumentsController Unit Tests', () => {
           headers: {
             authorization: createAuthHeader(),
           },
-        }
+        },
       );
 
       const res = await controller.getDocuments(req);

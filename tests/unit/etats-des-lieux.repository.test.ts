@@ -101,7 +101,7 @@ describe('EtatsDesLieuxRepository Unit Tests', () => {
   });
 
   it('should return null when etat des lieux is not found by id', async () => {
-    const mockQuery = async () => ({ rows: [] } as any);
+    const mockQuery = async () => ({ rows: [] }) as any;
     const repo = new EtatsDesLieuxRepository(mockQuery as any);
     const entity = await repo.findById('unknown-id');
 
@@ -195,7 +195,7 @@ describe('EtatsDesLieuxRepository Unit Tests', () => {
   });
 
   it('should return null when updating a non-existent etat des lieux', async () => {
-    const mockQuery = async () => ({ rows: [] } as any);
+    const mockQuery = async () => ({ rows: [] }) as any;
     const repo = new EtatsDesLieuxRepository(mockQuery as any);
     const entity = await repo.update('unknown-id', { etat_general: 'MAUVAIS' });
 
@@ -214,7 +214,7 @@ describe('EtatsDesLieuxRepository Unit Tests', () => {
             user_id: 'citoyen-1',
           },
         ],
-      } as any);
+      }) as any;
 
     const repo = new EtatsDesLieuxRepository(mockQuery as any);
     const summary = await repo.getReservationSummary('res-1');
@@ -235,7 +235,7 @@ describe('EtatsDesLieuxRepository Unit Tests', () => {
             email: 'claire.dubois@publiloc.fr',
           },
         ],
-      } as any);
+      }) as any;
 
     const repo = new EtatsDesLieuxRepository(mockQuery as any);
     const agent = await repo.getAgentSummary('agent-1');
@@ -258,7 +258,7 @@ describe('EtatsDesLieuxRepository Unit Tests', () => {
             created_at: '2026-09-20T08:15:00.000Z',
           },
         ],
-      } as any);
+      }) as any;
 
     const repo = new EtatsDesLieuxRepository(mockQuery as any);
     const photos = await repo.findPhotosForEtatDesLieux('edl-uuid-1');

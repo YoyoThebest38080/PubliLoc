@@ -40,10 +40,7 @@ import {
   getPdpProviderConfigSchema,
   pdpProviderConfigurationUnionSchema,
 } from '../../src/backend/modules/pdp-providers/pdp-providers.validation';
-import {
-  BadRequestError,
-  ValidationError,
-} from '../../src/backend/errors/app-error';
+import { BadRequestError, ValidationError } from '../../src/backend/errors/app-error';
 import { USER_ROLES } from '../../src/backend/modules/auth/auth.types';
 
 const mockAdminUser = {
@@ -57,7 +54,7 @@ function createMockPdpProvider(
   code: string,
   libelle: string,
   actif = false,
-  configuration: Record<string, unknown> = {}
+  configuration: Record<string, unknown> = {},
 ): PdpProviderEntity {
   return {
     id: '87654321-4321-4234-8234-987654321098',
@@ -70,8 +67,7 @@ function createMockPdpProvider(
   };
 }
 
-const TEST_ENCRYPTION_KEY =
-  '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+const TEST_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
 describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', () => {
   const originalKey = process.env.APP_ENCRYPTION_KEY;
@@ -128,7 +124,7 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
       let savedConfig: Record<string, unknown> = {};
       const chorusEntity = createMockPdpProvider(
         'CHORUS_PRO',
-        'Chorus Pro (Portail Public de Facturation / PPF)'
+        'Chorus Pro (Portail Public de Facturation / PPF)',
       );
 
       const mockRepo: IPdpProvidersRepository = {
@@ -157,7 +153,7 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
       const result = await service.updateProvider(
         chorusEntity.id,
         { actif: true, configuration: validChorusPayload },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       // Clés persistées chiffrées en base (AES-256-GCM)
@@ -165,11 +161,11 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
       assert.ok(isEncrypted(savedConfig.motDePasseTechnique));
       assert.strictEqual(
         decryptSecret(savedConfig.clientSecret as string),
-        'PISTE_OAUTH_SUPER_SECRET_KEY'
+        'PISTE_OAUTH_SUPER_SECRET_KEY',
       );
       assert.strictEqual(
         decryptSecret(savedConfig.motDePasseTechnique as string),
-        'MDP_CPRO_ACCOUNT_BASE64_SOURCE'
+        'MDP_CPRO_ACCOUNT_BASE64_SOURCE',
       );
       // Secrets masqués dans le DTO renvoyé
       assert.strictEqual(result.configuration.clientSecret, SENSITIVE_MASK);
@@ -192,7 +188,7 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
           identifiantTechnique: 'EXISTING_TECH_USER',
           motDePasseTechnique: 'EXISTING_REAL_CPRO_PASSWORD',
           siret: '21380193400010',
-        }
+        },
       );
 
       const mockRepo: IPdpProvidersRepository = {
@@ -222,18 +218,18 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
       const result = await service.updateProvider(
         existingChorus.id,
         { configuration: updatePayload },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       assert.ok(isEncrypted(savedConfig.clientSecret));
       assert.ok(isEncrypted(savedConfig.motDePasseTechnique));
       assert.strictEqual(
         decryptSecret(savedConfig.clientSecret as string),
-        'EXISTING_REAL_PISTE_SECRET'
+        'EXISTING_REAL_PISTE_SECRET',
       );
       assert.strictEqual(
         decryptSecret(savedConfig.motDePasseTechnique as string),
-        'EXISTING_REAL_CPRO_PASSWORD'
+        'EXISTING_REAL_CPRO_PASSWORD',
       );
       assert.strictEqual(savedConfig.identifiantTechnique, 'NEW_TECH_USER_99');
       assert.strictEqual(result.configuration.clientSecret, SENSITIVE_MASK);
@@ -282,13 +278,13 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
       const result = await service.updateProvider(
         seresEntity.id,
         { actif: false, configuration: validSeres },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       assert.ok(isEncrypted(savedConfig.cleApi));
       assert.strictEqual(
         decryptSecret(savedConfig.cleApi as string),
-        'SERES_API_TOKEN_CONFIDENTIAL_123'
+        'SERES_API_TOKEN_CONFIDENTIAL_123',
       );
       assert.strictEqual(result.configuration.cleApi, SENSITIVE_MASK);
       assert.strictEqual(result.configuration.identifiantCompte, 'DOCAPOSTE-CONTRAT-38080');
@@ -296,12 +292,8 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
       // Tentative d'activation : refusée car non raccordable
       await assert.rejects(
         async () =>
-          service.updateProvider(
-            seresEntity.id,
-            { actif: true },
-            { adminUser: mockAdminUser }
-          ),
-        /L'activation de la plateforme \[Seres .*\] est impossible : cette intégration n'est pas disponible pour le moment/
+          service.updateProvider(seresEntity.id, { actif: true }, { adminUser: mockAdminUser }),
+        /L'activation de la plateforme \[Seres .*\] est impossible : cette intégration n'est pas disponible pour le moment/,
       );
     });
   });
@@ -336,13 +328,13 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
       const result = await service.updateProvider(
         pennylaneEntity.id,
         { actif: true, configuration: { apiKey: 'penny_company_key_abcdef123456' } },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       assert.ok(isEncrypted(savedConfig.apiKey));
       assert.strictEqual(
         decryptSecret(savedConfig.apiKey as string),
-        'penny_company_key_abcdef123456'
+        'penny_company_key_abcdef123456',
       );
       assert.strictEqual(result.configuration.apiKey, SENSITIVE_MASK);
     });
@@ -386,13 +378,13 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
             jetonAcces: 'TIIME_OAUTH_ACCESS_TOKEN_SECRET',
           },
         },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       assert.ok(isEncrypted(savedConfig.jetonAcces));
       assert.strictEqual(
         decryptSecret(savedConfig.jetonAcces as string),
-        'TIIME_OAUTH_ACCESS_TOKEN_SECRET'
+        'TIIME_OAUTH_ACCESS_TOKEN_SECRET',
       );
       assert.strictEqual(result.configuration.jetonAcces, SENSITIVE_MASK);
       assert.strictEqual(result.configuration.identifiantPartenaire, 'TIIME-INTEGRATOR-PARTNER');
@@ -400,12 +392,8 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
       // Tentative d'activation : refusée car non raccordable
       await assert.rejects(
         async () =>
-          service.updateProvider(
-            tiimeEntity.id,
-            { actif: true },
-            { adminUser: mockAdminUser }
-          ),
-        /L'activation de la plateforme \[Tiime\] est impossible : cette intégration n'est pas disponible pour le moment/
+          service.updateProvider(tiimeEntity.id, { actif: true }, { adminUser: mockAdminUser }),
+        /L'activation de la plateforme \[Tiime\] est impossible : cette intégration n'est pas disponible pour le moment/,
       );
     });
   });
@@ -452,14 +440,11 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
       const result = await service.updateProvider(
         sellsyEntity.id,
         { actif: true, configuration: validSellsy },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       assert.ok(isEncrypted(savedConfig.clientSecret));
-      assert.strictEqual(
-        decryptSecret(savedConfig.clientSecret as string),
-        'sellsy_secret_456'
-      );
+      assert.strictEqual(decryptSecret(savedConfig.clientSecret as string), 'sellsy_secret_456');
       assert.strictEqual(result.configuration.clientSecret, SENSITIVE_MASK);
       assert.strictEqual(result.configuration.clientId, 'sellsy_client_id_123');
     });
@@ -495,25 +480,18 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
       const result = await service.updateProvider(
         indyEntity.id,
         { actif: false, configuration: { jetonAcces: 'INDY_TOKEN_SECRET_99' } },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       assert.ok(isEncrypted(savedConfig.jetonAcces));
-      assert.strictEqual(
-        decryptSecret(savedConfig.jetonAcces as string),
-        'INDY_TOKEN_SECRET_99'
-      );
+      assert.strictEqual(decryptSecret(savedConfig.jetonAcces as string), 'INDY_TOKEN_SECRET_99');
       assert.strictEqual(result.configuration.jetonAcces, SENSITIVE_MASK);
 
       // Tentative d'activation : refusée car non raccordable
       await assert.rejects(
         async () =>
-          service.updateProvider(
-            indyEntity.id,
-            { actif: true },
-            { adminUser: mockAdminUser }
-          ),
-        /L'activation de la plateforme \[Indy\] est impossible : cette intégration n'est pas disponible pour le moment/
+          service.updateProvider(indyEntity.id, { actif: true }, { adminUser: mockAdminUser }),
+        /L'activation de la plateforme \[Indy\] est impossible : cette intégration n'est pas disponible pour le moment/,
       );
     });
   });
@@ -560,13 +538,13 @@ describe('Validation typée par plateforme PDP (Zod) & Masquage des Secrets', ()
       const result = await service.updateProvider(
         odooEntity.id,
         { actif: true, configuration: validOdoo },
-        { adminUser: mockAdminUser }
+        { adminUser: mockAdminUser },
       );
 
       assert.ok(isEncrypted(savedConfig.apiKey));
       assert.strictEqual(
         decryptSecret(savedConfig.apiKey as string),
-        'ODOO_SUPER_SECRET_USER_API_KEY'
+        'ODOO_SUPER_SECRET_USER_API_KEY',
       );
       assert.strictEqual(result.configuration.apiKey, SENSITIVE_MASK);
       assert.strictEqual(result.configuration.login, 'facturation-service@mairie-ida.fr');

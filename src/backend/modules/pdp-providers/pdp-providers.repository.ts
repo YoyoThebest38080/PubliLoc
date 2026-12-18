@@ -28,7 +28,7 @@ export interface IPdpProvidersRepository {
   findActiveProviders(): Promise<PdpProviderEntity[]>;
   update(
     id: string,
-    fields: { actif?: boolean; configuration?: Record<string, unknown> }
+    fields: { actif?: boolean; configuration?: Record<string, unknown> },
   ): Promise<PdpProviderEntity | null>;
   recordAuditLog(params: AuditLogParams): Promise<void>;
 }
@@ -54,7 +54,7 @@ export class PdpProvidersRepository implements IPdpProvidersRepository {
   async findById(id: string): Promise<PdpProviderEntity | null> {
     const res = await query<PdpProviderEntity>(
       'SELECT * FROM pdp_providers WHERE id = $1 LIMIT 1;',
-      [id]
+      [id],
     );
     return res.rows[0] || null;
   }
@@ -65,7 +65,7 @@ export class PdpProvidersRepository implements IPdpProvidersRepository {
   async findByCode(code: string): Promise<PdpProviderEntity | null> {
     const res = await query<PdpProviderEntity>(
       'SELECT * FROM pdp_providers WHERE code = $1 LIMIT 1;',
-      [code]
+      [code],
     );
     return res.rows[0] || null;
   }
@@ -75,7 +75,7 @@ export class PdpProvidersRepository implements IPdpProvidersRepository {
    */
   async findActiveProviders(): Promise<PdpProviderEntity[]> {
     const res = await query<PdpProviderEntity>(
-      'SELECT * FROM pdp_providers WHERE actif = TRUE ORDER BY code ASC;'
+      'SELECT * FROM pdp_providers WHERE actif = TRUE ORDER BY code ASC;',
     );
     return res.rows;
   }
@@ -85,7 +85,7 @@ export class PdpProvidersRepository implements IPdpProvidersRepository {
    */
   async update(
     id: string,
-    fields: { actif?: boolean; configuration?: Record<string, unknown> }
+    fields: { actif?: boolean; configuration?: Record<string, unknown> },
   ): Promise<PdpProviderEntity | null> {
     const setClauses: string[] = [];
     const values: unknown[] = [];
@@ -137,7 +137,7 @@ export class PdpProvidersRepository implements IPdpProvidersRepository {
         JSON.stringify(params.details),
         params.ipAddress || '127.0.0.1',
         params.userAgent || 'PubliLoc API',
-      ]
+      ],
     );
   }
 }

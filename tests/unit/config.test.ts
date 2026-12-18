@@ -16,16 +16,27 @@ describe('Environment & Database Configuration', () => {
 
   it('should enforce JWT_SECRET requirement with minimum 32 characters in active env', () => {
     assert.ok(env.JWT_SECRET);
-    assert.ok(env.JWT_SECRET.length >= 32, `JWT_SECRET must be >= 32 chars, got ${env.JWT_SECRET.length}`);
+    assert.ok(
+      env.JWT_SECRET.length >= 32,
+      `JWT_SECRET must be >= 32 chars, got ${env.JWT_SECRET.length}`,
+    );
   });
 
   it('should generate an ephemeral in-memory JWT_SECRET when NODE_ENV is test and JWT_SECRET is absent or short', () => {
-    const configWithoutSecret = loadEnvConfig({ ...process.env, NODE_ENV: 'test', JWT_SECRET: undefined });
+    const configWithoutSecret = loadEnvConfig({
+      ...process.env,
+      NODE_ENV: 'test',
+      JWT_SECRET: undefined,
+    });
     assert.ok(configWithoutSecret.JWT_SECRET);
     assert.strictEqual(typeof configWithoutSecret.JWT_SECRET, 'string');
     assert.ok(configWithoutSecret.JWT_SECRET.length >= 32);
 
-    const configWithShortSecret = loadEnvConfig({ ...process.env, NODE_ENV: 'test', JWT_SECRET: 'trop-court-10ch' });
+    const configWithShortSecret = loadEnvConfig({
+      ...process.env,
+      NODE_ENV: 'test',
+      JWT_SECRET: 'trop-court-10ch',
+    });
     assert.ok(configWithShortSecret.JWT_SECRET);
     assert.ok(configWithShortSecret.JWT_SECRET.length >= 32);
     assert.notStrictEqual(configWithShortSecret.JWT_SECRET, 'trop-court-10ch');
@@ -42,7 +53,7 @@ describe('Environment & Database Configuration', () => {
           assert.match(err.message, /JWT_SECRET/i);
           return true;
         },
-        `loadEnvConfig() doit lever une exception bloquante si JWT_SECRET est absent en mode ${envMode}`
+        `loadEnvConfig() doit lever une exception bloquante si JWT_SECRET est absent en mode ${envMode}`,
       );
 
       // 2. Cas : JWT_SECRET trop court (< 32 caractères)
@@ -54,7 +65,7 @@ describe('Environment & Database Configuration', () => {
           assert.match(err.message, /JWT_SECRET doit comporter au moins 32 caractères/i);
           return true;
         },
-        `loadEnvConfig() doit lever une exception bloquante si JWT_SECRET fait moins de 32 caractères en mode ${envMode}`
+        `loadEnvConfig() doit lever une exception bloquante si JWT_SECRET fait moins de 32 caractères en mode ${envMode}`,
       );
     }
   });

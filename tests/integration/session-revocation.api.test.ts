@@ -64,7 +64,7 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, $2, $3, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [adminEmail, passwordHash, USER_ROLES.ADMINISTRATEUR]
+      [adminEmail, passwordHash, USER_ROLES.ADMINISTRATEUR],
     );
     adminUserId = adminRes.rows[0].id;
     createdUserIds.push(adminUserId);
@@ -80,7 +80,7 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, $2, $3, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [gestEmail, passwordHash, USER_ROLES.GESTIONNAIRE]
+      [gestEmail, passwordHash, USER_ROLES.GESTIONNAIRE],
     );
     gestUserId = gestRes.rows[0].id;
     createdUserIds.push(gestUserId);
@@ -96,7 +96,7 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, $2, $3, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [citoyenEmail, passwordHash, USER_ROLES.CITOYEN]
+      [citoyenEmail, passwordHash, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citoyenRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -112,7 +112,7 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, $2, $3, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [targetUserEmail, passwordHash, USER_ROLES.CITOYEN]
+      [targetUserEmail, passwordHash, USER_ROLES.CITOYEN],
     );
     targetUserId = targetRes.rows[0].id;
     createdUserIds.push(targetUserId);
@@ -131,7 +131,7 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
       `INSERT INTO users (email, password_hash, role_id, statut, last_login_at, created_at, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, $2, $3, 'ACTIF', $4, $4, $4, 'v1.0')
        RETURNING id;`,
-      [rgpdUserEmail, passwordHash, USER_ROLES.CITOYEN, tenYearsAgo]
+      [rgpdUserEmail, passwordHash, USER_ROLES.CITOYEN, tenYearsAgo],
     );
     rgpdUserId = rgpdRes.rows[0].id;
     createdUserIds.push(rgpdUserId);
@@ -139,7 +139,7 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
     await query(
       `INSERT INTO user_profiles (user_id, profile_type, nom, prenom, telephone, adresse_ligne1, code_postal, ville)
        VALUES ($1, 'PARTICULIER_RESIDENT', 'RgpdNom', 'RgpdPrenom', '0600000000', '1 Rue du Test', '38080', 'L Isle d Abeau');`,
-      [rgpdUserId]
+      [rgpdUserId],
     );
 
     // Initialiser le cache de révocation
@@ -283,7 +283,9 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
       adminUserId,
     });
 
-    const isAnonymized = anonymisationResult.details.some(d => d.userId === rgpdUserId && d.success);
+    const isAnonymized = anonymisationResult.details.some(
+      d => d.userId === rgpdUserId && d.success,
+    );
     assert.strictEqual(isAnonymized, true, 'L’usager doit être anonymisé');
 
     // D. Le jeton doit être immédiatement révoqué et rejeté à 401
@@ -296,10 +298,15 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
 
   it('4. Révocation administrative : contrôle RBAC et déconnexion forcée', async () => {
     // A. Contrôle RBAC : Rejet à 401 si appel non authentifié
-    const unauthReq = new NextRequest(`http://localhost:3000/api/admin/users/${targetUserId}/revoke-sessions`, {
-      method: 'POST',
+    const unauthReq = new NextRequest(
+      `http://localhost:3000/api/admin/users/${targetUserId}/revoke-sessions`,
+      {
+        method: 'POST',
+      },
+    );
+    const unauthRes = await revokeSessionsRoute(unauthReq, {
+      params: Promise.resolve({ id: targetUserId }),
     });
-    const unauthRes = await revokeSessionsRoute(unauthReq, { params: Promise.resolve({ id: targetUserId }) });
     assert.strictEqual(unauthRes.status, 401);
 
     // B. Contrôle RBAC : Rejet à 403 si appelé par un CITOYEN
@@ -309,19 +316,29 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
       role: USER_ROLES.CITOYEN,
       statut: 'ACTIF',
     }).token;
-    const citoyenReq = new NextRequest(`http://localhost:3000/api/admin/users/${targetUserId}/revoke-sessions`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${activeCitoyenToken}` },
+    const citoyenReq = new NextRequest(
+      `http://localhost:3000/api/admin/users/${targetUserId}/revoke-sessions`,
+      {
+        method: 'POST',
+        headers: { authorization: `Bearer ${activeCitoyenToken}` },
+      },
+    );
+    const citoyenRes = await revokeSessionsRoute(citoyenReq, {
+      params: Promise.resolve({ id: targetUserId }),
     });
-    const citoyenRes = await revokeSessionsRoute(citoyenReq, { params: Promise.resolve({ id: targetUserId }) });
     assert.strictEqual(citoyenRes.status, 403);
 
     // C. Contrôle RBAC : Rejet à 403 si appelé par un GESTIONNAIRE
-    const gestReq = new NextRequest(`http://localhost:3000/api/admin/users/${targetUserId}/revoke-sessions`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${gestToken}` },
+    const gestReq = new NextRequest(
+      `http://localhost:3000/api/admin/users/${targetUserId}/revoke-sessions`,
+      {
+        method: 'POST',
+        headers: { authorization: `Bearer ${gestToken}` },
+      },
+    );
+    const gestRes = await revokeSessionsRoute(gestReq, {
+      params: Promise.resolve({ id: targetUserId }),
     });
-    const gestRes = await revokeSessionsRoute(gestReq, { params: Promise.resolve({ id: targetUserId }) });
     assert.strictEqual(gestRes.status, 403);
 
     // D. Vérification que la session de targetUserId est active
@@ -332,14 +349,19 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
     assert.strictEqual(meBeforeRes.status, 200);
 
     // E. Déconnexion forcée par un ADMINISTRATEUR → HTTP 200
-    const adminReq = new NextRequest(`http://localhost:3000/api/admin/users/${targetUserId}/revoke-sessions`, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-        'x-correlation-id': `corr-admin-force-${testRunId}`,
+    const adminReq = new NextRequest(
+      `http://localhost:3000/api/admin/users/${targetUserId}/revoke-sessions`,
+      {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          'x-correlation-id': `corr-admin-force-${testRunId}`,
+        },
       },
+    );
+    const adminRes = await revokeSessionsRoute(adminReq, {
+      params: Promise.resolve({ id: targetUserId }),
     });
-    const adminRes = await revokeSessionsRoute(adminReq, { params: Promise.resolve({ id: targetUserId }) });
     assert.strictEqual(adminRes.status, 200);
 
     // F. La session active de l'utilisateur ciblé est immédiatement révoquée → 401
@@ -347,7 +369,11 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
       headers: { authorization: `Bearer ${targetToken}` },
     });
     const meAfterRes = await meRoute(meAfter);
-    assert.strictEqual(meAfterRes.status, 401, 'Toutes les sessions de l’usager doivent être invalidées');
+    assert.strictEqual(
+      meAfterRes.status,
+      401,
+      'Toutes les sessions de l’usager doivent être invalidées',
+    );
 
     // G. Vérification de la traçabilité dans la table audit_logs
     const auditRes = await query<{
@@ -362,10 +388,14 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
        WHERE entite_id = $1 AND details->>'action' = 'ADMIN_FORCE_LOGOUT'
        ORDER BY created_at DESC
        LIMIT 1;`,
-      [targetUserId]
+      [targetUserId],
     );
 
-    assert.strictEqual(auditRes.rows.length, 1, 'L’action de déconnexion forcée doit être inscrite dans audit_logs');
+    assert.strictEqual(
+      auditRes.rows.length,
+      1,
+      'L’action de déconnexion forcée doit être inscrite dans audit_logs',
+    );
     assert.strictEqual(auditRes.rows[0].user_id, adminUserId);
     assert.strictEqual(auditRes.rows[0].action, 'ACTION_ADMIN');
     assert.strictEqual(auditRes.rows[0].entite_type, 'UTILISATEUR');
@@ -386,12 +416,9 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
     await sessionRevocationService.revokeToken(validSignedToken, 'LOGOUT');
 
     // Tentative de vérification
-    assert.throws(
-      () => {
-        authService.verifyToken(validSignedToken);
-      },
-      /Session révoquée : ce jeton a été invalidé/
-    );
+    assert.throws(() => {
+      authService.verifyToken(validSignedToken);
+    }, /Session révoquée : ce jeton a été invalidé/);
   });
 
   it('6. Purge automatique des entrées expirées en base', async () => {
@@ -402,14 +429,14 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
     await query(
       `INSERT INTO auth_revocations (token_id, user_id, revocation_type, reason, revoked_at, expires_at)
        VALUES ($1, $2, 'TOKEN', 'LOGOUT', CURRENT_TIMESTAMP - INTERVAL '2 hours', CURRENT_TIMESTAMP - INTERVAL '1 hour');`,
-      [expiredTokenId, adminUserId]
+      [expiredTokenId, adminUserId],
     );
 
     // Inscription en base d'une entrée active (1 jour dans le futur)
     await query(
       `INSERT INTO auth_revocations (token_id, user_id, revocation_type, reason, revoked_at, expires_at)
        VALUES ($1, $2, 'TOKEN', 'LOGOUT', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '1 day');`,
-      [activeTokenId, adminUserId]
+      [activeTokenId, adminUserId],
     );
 
     const { purgedCount } = await sessionRevocationService.purgeExpiredRevocations();
@@ -418,14 +445,14 @@ describe('Session Revocation API Integration Tests (PostgreSQL Cloud SQL)', () =
     // Vérification que l'entrée expirée n'existe plus en base
     const checkExpired = await query(
       `SELECT COUNT(*) as count FROM auth_revocations WHERE token_id = $1`,
-      [expiredTokenId]
+      [expiredTokenId],
     );
     assert.strictEqual(parseInt(checkExpired.rows[0].count, 10), 0);
 
     // Vérification que l'entrée active existe toujours
     const checkActive = await query(
       `SELECT COUNT(*) as count FROM auth_revocations WHERE token_id = $1`,
-      [activeTokenId]
+      [activeTokenId],
     );
     assert.strictEqual(parseInt(checkActive.rows[0].count, 10), 1);
 

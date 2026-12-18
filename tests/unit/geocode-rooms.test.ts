@@ -177,7 +177,7 @@ describe('GeocodingService & geocode-rooms Script Unit Tests', () => {
       (err: Error) => {
         assert.ok(err.message.includes('503'));
         return true;
-      }
+      },
     );
   });
 

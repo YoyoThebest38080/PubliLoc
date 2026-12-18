@@ -9,11 +9,7 @@
  */
 
 import { query } from '../../database/pool';
-import {
-  DocumentEntity,
-  DocumentFilterOptions,
-  CreateDocumentInput,
-} from './documents.types';
+import { DocumentEntity, DocumentFilterOptions, CreateDocumentInput } from './documents.types';
 
 export interface IDocumentsRepository {
   create(data: CreateDocumentInput): Promise<DocumentEntity>;
@@ -24,7 +20,7 @@ export interface IDocumentsRepository {
   updateVerificationStatus(
     id: string,
     statut: 'VALIDE' | 'REJETE' | 'PURGE',
-    motifRejet?: string | null
+    motifRejet?: string | null,
   ): Promise<DocumentEntity | null>;
 }
 
@@ -138,13 +134,13 @@ export class DocumentsRepository implements IDocumentsRepository {
     const sql = `SELECT * FROM documents ${whereClause} ORDER BY created_at DESC;`;
 
     const res = await this.dbQuery<any>(sql, params);
-    return res.rows.map((row) => this.mapRowToEntity(row));
+    return res.rows.map(row => this.mapRowToEntity(row));
   }
 
   async updateVerificationStatus(
     id: string,
     statut: 'VALIDE' | 'REJETE' | 'PURGE',
-    motifRejet?: string | null
+    motifRejet?: string | null,
   ): Promise<DocumentEntity | null> {
     const sql = `
       UPDATE documents

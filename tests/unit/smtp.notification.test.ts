@@ -63,7 +63,7 @@ describe('SMTP Notification Sender & Security Unit Tests', () => {
           password: 'SecretPassword123',
           from: 'Mairie de Test <contact@commune.fr>',
         },
-        mockTransporter
+        mockTransporter,
       );
 
       assert.strictEqual(sender.providerName, 'smtp');
@@ -83,7 +83,10 @@ describe('SMTP Notification Sender & Security Unit Tests', () => {
       assert.ok(sentMailOptions);
       assert.strictEqual((sentMailOptions as any).from, 'Mairie de Test <contact@commune.fr>');
       assert.strictEqual((sentMailOptions as any).to, 'citoyen@publiloc.fr');
-      assert.strictEqual((sentMailOptions as any).subject, 'Confirmation de votre réservation RES-2026-999');
+      assert.strictEqual(
+        (sentMailOptions as any).subject,
+        'Confirmation de votre réservation RES-2026-999',
+      );
       assert.strictEqual((sentMailOptions as any).text, 'Votre convention est prête.');
     });
   });
@@ -103,7 +106,7 @@ describe('SMTP Notification Sender & Security Unit Tests', () => {
           user: 'mauvais-compte',
           password: 'mauvais-mot-de-passe',
         },
-        failingTransporter
+        failingTransporter,
       );
 
       // L'appel ne doit pas lever d'erreur
@@ -137,7 +140,7 @@ describe('SMTP Notification Sender & Security Unit Tests', () => {
           host: '192.168.1.100',
           port: 587,
         },
-        networkFailTransporter
+        networkFailTransporter,
       );
 
       const result = await sender.send({
@@ -220,16 +223,17 @@ describe('SMTP Notification Sender & Security Unit Tests', () => {
 
       const mockRepo: INotificationConfigRepository = {
         getConfig: async () => storedEntity,
-        update: async (fields) => {
+        update: async fields => {
           storedEntity = {
             ...storedEntity,
-            notification_provider: fields.notification_provider ?? storedEntity.notification_provider,
+            notification_provider:
+              fields.notification_provider ?? storedEntity.notification_provider,
             notification_config: fields.notification_config ?? storedEntity.notification_config,
             updated_at: new Date(),
           };
           return storedEntity;
         },
-        recordAuditLog: async (params) => {
+        recordAuditLog: async params => {
           auditLogsRecorded.push(params);
         },
       };
@@ -250,8 +254,13 @@ describe('SMTP Notification Sender & Security Unit Tests', () => {
           },
         },
         {
-          adminUser: { sub: 'admin-1', email: 'admin@commune.fr', role: 'ADMINISTRATEUR', statut: 'ACTIF' },
-        }
+          adminUser: {
+            sub: 'admin-1',
+            email: 'admin@commune.fr',
+            role: 'ADMINISTRATEUR',
+            statut: 'ACTIF',
+          },
+        },
       );
 
       // 1. Le DTO retourné ne révèle pas le mot de passe
@@ -263,12 +272,9 @@ describe('SMTP Notification Sender & Security Unit Tests', () => {
       const storedPassword = (storedEntity.notification_config as any).password;
       assert.ok(
         typeof storedPassword === 'string' && storedPassword.startsWith(ENCRYPTION_PREFIX),
-        'Le mot de passe préservé doit être chiffré avec enc:v1:'
+        'Le mot de passe préservé doit être chiffré avec enc:v1:',
       );
-      assert.strictEqual(
-        decryptSecret(storedPassword),
-        'MotDePasseInitialConserve123!'
-      );
+      assert.strictEqual(decryptSecret(storedPassword), 'MotDePasseInitialConserve123!');
 
       // 3. Dans les logs d'audit, le mot de passe est obfusqué
       assert.strictEqual(auditLogsRecorded.length, 1);

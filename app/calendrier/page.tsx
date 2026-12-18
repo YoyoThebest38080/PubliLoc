@@ -59,7 +59,9 @@ export default function CalendarPage() {
   const [capaciteMax, setCapaciteMax] = useState<string>('');
   const [currentDate, setCurrentDate] = useState<Date>(() => new Date(2026, 8, 1)); // Septembre 2026
 
-  const [availabilitiesByRoom, setAvailabilitiesByRoom] = useState<Record<string, RoomAvailabilityData>>({});
+  const [availabilitiesByRoom, setAvailabilitiesByRoom] = useState<
+    Record<string, RoomAvailabilityData>
+  >({});
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedDayDetails, setSelectedDayDetails] = useState<{
@@ -145,10 +147,10 @@ export default function CalendarPage() {
     const promises = roomsList.map(r =>
       apiClient
         .get<RoomAvailabilityData>(
-          `/api/rooms/${r.id}/disponibilites?dateDebut=${encodeURIComponent(dateDebut)}&dateFin=${encodeURIComponent(dateFin)}`
+          `/api/rooms/${r.id}/disponibilites?dateDebut=${encodeURIComponent(dateDebut)}&dateFin=${encodeURIComponent(dateFin)}`,
         )
         .then(res => (res.success && res.data ? res.data : null))
-        .catch(() => null)
+        .catch(() => null),
     );
 
     Promise.all(promises)
@@ -315,7 +317,8 @@ export default function CalendarPage() {
               Calendrier des disponibilités des salles communales
             </h1>
             <p className="text-xs text-slate-600 mt-1">
-              Consultez en un coup d&apos;œil l&apos;état des espaces municipaux en temps réel sans données nominatives.
+              Consultez en un coup d&apos;œil l&apos;état des espaces municipaux en temps réel sans
+              données nominatives.
             </p>
           </div>
 
@@ -361,7 +364,10 @@ export default function CalendarPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Sélection de la salle */}
             <div className="lg:col-span-2">
-              <label htmlFor="filter-room-select" className="block text-xxs font-semibold text-slate-600 mb-1">
+              <label
+                htmlFor="filter-room-select"
+                className="block text-xxs font-semibold text-slate-600 mb-1"
+              >
                 Salle communale
               </label>
               <Select
@@ -375,7 +381,10 @@ export default function CalendarPage() {
 
             {/* Capacité minimale */}
             <div>
-              <label htmlFor="filter-cap-min" className="block text-xxs font-semibold text-slate-600 mb-1">
+              <label
+                htmlFor="filter-cap-min"
+                className="block text-xxs font-semibold text-slate-600 mb-1"
+              >
                 Capacité minimale (personnes)
               </label>
               <div className="relative">
@@ -388,13 +397,19 @@ export default function CalendarPage() {
                   onChange={e => setCapaciteMin(e.target.value)}
                   className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[var(--theme-primary)]"
                 />
-                <Users className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5 pointer-events-none" aria-hidden="true" />
+                <Users
+                  className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5 pointer-events-none"
+                  aria-hidden="true"
+                />
               </div>
             </div>
 
             {/* Capacité maximale */}
             <div>
-              <label htmlFor="filter-cap-max" className="block text-xxs font-semibold text-slate-600 mb-1">
+              <label
+                htmlFor="filter-cap-max"
+                className="block text-xxs font-semibold text-slate-600 mb-1"
+              >
                 Capacité maximale (personnes)
               </label>
               <div className="relative">
@@ -407,7 +422,10 @@ export default function CalendarPage() {
                   onChange={e => setCapaciteMax(e.target.value)}
                   className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[var(--theme-primary)]"
                 />
-                <Users className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5 pointer-events-none" aria-hidden="true" />
+                <Users
+                  className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5 pointer-events-none"
+                  aria-hidden="true"
+                />
               </div>
             </div>
           </div>
@@ -435,15 +453,24 @@ export default function CalendarPage() {
             {/* Légende colorimétrique sans texte intrusif */}
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-md bg-emerald-100 border border-emerald-400" aria-hidden="true" />
+                <span
+                  className="w-3 h-3 rounded-md bg-emerald-100 border border-emerald-400"
+                  aria-hidden="true"
+                />
                 <span className="text-slate-700 font-medium">Disponible</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-md bg-amber-100 border border-amber-400" aria-hidden="true" />
+                <span
+                  className="w-3 h-3 rounded-md bg-amber-100 border border-amber-400"
+                  aria-hidden="true"
+                />
                 <span className="text-slate-700 font-medium">Partiellement réservé / En cours</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-md bg-rose-100 border border-rose-400" aria-hidden="true" />
+                <span
+                  className="w-3 h-3 rounded-md bg-rose-100 border border-rose-400"
+                  aria-hidden="true"
+                />
                 <span className="text-slate-700 font-medium">Occupé / Non disponible</span>
               </div>
             </div>
@@ -479,7 +506,10 @@ export default function CalendarPage() {
           {/* État de chargement */}
           {isLoading ? (
             <div className="p-16 flex flex-col items-center justify-center space-y-3 min-h-[420px]">
-              <Loader2 className="w-7 h-7 animate-spin text-[var(--theme-primary)]" aria-hidden="true" />
+              <Loader2
+                className="w-7 h-7 animate-spin text-[var(--theme-primary)]"
+                aria-hidden="true"
+              />
               <p className="text-xs text-slate-500 font-medium">
                 Vérification des disponibilités municipales en cours...
               </p>
@@ -531,8 +561,8 @@ export default function CalendarPage() {
                       dayState.statutGlobal === 'DISPONIBLE'
                         ? 'Disponible'
                         : dayState.statutGlobal === 'PARTIEL'
-                        ? 'Partiellement réservé'
-                        : 'Occupé'
+                          ? 'Partiellement réservé'
+                          : 'Occupé'
                     }. Cliquez pour afficher le récapitulatif des créneaux.`}
                   >
                     <div className="flex items-center justify-between w-full">
@@ -541,8 +571,8 @@ export default function CalendarPage() {
                           isToday
                             ? 'bg-[var(--theme-primary)] text-white shadow-xs'
                             : isWeekend
-                            ? 'text-slate-800'
-                            : 'text-slate-700'
+                              ? 'text-slate-800'
+                              : 'text-slate-700'
                         }`}
                       >
                         {day}
@@ -555,8 +585,8 @@ export default function CalendarPage() {
                           dayState.statutGlobal === 'DISPONIBLE'
                             ? 'Salle disponible'
                             : dayState.statutGlobal === 'PARTIEL'
-                            ? 'Créneau partiellement occupé'
-                            : 'Créneau occupé'
+                              ? 'Créneau partiellement occupé'
+                              : 'Créneau occupé'
                         }
                       />
                     </div>
@@ -659,7 +689,9 @@ export default function CalendarPage() {
                           </Button>
                         </Link>
                       ) : (
-                        <span className="text-xxs text-slate-400 italic">Créneau non réservable</span>
+                        <span className="text-xxs text-slate-400 italic">
+                          Créneau non réservable
+                        </span>
                       )}
                     </div>
                   </div>

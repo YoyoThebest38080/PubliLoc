@@ -22,7 +22,7 @@ export class AntiVirusInfectedError extends ValidationError {
     const detail = virusName ? ` (menace détectée : ${virusName})` : '';
     super(
       message ||
-        `Le document téléversé a été rejeté car il contient un fichier malveillant ou infecté${detail}.`
+        `Le document téléversé a été rejeté car il contient un fichier malveillant ou infecté${detail}.`,
     );
     this.virusName = virusName;
   }
@@ -36,7 +36,7 @@ export class AntiVirusInfectedError extends ValidationError {
 export class AntiVirusUnavailableError extends AppError {
   constructor(
     message = "Le service d'analyse antivirus est temporairement indisponible. Par mesure de sécurité, le téléversement du document ne peut être validé. Veuillez réessayer ultérieurement.",
-    details?: unknown
+    details?: unknown,
   ) {
     super(message, HttpStatus.SERVICE_UNAVAILABLE, 'ANTIVIRUS_UNAVAILABLE', details);
   }

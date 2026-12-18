@@ -10,7 +10,14 @@ import { Input } from '@/src/ui/components/Input';
 import { Select } from '@/src/ui/components/Select';
 import { Checkbox } from '@/src/ui/components/Checkbox';
 import { StatusBadge } from '@/src/ui/components/StatusBadge';
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/src/ui/components/Table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from '@/src/ui/components/Table';
 import { Pagination } from '@/src/ui/components/Pagination';
 import { apiClient } from '@/src/frontend/services/api-client';
 import { useCommuneConfig } from '@/src/ui/commune/CommuneConfigProvider';
@@ -123,7 +130,7 @@ export default function SallesListPage() {
     const roomIdsParam = roomList.map(r => r.id).join(',');
     apiClient
       .get<any[]>(
-        `/api/tariffs/rooms/batch?roomIds=${roomIdsParam}&userProfileTypes=PARTICULIER_RESIDENT,PARTICULIER_EXTERIEUR&uniteTarification=JOURNEE&date=${today}`
+        `/api/tariffs/rooms/batch?roomIds=${roomIdsParam}&userProfileTypes=PARTICULIER_RESIDENT,PARTICULIER_EXTERIEUR&uniteTarification=JOURNEE&date=${today}`,
       )
       .then(res => {
         if (res.success && Array.isArray(res.data)) {
@@ -180,7 +187,8 @@ export default function SallesListPage() {
   const loadRooms = () => {
     setIsLoading(true);
     setError(null);
-    apiClient.get<any[]>('/api/rooms')
+    apiClient
+      .get<any[]>('/api/rooms')
       .then(res => {
         if (res.success && Array.isArray(res.data)) {
           const normalized = res.data.map(normalizeRoom);
@@ -200,7 +208,8 @@ export default function SallesListPage() {
 
   useEffect(() => {
     let isMounted = true;
-    apiClient.get<any[]>('/api/rooms')
+    apiClient
+      .get<any[]>('/api/rooms')
       .then(res => {
         if (!isMounted) return;
         if (res.success && Array.isArray(res.data)) {
@@ -291,7 +300,7 @@ export default function SallesListPage() {
           break;
         }
         case 'statut': {
-          comparison = (a.actif === b.actif ? 0 : a.actif ? -1 : 1);
+          comparison = a.actif === b.actif ? 0 : a.actif ? -1 : 1;
           break;
         }
       }
@@ -309,9 +318,7 @@ export default function SallesListPage() {
 
   return (
     <PublicLayout
-      breadcrumbs={[
-        { label: 'Salles & Espaces municipaux', href: '/salles', isCurrent: true },
-      ]}
+      breadcrumbs={[{ label: 'Salles & Espaces municipaux', href: '/salles', isCurrent: true }]}
     >
       <div className="space-y-6">
         {/* Page Header */}
@@ -321,7 +328,8 @@ export default function SallesListPage() {
               Catalogue des Salles &amp; Espaces Municipaux
             </h1>
             <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-              Consultez l&apos;ensemble du parc communal ({commune.nomCommune}). Chaque équipement est soumis aux délibérations tarifaires du Conseil Municipal.
+              Consultez l&apos;ensemble du parc communal ({commune.nomCommune}). Chaque équipement
+              est soumis aux délibérations tarifaires du Conseil Municipal.
             </p>
           </div>
 
@@ -474,8 +482,12 @@ export default function SallesListPage() {
           </div>
         ) : filteredRooms.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 space-y-3">
-            <p className="font-medium text-slate-800">Aucune salle municipale ne correspond à vos critères</p>
-            <p className="text-xs text-slate-400">Modifiez vos filtres de recherche ou réinitialisez les critères.</p>
+            <p className="font-medium text-slate-800">
+              Aucune salle municipale ne correspond à vos critères
+            </p>
+            <p className="text-xs text-slate-400">
+              Modifiez vos filtres de recherche ou réinitialisez les critères.
+            </p>
             <Button
               size="sm"
               variant="outline"
@@ -499,7 +511,10 @@ export default function SallesListPage() {
                 const tariffState = tariffsByRoom[room.id];
 
                 return (
-                  <Card key={room.id} className="group hover:shadow-md transition-shadow flex flex-col">
+                  <Card
+                    key={room.id}
+                    className="group hover:shadow-md transition-shadow flex flex-col"
+                  >
                     <Link
                       href={`/salles/${room.id}`}
                       prefetch={true}
@@ -548,7 +563,11 @@ export default function SallesListPage() {
                           )}
                         </div>
                         <h3 className="text-base font-bold text-slate-900 tracking-tight group-hover:text-[var(--theme-primary)] transition-colors mt-0.5">
-                          <Link href={`/salles/${room.id}`} prefetch={true} className="hover:underline">
+                          <Link
+                            href={`/salles/${room.id}`}
+                            prefetch={true}
+                            className="hover:underline"
+                          >
                             {room.nom}
                           </Link>
                         </h3>
@@ -573,8 +592,11 @@ export default function SallesListPage() {
                               <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                               <span className="sr-only">Chargement du tarif</span>
                             </span>
-                          ) : tariffState?.residentPrice !== null && tariffState?.residentPrice !== undefined ? (
-                            <strong className="text-[var(--theme-primary)] font-bold">{tariffState.residentPrice} €</strong>
+                          ) : tariffState?.residentPrice !== null &&
+                            tariffState?.residentPrice !== undefined ? (
+                            <strong className="text-[var(--theme-primary)] font-bold">
+                              {tariffState.residentPrice} €
+                            </strong>
                           ) : (
                             <span className="text-[10px] text-slate-600 font-normal leading-tight block">
                               tarif non disponible pour ce profil
@@ -587,14 +609,19 @@ export default function SallesListPage() {
                         <span className="text-xxs text-slate-600">
                           {tariffState?.loading ? (
                             <span className="text-slate-500">Extérieurs : chargement...</span>
-                          ) : tariffState?.extPrice !== null && tariffState?.extPrice !== undefined ? (
+                          ) : tariffState?.extPrice !== null &&
+                            tariffState?.extPrice !== undefined ? (
                             `Extérieurs : ${tariffState.extPrice} €`
                           ) : (
                             'Extérieurs : tarif non disponible pour ce profil'
                           )}
                         </span>
                         <Link href={`/salles/${room.id}`} prefetch={true}>
-                          <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            rightIcon={<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
+                          >
                             Détails &amp; Réservation
                           </Button>
                         </Link>
@@ -617,7 +644,15 @@ export default function SallesListPage() {
             <Table caption="Liste synthétique des salles municipales">
               <TableHeader>
                 <TableRow>
-                  <TableHead aria-sort={sortField === 'nom' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'nom'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('nom')}
@@ -627,16 +662,33 @@ export default function SallesListPage() {
                       <span>Salle &amp; Adresse</span>
                       {sortField === 'nom' ? (
                         sortDirection === 'asc' ? (
-                          <ArrowUp className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowUp
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <ArrowDown className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowDown
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         )
                       ) : (
-                        <ArrowUpDown className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                        <ArrowUpDown
+                          className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'equipements' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'equipements'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('equipements')}
@@ -646,16 +698,33 @@ export default function SallesListPage() {
                       <span>Équipements</span>
                       {sortField === 'equipements' ? (
                         sortDirection === 'asc' ? (
-                          <ArrowUp className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowUp
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <ArrowDown className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowDown
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         )
                       ) : (
-                        <ArrowUpDown className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                        <ArrowUpDown
+                          className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'capacite' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'capacite'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('capacite')}
@@ -665,16 +734,33 @@ export default function SallesListPage() {
                       <span>Capacité</span>
                       {sortField === 'capacite' ? (
                         sortDirection === 'asc' ? (
-                          <ArrowUp className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowUp
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <ArrowDown className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowDown
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         )
                       ) : (
-                        <ArrowUpDown className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                        <ArrowUpDown
+                          className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'surface' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'surface'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('surface')}
@@ -684,16 +770,33 @@ export default function SallesListPage() {
                       <span>Surface</span>
                       {sortField === 'surface' ? (
                         sortDirection === 'asc' ? (
-                          <ArrowUp className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowUp
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <ArrowDown className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowDown
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         )
                       ) : (
-                        <ArrowUpDown className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                        <ArrowUpDown
+                          className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'tarif' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'tarif'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('tarif')}
@@ -703,16 +806,33 @@ export default function SallesListPage() {
                       <span>Tarif Jour Résident</span>
                       {sortField === 'tarif' ? (
                         sortDirection === 'asc' ? (
-                          <ArrowUp className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowUp
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <ArrowDown className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowDown
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         )
                       ) : (
-                        <ArrowUpDown className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                        <ArrowUpDown
+                          className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'statut' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'statut'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('statut')}
@@ -722,12 +842,21 @@ export default function SallesListPage() {
                       <span>Statut</span>
                       {sortField === 'statut' ? (
                         sortDirection === 'asc' ? (
-                          <ArrowUp className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowUp
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <ArrowDown className="w-3.5 h-3.5 text-[var(--theme-primary)]" aria-hidden="true" />
+                          <ArrowDown
+                            className="w-3.5 h-3.5 text-[var(--theme-primary)]"
+                            aria-hidden="true"
+                          />
                         )
                       ) : (
-                        <ArrowUpDown className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                        <ArrowUpDown
+                          className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   </TableHead>
@@ -742,24 +871,41 @@ export default function SallesListPage() {
                     <TableRow key={room.id}>
                       <TableCell>
                         <p className="font-bold text-slate-900 text-xs">{room.nom}</p>
-                        <p className="text-xxs text-slate-400">{room.adresse}, {room.codePostal} {room.ville}</p>
+                        <p className="text-xxs text-slate-400">
+                          {room.adresse}, {room.codePostal} {room.ville}
+                        </p>
                       </TableCell>
                       <TableCell className="text-xs">
                         <div className="flex items-center gap-1">
-                          {room.accesPmr && <span className="text-emerald-700 font-medium text-xxs">PMR</span>}
-                          {room.cuisineEquipee && <span className="text-blue-700 font-medium text-xxs">&bull; Cuisine</span>}
-                          {room.sonoVideo && <span className="text-purple-700 font-medium text-xxs">&bull; Sono</span>}
+                          {room.accesPmr && (
+                            <span className="text-emerald-700 font-medium text-xxs">PMR</span>
+                          )}
+                          {room.cuisineEquipee && (
+                            <span className="text-blue-700 font-medium text-xxs">
+                              &bull; Cuisine
+                            </span>
+                          )}
+                          {room.sonoVideo && (
+                            <span className="text-purple-700 font-medium text-xxs">
+                              &bull; Sono
+                            </span>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell className="text-xs">
-                        <span className="font-medium text-slate-800">{room.capaciteAssise} assises</span>
-                        <span className="text-slate-400 text-xxs block">({room.capaciteDebout} debout)</span>
+                        <span className="font-medium text-slate-800">
+                          {room.capaciteAssise} assises
+                        </span>
+                        <span className="text-slate-400 text-xxs block">
+                          ({room.capaciteDebout} debout)
+                        </span>
                       </TableCell>
                       <TableCell className="text-xs font-medium">{room.surfaceM2} m²</TableCell>
                       <TableCell className="text-xs">
                         {tariffState?.loading ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400" />
-                        ) : tariffState?.residentPrice !== null && tariffState?.residentPrice !== undefined ? (
+                        ) : tariffState?.residentPrice !== null &&
+                          tariffState?.residentPrice !== undefined ? (
                           <span className="font-bold text-[var(--theme-primary)]">
                             {tariffState.residentPrice} €
                           </span>

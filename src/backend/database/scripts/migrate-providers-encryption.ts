@@ -58,7 +58,7 @@ export interface ProvidersEncryptionMigrationResult {
 
 export type MigrationQueryFn = <T = Record<string, unknown>>(
   text: string,
-  params?: unknown[]
+  params?: unknown[],
 ) => Promise<{ rows: T[] }>;
 
 export interface MigrateProvidersEncryptionOptions {
@@ -68,7 +68,7 @@ export interface MigrateProvidersEncryptionOptions {
 
 function buildSanitizedAuditConfig(
   config: Record<string, unknown>,
-  sensitiveKeys: string[]
+  sensitiveKeys: string[],
 ): Record<string, unknown> {
   const sanitized = { ...config };
   for (const key of sensitiveKeys) {
@@ -80,7 +80,7 @@ function buildSanitizedAuditConfig(
 }
 
 export async function migrateProvidersEncryption(
-  options?: MigrateProvidersEncryptionOptions
+  options?: MigrateProvidersEncryptionOptions,
 ): Promise<ProvidersEncryptionMigrationResult> {
   const execQuery: MigrationQueryFn =
     options?.queryFn ||
@@ -89,7 +89,7 @@ export async function migrateProvidersEncryption(
 
   logger.info(
     'Démarrage de la migration de chiffrement au repos (payment_providers & pdp_providers)...',
-    { context: 'migrateProvidersEncryption' }
+    { context: 'migrateProvidersEncryption' },
   );
 
   // 1. Stratégie explicite : exiger une clé maîtresse valide dès le départ
@@ -107,18 +107,20 @@ export async function migrateProvidersEncryption(
 
   // 2. Parcours des prestataires de paiement
   const paymentRes = await execQuery<ProviderRowToMigrate>(
-    'SELECT id, code, libelle, configuration FROM payment_providers ORDER BY code ASC;'
+    'SELECT id, code, libelle, configuration FROM payment_providers ORDER BY code ASC;',
   );
   result.paymentProvidersScanned = paymentRes.rows.length;
 
   for (const row of paymentRes.rows) {
     const config =
-      row.configuration && typeof row.configuration === 'object' && !Array.isArray(row.configuration)
+      row.configuration &&
+      typeof row.configuration === 'object' &&
+      !Array.isArray(row.configuration)
         ? { ...row.configuration }
         : {};
     const sensitiveKeys = PAYMENT_SENSITIVE_FIELDS[row.code] || [];
     const hasAnyConfiguredSecret = sensitiveKeys.some(
-      (k) => typeof config[k] === 'string' && (config[k] as string).trim() !== ''
+      k => typeof config[k] === 'string' && (config[k] as string).trim() !== '',
     );
 
     if (!hasAnyConfiguredSecret) {
@@ -146,7 +148,7 @@ export async function migrateProvidersEncryption(
     const updatedConfig = encryptPaymentConfig(row.code, config, masterKey);
     await execQuery(
       'UPDATE payment_providers SET configuration = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2;',
-      [JSON.stringify(updatedConfig), row.id]
+      [JSON.stringify(updatedConfig), row.id],
     );
 
     result.paymentProvidersMigrated++;
@@ -176,7 +178,7 @@ export async function migrateProvidersEncryption(
           }),
           '127.0.0.1',
           'Migration CLI (migrate-providers-encryption)',
-        ]
+        ],
       );
     } catch (auditErr) {
       logger.warn('Avertissement : échec non-bloquant de l’audit log de migration paiement', {
@@ -188,18 +190,20 @@ export async function migrateProvidersEncryption(
 
   // 3. Parcours des plateformes PDP / PPF
   const pdpRes = await execQuery<ProviderRowToMigrate>(
-    'SELECT id, code, libelle, configuration FROM pdp_providers ORDER BY code ASC;'
+    'SELECT id, code, libelle, configuration FROM pdp_providers ORDER BY code ASC;',
   );
   result.pdpProvidersScanned = pdpRes.rows.length;
 
   for (const row of pdpRes.rows) {
     const config =
-      row.configuration && typeof row.configuration === 'object' && !Array.isArray(row.configuration)
+      row.configuration &&
+      typeof row.configuration === 'object' &&
+      !Array.isArray(row.configuration)
         ? { ...row.configuration }
         : {};
     const sensitiveKeys = PDP_SENSITIVE_FIELDS[row.code] || [];
     const hasAnyConfiguredSecret = sensitiveKeys.some(
-      (k) => typeof config[k] === 'string' && (config[k] as string).trim() !== ''
+      k => typeof config[k] === 'string' && (config[k] as string).trim() !== '',
     );
 
     if (!hasAnyConfiguredSecret) {
@@ -227,7 +231,7 @@ export async function migrateProvidersEncryption(
     const updatedConfig = encryptPdpConfig(row.code, config, masterKey);
     await execQuery(
       'UPDATE pdp_providers SET configuration = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2;',
-      [JSON.stringify(updatedConfig), row.id]
+      [JSON.stringify(updatedConfig), row.id],
     );
 
     result.pdpProvidersMigrated++;
@@ -257,7 +261,7 @@ export async function migrateProvidersEncryption(
           }),
           '127.0.0.1',
           'Migration CLI (migrate-providers-encryption)',
-        ]
+        ],
       );
     } catch (auditErr) {
       logger.warn('Avertissement : échec non-bloquant de l’audit log de migration PDP', {
@@ -285,15 +289,15 @@ export async function migrateProvidersEncryption(
 // Exécution directe en ligne de commande
 if (process.argv[1] && process.argv[1].endsWith('migrate-providers-encryption.ts')) {
   migrateProvidersEncryption()
-    .then((res) => {
+    .then(res => {
       console.log(
         `[PubliLoc Migration] Terminé : ${res.paymentProvidersMigrated}/${res.paymentProvidersScanned} payment_providers migré(s), ` +
           `${res.pdpProvidersMigrated}/${res.pdpProvidersScanned} pdp_providers migré(s), ` +
-          `${res.alreadyEncryptedCount} déjà chiffré(s).`
+          `${res.alreadyEncryptedCount} déjà chiffré(s).`,
       );
       process.exit(0);
     })
-    .catch((err) => {
+    .catch(err => {
       console.error('[PubliLoc Migration Error]', err);
       process.exit(1);
     })

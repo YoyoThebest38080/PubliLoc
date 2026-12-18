@@ -3,9 +3,22 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { AdminLayout } from '@/src/ui/layout/AdminLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/src/ui/components/Card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/src/ui/components/Card';
 import { Button } from '@/src/ui/components/Button';
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/src/ui/components/Table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from '@/src/ui/components/Table';
 import { useToast } from '@/src/ui/components/Toast';
 import { apiClient } from '@/src/frontend/services/api-client';
 import {
@@ -38,7 +51,11 @@ import {
   triggerCsvDownload,
   buildExportFileName,
 } from '@/src/frontend/utils/dashboard-csv-export';
-import { RoomsOccupationResponse, TopReservedRoomsResponse, TopReservedRoomItem } from '@/src/backend/modules/rooms/rooms.types';
+import {
+  RoomsOccupationResponse,
+  TopReservedRoomsResponse,
+  TopReservedRoomItem,
+} from '@/src/backend/modules/rooms/rooms.types';
 import { ReservationsRevenusResponse } from '@/src/backend/modules/reservations/reservations.types';
 
 type PeriodMode = 'mois' | 'trimestre' | 'annee' | 'personnalise';
@@ -163,7 +180,7 @@ export default function AdminDashboardPage() {
     let isMounted = true;
     apiClient
       .get<any>('/api/auth/me')
-      .then((res) => {
+      .then(res => {
         if (!isMounted) return;
         const u = res.data?.user || (res.data?.id ? res.data : null);
         const role = u?.roleId || u?.role || null;
@@ -200,7 +217,10 @@ export default function AdminDashboardPage() {
   // Handlers d'export CSV (Étape 15, complément)
   const handleExportOccupation = useCallback(() => {
     if (!occupationData) {
-      toast.error('Données indisponibles', 'Veuillez attendre la fin du chargement des taux d\'occupation.');
+      toast.error(
+        'Données indisponibles',
+        "Veuillez attendre la fin du chargement des taux d'occupation.",
+      );
       return;
     }
     try {
@@ -209,13 +229,16 @@ export default function AdminDashboardPage() {
       triggerCsvDownload(csv, filename);
       toast.success('Export CSV généré', `Fichier "${filename}" téléchargé avec succès.`);
     } catch {
-      toast.error('Erreur d\'export', 'Impossible de générer le fichier CSV d\'occupation.');
+      toast.error("Erreur d'export", "Impossible de générer le fichier CSV d'occupation.");
     }
   }, [occupationData, periodRange.label, toast]);
 
   const handleExportRevenus = useCallback(() => {
     if (!revenusData) {
-      toast.error('Données indisponibles', 'Veuillez attendre la fin du chargement des recettes financières.');
+      toast.error(
+        'Données indisponibles',
+        'Veuillez attendre la fin du chargement des recettes financières.',
+      );
       return;
     }
     try {
@@ -224,7 +247,7 @@ export default function AdminDashboardPage() {
       triggerCsvDownload(csv, filename);
       toast.success('Export CSV généré', `Fichier "${filename}" téléchargé avec succès.`);
     } catch {
-      toast.error('Erreur d\'export', 'Impossible de générer le fichier CSV des recettes.');
+      toast.error("Erreur d'export", 'Impossible de générer le fichier CSV des recettes.');
     }
   }, [revenusData, periodRange.label, toast]);
 
@@ -239,22 +262,30 @@ export default function AdminDashboardPage() {
       triggerCsvDownload(csv, filename);
       toast.success('Export CSV généré', `Fichier "${filename}" téléchargé avec succès.`);
     } catch {
-      toast.error('Erreur d\'export', 'Impossible de générer le fichier CSV du palmarès.');
+      toast.error("Erreur d'export", 'Impossible de générer le fichier CSV du palmarès.');
     }
   }, [topRoomsData, periodRange.label, toast]);
 
   const handleExportCombined = useCallback(() => {
     if (!occupationData || !revenusData || !topRoomsData) {
-      toast.error('Données incomplètes', 'L\'ensemble des indicateurs doivent être chargés pour générer la synthèse consolidée.');
+      toast.error(
+        'Données incomplètes',
+        "L'ensemble des indicateurs doivent être chargés pour générer la synthèse consolidée.",
+      );
       return;
     }
     try {
-      const csv = generateCombinedDashboardCsv(occupationData, revenusData, topRoomsData, { periodLabel: periodRange.label });
+      const csv = generateCombinedDashboardCsv(occupationData, revenusData, topRoomsData, {
+        periodLabel: periodRange.label,
+      });
       const filename = buildExportFileName('synthese-consolidee', periodRange.label);
       triggerCsvDownload(csv, filename);
-      toast.success('Synthèse consolidée générée', `Rapport consolidé "${filename}" téléchargé avec succès.`);
+      toast.success(
+        'Synthèse consolidée générée',
+        `Rapport consolidé "${filename}" téléchargé avec succès.`,
+      );
     } catch {
-      toast.error('Erreur d\'export', 'Impossible de générer la synthèse consolidée en CSV.');
+      toast.error("Erreur d'export", 'Impossible de générer la synthèse consolidée en CSV.');
     }
   }, [occupationData, revenusData, topRoomsData, periodRange.label, toast]);
 
@@ -264,7 +295,9 @@ export default function AdminDashboardPage() {
       <AdminLayout title="Tableau de bord exécutif">
         <div className="p-16 flex flex-col items-center justify-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-[var(--theme-primary)]" />
-          <p className="text-xs text-slate-500 font-medium">Vérification des droits administrateur...</p>
+          <p className="text-xs text-slate-500 font-medium">
+            Vérification des droits administrateur...
+          </p>
         </div>
       </AdminLayout>
     );
@@ -283,7 +316,8 @@ export default function AdminDashboardPage() {
           </h2>
           <p className="text-xs text-slate-600 leading-relaxed">
             Ce tableau de bord de synthèse consolidé est strictement réservé au rôle{' '}
-            <span className="font-semibold text-slate-800">ADMINISTRATEUR</span> pour le pilotage exécutif de la collectivité.
+            <span className="font-semibold text-slate-800">ADMINISTRATEUR</span> pour le pilotage
+            exécutif de la collectivité.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link href="/gestionnaire">
@@ -303,11 +337,14 @@ export default function AdminDashboardPage() {
   }
 
   // Calculs synthétiques pour les cartes KPI
-  const top1Room = topRoomsData?.topSalles && topRoomsData.topSalles.length > 0 ? topRoomsData.topSalles[0] : null;
+  const top1Room =
+    topRoomsData?.topSalles && topRoomsData.topSalles.length > 0 ? topRoomsData.topSalles[0] : null;
   const maxReservationsCount = top1Room ? Math.max(1, top1Room.reservationsCount) : 1;
 
-  const totalHeuresOccupees = occupationData?.salles.reduce((acc, s) => acc + s.heuresOccupees, 0) ?? 0;
-  const totalHeuresDisponibles = occupationData?.salles.reduce((acc, s) => acc + s.heuresDisponibles, 0) ?? 0;
+  const totalHeuresOccupees =
+    occupationData?.salles.reduce((acc, s) => acc + s.heuresOccupees, 0) ?? 0;
+  const totalHeuresDisponibles =
+    occupationData?.salles.reduce((acc, s) => acc + s.heuresDisponibles, 0) ?? 0;
 
   return (
     <AdminLayout
@@ -356,7 +393,7 @@ export default function AdminDashboardPage() {
               },
               {
                 id: 'export-occupation',
-                label: 'Taux d\'occupation des salles',
+                label: "Taux d'occupation des salles",
                 icon: <BarChart3 className="w-4 h-4 text-blue-600" />,
                 onClick: handleExportOccupation,
               },
@@ -399,7 +436,8 @@ export default function AdminDashboardPage() {
                   </span>
                 </div>
                 <p className="text-xxs text-slate-500 mt-0.5">
-                  Les indicateurs d&apos;occupation, de chiffre d&apos;affaires et de fréquence sont recalculés en temps réel.
+                  Les indicateurs d&apos;occupation, de chiffre d&apos;affaires et de fréquence sont
+                  recalculés en temps réel.
                 </p>
               </div>
 
@@ -471,7 +509,7 @@ export default function AdminDashboardPage() {
                     id="custom-start-date"
                     type="date"
                     value={customStartDate}
-                    onChange={(e) => setCustomStartDate(e.target.value)}
+                    onChange={e => setCustomStartDate(e.target.value)}
                     className="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[var(--theme-primary)]"
                   />
                 </div>
@@ -483,7 +521,7 @@ export default function AdminDashboardPage() {
                     id="custom-end-date"
                     type="date"
                     value={customEndDate}
-                    onChange={(e) => setCustomEndDate(e.target.value)}
+                    onChange={e => setCustomEndDate(e.target.value)}
                     className="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[var(--theme-primary)]"
                   />
                 </div>
@@ -533,7 +571,9 @@ export default function AdminDashboardPage() {
               </div>
               <p className="text-xxs text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
                 <span>Heures occupées :</span>
-                <strong className="text-slate-700">{totalHeuresOccupees}h / {totalHeuresDisponibles}h</strong>
+                <strong className="text-slate-700">
+                  {totalHeuresOccupees}h / {totalHeuresDisponibles}h
+                </strong>
               </p>
             </CardContent>
           </Card>
@@ -613,7 +653,10 @@ export default function AdminDashboardPage() {
                 </span>
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-900 truncate" title={top1Room?.roomNom || 'Aucune'}>
+                <p
+                  className="text-sm font-bold text-slate-900 truncate"
+                  title={top1Room?.roomNom || 'Aucune'}
+                >
                   {top1Room ? top1Room.roomNom : 'Aucune réservation'}
                 </p>
                 <span className="text-xxs text-slate-400 font-mono">
@@ -639,7 +682,8 @@ export default function AdminDashboardPage() {
                 Palmarès : Top 5 des salles les plus réservées
               </CardTitle>
               <CardDescription className="text-xxs text-slate-500">
-                Classement calculé sur la base des réservations confirmées durant la période sélectionnée
+                Classement calculé sur la base des réservations confirmées durant la période
+                sélectionnée
               </CardDescription>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -674,17 +718,20 @@ export default function AdminDashboardPage() {
               <div className="space-y-4">
                 {topRoomsData.topSalles.map((salle: TopReservedRoomItem, index: number) => {
                   const rank = index + 1;
-                  const ratio = maxReservationsCount > 0 ? (salle.reservationsCount / maxReservationsCount) * 100 : 0;
+                  const ratio =
+                    maxReservationsCount > 0
+                      ? (salle.reservationsCount / maxReservationsCount) * 100
+                      : 0;
 
                   // Badges de distinction podium
                   const medalBadge =
                     rank === 1
                       ? 'bg-amber-100 text-amber-800 border-amber-300 font-extrabold ring-2 ring-amber-300/40'
                       : rank === 2
-                      ? 'bg-slate-200 text-slate-800 border-slate-300 font-bold'
-                      : rank === 3
-                      ? 'bg-orange-100 text-orange-800 border-orange-300 font-bold'
-                      : 'bg-slate-100 text-slate-600 border-slate-200 font-medium';
+                        ? 'bg-slate-200 text-slate-800 border-slate-300 font-bold'
+                        : rank === 3
+                          ? 'bg-orange-100 text-orange-800 border-orange-300 font-bold'
+                          : 'bg-slate-100 text-slate-600 border-slate-200 font-medium';
 
                   return (
                     <div
@@ -699,7 +746,10 @@ export default function AdminDashboardPage() {
                             #{rank}
                           </span>
                           <div className="min-w-0">
-                            <h4 className="text-xs font-bold text-slate-900 truncate" title={salle.roomNom}>
+                            <h4
+                              className="text-xs font-bold text-slate-900 truncate"
+                              title={salle.roomNom}
+                            >
                               {salle.roomNom}
                             </h4>
                             <div className="flex items-center gap-2 text-xxs text-slate-400">
@@ -707,7 +757,9 @@ export default function AdminDashboardPage() {
                               <span>•</span>
                               <span>{salle.surfaceM2} m²</span>
                               <span>•</span>
-                              <span>{salle.capaciteAssise} assis / {salle.capaciteDebout} debout</span>
+                              <span>
+                                {salle.capaciteAssise} assis / {salle.capaciteDebout} debout
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -715,10 +767,12 @@ export default function AdminDashboardPage() {
                         <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-0 border-slate-200/60">
                           <div className="text-left sm:text-right">
                             <span className="text-xs font-extrabold text-slate-900">
-                              {salle.reservationsCount} réservation{salle.reservationsCount > 1 ? 's' : ''}
+                              {salle.reservationsCount} réservation
+                              {salle.reservationsCount > 1 ? 's' : ''}
                             </span>
                             <div className="text-xxs text-slate-500">
-                              {salle.creneauxCount} créneau{salle.creneauxCount > 1 ? 'x' : ''} d&apos;occupation
+                              {salle.creneauxCount} créneau{salle.creneauxCount > 1 ? 'x' : ''}{' '}
+                              d&apos;occupation
                             </div>
                           </div>
                         </div>
@@ -731,10 +785,10 @@ export default function AdminDashboardPage() {
                             rank === 1
                               ? 'bg-amber-500'
                               : rank === 2
-                              ? 'bg-blue-500'
-                              : rank === 3
-                              ? 'bg-indigo-500'
-                              : 'bg-slate-500'
+                                ? 'bg-blue-500'
+                                : rank === 3
+                                  ? 'bg-indigo-500'
+                                  : 'bg-slate-500'
                           }`}
                           style={{ width: `${Math.min(100, Math.max(ratio, 4))}%` }}
                         />
@@ -785,7 +839,9 @@ export default function AdminDashboardPage() {
               {isLoadingStats ? (
                 <div className="p-8 flex items-center justify-center">
                   <Loader2 className="w-6 h-6 animate-spin text-[var(--theme-primary)] mr-2" />
-                  <span className="text-xs text-slate-500">Calcul des taux d&apos;occupation...</span>
+                  <span className="text-xs text-slate-500">
+                    Calcul des taux d&apos;occupation...
+                  </span>
                 </div>
               ) : !occupationData || occupationData.salles.length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
@@ -793,26 +849,29 @@ export default function AdminDashboardPage() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {occupationData.salles.map((salle) => {
+                  {occupationData.salles.map(salle => {
                     const rateColor =
                       salle.tauxOccupation >= 70
                         ? 'bg-rose-500'
                         : salle.tauxOccupation >= 30
-                        ? 'bg-amber-500'
-                        : 'bg-emerald-500';
+                          ? 'bg-amber-500'
+                          : 'bg-emerald-500';
 
                     const badgeColor =
                       salle.tauxOccupation >= 70
                         ? 'bg-rose-50 text-rose-700 border-rose-200'
                         : salle.tauxOccupation >= 30
-                        ? 'bg-amber-50 text-amber-700 border-amber-200'
-                        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-emerald-50 text-emerald-700 border-emerald-200';
 
                     return (
                       <div key={salle.roomId} className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-semibold text-slate-900 truncate" title={salle.roomNom}>
+                            <span
+                              className="font-semibold text-slate-900 truncate"
+                              title={salle.roomNom}
+                            >
                               {salle.roomNom}
                             </span>
                             <span className="text-xxs text-slate-400 font-mono shrink-0">
@@ -835,7 +894,9 @@ export default function AdminDashboardPage() {
                         <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden relative">
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${rateColor}`}
-                            style={{ width: `${Math.min(100, Math.max(salle.tauxOccupation, 2))}%` }}
+                            style={{
+                              width: `${Math.min(100, Math.max(salle.tauxOccupation, 2))}%`,
+                            }}
                           />
                         </div>
                       </div>
@@ -908,12 +969,15 @@ export default function AdminDashboardPage() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {revenusData.repartitionParSalle.map((salle) => {
+                  {revenusData.repartitionParSalle.map(salle => {
                     return (
                       <div key={salle.roomId} className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-semibold text-slate-900 truncate" title={salle.roomNom}>
+                            <span
+                              className="font-semibold text-slate-900 truncate"
+                              title={salle.roomNom}
+                            >
                               {salle.roomNom}
                             </span>
                             <span className="text-xxs text-slate-400 font-mono shrink-0">
@@ -934,13 +998,17 @@ export default function AdminDashboardPage() {
                         <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
                           <div
                             className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                            style={{ width: `${Math.min(100, Math.max(salle.partPourcentage, 2))}%` }}
+                            style={{
+                              width: `${Math.min(100, Math.max(salle.partPourcentage, 2))}%`,
+                            }}
                           />
                         </div>
 
                         <div className="flex items-center justify-between text-xxs text-slate-400">
                           <span>
-                            {salle.reservationsPayeesCount} dossier{salle.reservationsPayeesCount > 1 ? 's' : ''} payé{salle.reservationsPayeesCount > 1 ? 's' : ''}
+                            {salle.reservationsPayeesCount} dossier
+                            {salle.reservationsPayeesCount > 1 ? 's' : ''} payé
+                            {salle.reservationsPayeesCount > 1 ? 's' : ''}
                           </span>
                           <span>Part dans les recettes globales</span>
                         </div>
@@ -969,7 +1037,8 @@ export default function AdminDashboardPage() {
               Récapitulatif consolidé des salles municipales
             </CardTitle>
             <CardDescription className="text-xxs text-slate-500">
-              Vue synthétique combinant la demande, la disponibilité horaire et le rendement financier
+              Vue synthétique combinant la demande, la disponibilité horaire et le rendement
+              financier
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
@@ -999,9 +1068,9 @@ export default function AdminDashboardPage() {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  occupationData.salles.map((occ) => {
-                    const rev = revenusData?.repartitionParSalle.find((r) => r.roomId === occ.roomId);
-                    const top = topRoomsData?.allSalles.find((t) => t.roomId === occ.roomId);
+                  occupationData.salles.map(occ => {
+                    const rev = revenusData?.repartitionParSalle.find(r => r.roomId === occ.roomId);
+                    const top = topRoomsData?.allSalles.find(t => t.roomId === occ.roomId);
 
                     return (
                       <TableRow key={occ.roomId}>
@@ -1018,15 +1087,18 @@ export default function AdminDashboardPage() {
                               occ.tauxOccupation >= 70
                                 ? 'bg-rose-100 text-rose-800'
                                 : occ.tauxOccupation >= 30
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-emerald-100 text-emerald-800'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-emerald-100 text-emerald-800'
                             }`}
                           >
                             {occ.tauxOccupation}%
                           </span>
                         </TableCell>
                         <TableCell className="text-center text-slate-700 font-medium">
-                          {occ.heuresOccupees}h <span className="text-slate-400 text-xxs">/ {occ.heuresDisponibles}h</span>
+                          {occ.heuresOccupees}h{' '}
+                          <span className="text-slate-400 text-xxs">
+                            / {occ.heuresDisponibles}h
+                          </span>
                         </TableCell>
                         <TableCell className="text-center font-bold text-slate-800">
                           {top ? top.reservationsCount : 0}

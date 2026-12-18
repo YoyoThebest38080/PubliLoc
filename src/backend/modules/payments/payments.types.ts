@@ -112,17 +112,14 @@ export interface PaymentQueryFilters {
 export interface IPaymentsRepository {
   createPaymentTransaction(
     data: CreatePaymentDto,
-    enregistreParUserId: string
+    enregistreParUserId: string,
   ): Promise<PaymentWithDetails>;
   getPaymentsByInvoiceId(invoiceId: string): Promise<PaymentWithDetails[]>;
   getPaymentById(id: string): Promise<PaymentWithDetails | null>;
   getAllPayments(filters?: PaymentQueryFilters): Promise<PaymentWithDetails[]>;
   getInvoiceSummaryForPayment(
     invoiceId: string,
-    client?: PoolClient
+    client?: PoolClient,
   ): Promise<InvoiceSummaryForPayment | null>;
-  getSumValidePaymentsByInvoiceId(
-    invoiceId: string,
-    client?: PoolClient
-  ): Promise<number>;
+  getSumValidePaymentsByInvoiceId(invoiceId: string, client?: PoolClient): Promise<number>;
 }

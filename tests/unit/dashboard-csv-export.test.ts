@@ -28,7 +28,10 @@ import {
   CSV_DELIMITER,
   UTF8_BOM,
 } from '../../src/frontend/utils/dashboard-csv-export';
-import { RoomsOccupationResponse, TopReservedRoomsResponse } from '../../src/backend/modules/rooms/rooms.types';
+import {
+  RoomsOccupationResponse,
+  TopReservedRoomsResponse,
+} from '../../src/backend/modules/rooms/rooms.types';
 import { ReservationsRevenusResponse } from '../../src/backend/modules/reservations/reservations.types';
 
 describe('Dashboard CSV Exporter Unit Tests', () => {
@@ -65,10 +68,10 @@ describe('Dashboard CSV Exporter Unit Tests', () => {
     });
 
     it('devrait neutraliser les injections de formules de tableur (=, +, -, @)', () => {
-      assert.strictEqual(escapeCsvValue('=SOMME(A1:A10)'), '\'=SOMME(A1:A10)');
-      assert.strictEqual(escapeCsvValue('+12345'), '\'+12345');
-      assert.strictEqual(escapeCsvValue('-500'), '\'-500');
-      assert.strictEqual(escapeCsvValue('@cmd'), '\'@cmd');
+      assert.strictEqual(escapeCsvValue('=SOMME(A1:A10)'), "'=SOMME(A1:A10)");
+      assert.strictEqual(escapeCsvValue('+12345'), "'+12345");
+      assert.strictEqual(escapeCsvValue('-500'), "'-500");
+      assert.strictEqual(escapeCsvValue('@cmd'), "'@cmd");
     });
   });
 
@@ -89,7 +92,7 @@ describe('Dashboard CSV Exporter Unit Tests', () => {
     });
   });
 
-  describe('3. Génération du CSV d\'occupation par salle', () => {
+  describe("3. Génération du CSV d'occupation par salle", () => {
     const mockOccupationData: RoomsOccupationResponse = {
       dateDebut: '2026-09-01T00:00:00.000Z',
       dateFin: '2026-09-30T23:59:59.999Z',
@@ -128,14 +131,20 @@ describe('Dashboard CSV Exporter Unit Tests', () => {
       assert.ok(csv.includes(`Rapport${CSV_DELIMITER}Taux d'occupation des salles communales`));
       assert.ok(csv.includes(`Période d'analyse${CSV_DELIMITER}Septembre 2026`));
       assert.ok(csv.includes(`Taux d'occupation moyen communal${CSV_DELIMITER}24,50 %`));
-      assert.ok(csv.includes('Code;Nom de la salle;Capacité assise;Capacité debout;Créneaux occupés;Heures occupées (h);Heures disponibles (h);Taux d\'occupation'));
+      assert.ok(
+        csv.includes(
+          "Code;Nom de la salle;Capacité assise;Capacité debout;Créneaux occupés;Heures occupées (h);Heures disponibles (h);Taux d'occupation",
+        ),
+      );
     });
 
     it('devrait formater correctement chaque salle avec échappement des guillemets et points-virgules', () => {
       const csv = generateOccupationCsv(mockOccupationData);
 
       // Vérification salle 1 : guillemets doublés
-      assert.ok(csv.includes('SDF-01;"Salle des Fêtes ""Grand Siècle""";120;200;8;180;720;25,00 %'));
+      assert.ok(
+        csv.includes('SDF-01;"Salle des Fêtes ""Grand Siècle""";120;200;8;180;720;25,00 %'),
+      );
 
       // Vérification salle 2 : point-virgule entouré de guillemets
       assert.ok(csv.includes('SP-02;"Salle Polyvalente; Annexe B";60;100;5;172.8;720;24,00 %'));
@@ -180,7 +189,9 @@ describe('Dashboard CSV Exporter Unit Tests', () => {
     it('devrait inclure les métadonnées financières et comparatives N-1', () => {
       const csv = generateRevenusCsv(mockRevenusData);
 
-      assert.ok(csv.includes(`Rapport${CSV_DELIMITER}Recettes financières des réservations de salles`));
+      assert.ok(
+        csv.includes(`Rapport${CSV_DELIMITER}Recettes financières des réservations de salles`),
+      );
       assert.ok(csv.includes(`Total encaissé TTC${CSV_DELIMITER}540,00 €`));
       assert.ok(csv.includes(`Total période précédente TTC${CSV_DELIMITER}360,00 €`));
       assert.ok(csv.includes(`Tendance période précédente${CSV_DELIMITER}50,00 %`));
@@ -190,7 +201,9 @@ describe('Dashboard CSV Exporter Unit Tests', () => {
     it('devrait ventiler les recettes par salle avec montants en euros et pourcentages', () => {
       const csv = generateRevenusCsv(mockRevenusData);
 
-      assert.ok(csv.includes('Code;Nom de la salle;Réservations payées;Recettes TTC (€);Part des recettes'));
+      assert.ok(
+        csv.includes('Code;Nom de la salle;Réservations payées;Recettes TTC (€);Part des recettes'),
+      );
       assert.ok(csv.includes('SDF-01;Salle des Fêtes;3;360,00 €;66,67 %'));
       assert.ok(csv.includes('SC-02;Salle du Conseil, Mairie;1;180,00 €;33,33 %'));
     });
@@ -261,8 +274,16 @@ describe('Dashboard CSV Exporter Unit Tests', () => {
     it('devrait inclure le classement avec rang (#1, #2...) et métriques complètes', () => {
       const csv = generateTopRoomsCsv(mockTopRoomsData);
 
-      assert.ok(csv.includes(`Rapport${CSV_DELIMITER}Classement des salles les plus réservées (Top Salles)`));
-      assert.ok(csv.includes('Rang;Code;Nom de la salle;Surface (m²);Capacité assise;Capacité debout;Réservations enregistrées;Créneaux d\'occupation'));
+      assert.ok(
+        csv.includes(
+          `Rapport${CSV_DELIMITER}Classement des salles les plus réservées (Top Salles)`,
+        ),
+      );
+      assert.ok(
+        csv.includes(
+          "Rang;Code;Nom de la salle;Surface (m²);Capacité assise;Capacité debout;Réservations enregistrées;Créneaux d'occupation",
+        ),
+      );
 
       assert.ok(csv.includes('#1;SJM-01;Salle Jean Moulin;120;80;150;12;18'));
       assert.ok(csv.includes('#2;DOJO-02;Dojo Municipal;95;30;60;7;10'));
@@ -278,17 +299,19 @@ describe('Dashboard CSV Exporter Unit Tests', () => {
         totalHeuresPeriode: 720,
         sallesCount: 1,
         tauxOccupationMoyen: 10.0,
-        salles: [{
-          roomId: 'r1',
-          roomNom: 'Salle A',
-          roomCode: 'SA',
-          capaciteDebout: 50,
-          capaciteAssise: 30,
-          heuresDisponibles: 720,
-          heuresOccupees: 72,
-          tauxOccupation: 10.0,
-          creneauxOccupesCount: 3,
-        }],
+        salles: [
+          {
+            roomId: 'r1',
+            roomNom: 'Salle A',
+            roomCode: 'SA',
+            capaciteDebout: 50,
+            capaciteAssise: 30,
+            heuresDisponibles: 720,
+            heuresOccupees: 72,
+            tauxOccupation: 10.0,
+            creneauxOccupesCount: 3,
+          },
+        ],
       };
 
       const mockRev: ReservationsRevenusResponse = {
@@ -303,15 +326,17 @@ describe('Dashboard CSV Exporter Unit Tests', () => {
         totalEncaissePrecedentTtcEuros: 50.0,
         tendancePourcentage: 100.0,
         reservationsPayeesCount: 1,
-        repartitionParSalle: [{
-          roomId: 'r1',
-          roomNom: 'Salle A',
-          roomCode: 'SA',
-          montantTotalTtcCentimes: 10000,
-          montantTotalTtcEuros: 100.0,
-          reservationsPayeesCount: 1,
-          partPourcentage: 100.0,
-        }],
+        repartitionParSalle: [
+          {
+            roomId: 'r1',
+            roomNom: 'Salle A',
+            roomCode: 'SA',
+            montantTotalTtcCentimes: 10000,
+            montantTotalTtcEuros: 100.0,
+            reservationsPayeesCount: 1,
+            partPourcentage: 100.0,
+          },
+        ],
       };
 
       const mockTop: TopReservedRoomsResponse = {
@@ -319,16 +344,18 @@ describe('Dashboard CSV Exporter Unit Tests', () => {
         dateFin: '2026-09-30T23:59:59.999Z',
         totalSallesActives: 1,
         limit: 5,
-        topSalles: [{
-          roomId: 'r1',
-          roomNom: 'Salle A',
-          roomCode: 'SA',
-          capaciteDebout: 50,
-          capaciteAssise: 30,
-          surfaceM2: 45,
-          reservationsCount: 1,
-          creneauxCount: 3,
-        }],
+        topSalles: [
+          {
+            roomId: 'r1',
+            roomNom: 'Salle A',
+            roomCode: 'SA',
+            capaciteDebout: 50,
+            capaciteAssise: 30,
+            surfaceM2: 45,
+            reservationsCount: 1,
+            creneauxCount: 3,
+          },
+        ],
         allSalles: [],
       };
 
@@ -337,7 +364,7 @@ describe('Dashboard CSV Exporter Unit Tests', () => {
       });
 
       assert.ok(combined.includes('RAPPORT DE SYNTHÈSE DU TABLEAU DE BORD ADMINISTRATEUR'));
-      assert.ok(combined.includes('1. TAUX D\'OCCUPATION DES SALLES MUNICIPALES'));
+      assert.ok(combined.includes("1. TAUX D'OCCUPATION DES SALLES MUNICIPALES"));
       assert.ok(combined.includes('2. RECETTES ET REVENUS FINANCIERS DES RÉSERVATIONS'));
       assert.ok(combined.includes('3. PALMARÈS ET TOP DES SALLES LES PLUS RÉSERVÉES'));
       assert.ok(combined.includes('SA;Salle A'));

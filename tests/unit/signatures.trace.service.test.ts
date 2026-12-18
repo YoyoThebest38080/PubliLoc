@@ -21,25 +21,20 @@ import {
   MIN_TRACE_HEIGHT,
   MIN_TRACE_BYTES,
 } from '../../src/backend/modules/signatures/signatures.service';
-import {
-  ISignaturesRepository,
-} from '../../src/backend/modules/signatures/signatures.repository';
-import {
-  IDocumentsRepository,
-} from '../../src/backend/modules/documents/documents.repository';
-import {
-  ISignatureOtpRepository,
-} from '../../src/backend/modules/signatures/signature-otp.repository';
-import {
-  IAuthRepository,
-} from '../../src/backend/modules/auth/auth.repository';
+import { ISignaturesRepository } from '../../src/backend/modules/signatures/signatures.repository';
+import { IDocumentsRepository } from '../../src/backend/modules/documents/documents.repository';
+import { ISignatureOtpRepository } from '../../src/backend/modules/signatures/signature-otp.repository';
+import { IAuthRepository } from '../../src/backend/modules/auth/auth.repository';
 import { IDocumentStorage } from '../../src/backend/services/storage';
 import {
   SignatureEntity,
   CreateSignatureInput,
   RoleSignataire,
 } from '../../src/backend/modules/signatures/signatures.types';
-import { DocumentEntity, CreateDocumentInput } from '../../src/backend/modules/documents/documents.types';
+import {
+  DocumentEntity,
+  CreateDocumentInput,
+} from '../../src/backend/modules/documents/documents.types';
 import { ValidationError, NotFoundError, ForbiddenError } from '../../src/backend/errors/app-error';
 import { JwtUserPayload, USER_ROLES } from '../../src/backend/modules/auth/auth.types';
 
@@ -84,18 +79,18 @@ describe('Signatures TRACE_MANUSCRIT Unit Tests', () => {
     it('devrait rejeter un tracé absent ou vide', () => {
       assert.throws(
         () => parseAndValidatePngTrace(''),
-        (err: any) => err instanceof ValidationError && err.message.includes('obligatoire')
+        (err: any) => err instanceof ValidationError && err.message.includes('obligatoire'),
       );
       assert.throws(
         () => parseAndValidatePngTrace('   '),
-        (err: any) => err instanceof ValidationError && err.message.includes('obligatoire')
+        (err: any) => err instanceof ValidationError && err.message.includes('obligatoire'),
       );
     });
 
     it('devrait rejeter un préfixe data URL non-image', () => {
       assert.throws(
         () => parseAndValidatePngTrace('data:text/plain;base64,aGVsbG8='),
-        (err: any) => err instanceof ValidationError && err.message.includes('PNG')
+        (err: any) => err instanceof ValidationError && err.message.includes('PNG'),
       );
     });
 
@@ -106,7 +101,7 @@ describe('Signatures TRACE_MANUSCRIT Unit Tests', () => {
 
       assert.throws(
         () => parseAndValidatePngTrace(dataUrl),
-        (err: any) => err instanceof ValidationError && err.message.includes('insuffisant')
+        (err: any) => err instanceof ValidationError && err.message.includes('insuffisant'),
       );
     });
 
@@ -116,7 +111,7 @@ describe('Signatures TRACE_MANUSCRIT Unit Tests', () => {
 
       assert.throws(
         () => parseAndValidatePngTrace(dataUrl),
-        (err: any) => err instanceof ValidationError && err.message.includes('PNG valide')
+        (err: any) => err instanceof ValidationError && err.message.includes('PNG valide'),
       );
     });
 
@@ -125,14 +120,16 @@ describe('Signatures TRACE_MANUSCRIT Unit Tests', () => {
       const narrowBuf = createDummyPngBuffer(80, 100, 600);
       assert.throws(
         () => parseAndValidatePngTrace(`data:image/png;base64,${narrowBuf.toString('base64')}`),
-        (err: any) => err instanceof ValidationError && err.message.includes('inférieures au seuil minimal')
+        (err: any) =>
+          err instanceof ValidationError && err.message.includes('inférieures au seuil minimal'),
       );
 
       // Hauteur 30 < 50
       const shortBuf = createDummyPngBuffer(150, 30, 600);
       assert.throws(
         () => parseAndValidatePngTrace(`data:image/png;base64,${shortBuf.toString('base64')}`),
-        (err: any) => err instanceof ValidationError && err.message.includes('inférieures au seuil minimal')
+        (err: any) =>
+          err instanceof ValidationError && err.message.includes('inférieures au seuil minimal'),
       );
     });
 
@@ -187,10 +184,7 @@ describe('Signatures TRACE_MANUSCRIT Unit Tests', () => {
         findById: async () => null,
       } as unknown as IDocumentsRepository;
 
-      const service = new SignaturesService(
-        {} as ISignaturesRepository,
-        mockDocsRepo
-      );
+      const service = new SignaturesService({} as ISignaturesRepository, mockDocsRepo);
 
       const validPng = createDummyPngBuffer(200, 100, 600).toString('base64');
 
@@ -202,9 +196,9 @@ describe('Signatures TRACE_MANUSCRIT Unit Tests', () => {
               traceImage: validPng,
               ip: '192.168.1.50',
             },
-            mockUser
+            mockUser,
           ),
-        NotFoundError
+        NotFoundError,
       );
     });
 
@@ -216,10 +210,7 @@ describe('Signatures TRACE_MANUSCRIT Unit Tests', () => {
         }),
       } as unknown as IDocumentsRepository;
 
-      const service = new SignaturesService(
-        {} as ISignaturesRepository,
-        mockDocsRepo
-      );
+      const service = new SignaturesService({} as ISignaturesRepository, mockDocsRepo);
 
       const validPng = createDummyPngBuffer(200, 100, 600).toString('base64');
 
@@ -231,9 +222,9 @@ describe('Signatures TRACE_MANUSCRIT Unit Tests', () => {
               traceImage: validPng,
               ip: '192.168.1.50',
             },
-            mockUser
+            mockUser,
           ),
-        ForbiddenError
+        ForbiddenError,
       );
     });
 
@@ -291,8 +282,8 @@ describe('Signatures TRACE_MANUSCRIT Unit Tests', () => {
         mockDocsRepo,
         {} as ISignatureOtpRepository,
         {} as IAuthRepository,
-        async () => ({} as any),
-        () => mockStorage
+        async () => ({}) as any,
+        () => mockStorage,
       );
 
       const validPngBuf = createDummyPngBuffer(240, 90, 750);
@@ -305,7 +296,7 @@ describe('Signatures TRACE_MANUSCRIT Unit Tests', () => {
           ip: '10.0.0.42',
           userAgent: 'Mozilla/5.0 iPad',
         },
-        mockUser
+        mockUser,
       );
 
       // 1. Vérification du stockage de fichier
@@ -334,7 +325,7 @@ describe('Signatures TRACE_MANUSCRIT Unit Tests', () => {
       assert.strictEqual((createdSignatureInput as any).methode_signature, 'TRACE_MANUSCRIT');
       assert.strictEqual(
         (createdSignatureInput as any).certificat_reference,
-        '770e8400-e29b-41d4-a716-446655440002'
+        '770e8400-e29b-41d4-a716-446655440002',
       );
 
       // Résultat renvoyé

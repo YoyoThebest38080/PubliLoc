@@ -72,7 +72,8 @@ export const EQUIPMENT_PREP_STATUSES = {
   MANQUANT_OU_ENDOMMAGE: 'MANQUANT_OU_ENDOMMAGE',
 } as const;
 
-export type EquipmentPrepStatus = (typeof EQUIPMENT_PREP_STATUSES)[keyof typeof EQUIPMENT_PREP_STATUSES];
+export type EquipmentPrepStatus =
+  (typeof EQUIPMENT_PREP_STATUSES)[keyof typeof EQUIPMENT_PREP_STATUSES];
 
 /**
  * Entité représentant une ligne de la table `reservations`
@@ -202,7 +203,8 @@ export const RECURRENCE_FREQUENCIES = {
   MENSUELLE: 'MENSUELLE',
 } as const;
 
-export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[keyof typeof RECURRENCE_FREQUENCIES];
+export type RecurrenceFrequency =
+  (typeof RECURRENCE_FREQUENCIES)[keyof typeof RECURRENCE_FREQUENCIES];
 
 export const SERIES_STATUSES = {
   EN_ATTENTE_INSTRUCTION: 'EN_ATTENTE_INSTRUCTION',
@@ -418,26 +420,32 @@ export interface IReservationsRepository {
   findById(id: string): Promise<ReservationWithDetails | null>;
   findByUserId(
     userId: string,
-    filters?: { page?: number; limit?: number; statut?: ReservationStatus; dateDebut?: string | Date; dateFin?: string | Date }
+    filters?: {
+      page?: number;
+      limit?: number;
+      statut?: ReservationStatus;
+      dateDebut?: string | Date;
+      dateFin?: string | Date;
+    },
   ): Promise<{ items: ReservationWithDetails[]; total: number }>;
   findAll(
-    filters?: ReservationQueryFilters
+    filters?: ReservationQueryFilters,
   ): Promise<{ items: ReservationWithDetails[]; total: number }>;
   getPaidReservationsByPeriod(
     dateDebutIso: string,
-    dateFinIso: string
+    dateFinIso: string,
   ): Promise<PaidReservationRoomRow[]>;
   validerReservation(id: string, gestionnaireId: string): Promise<ReservationWithDetails>;
   cloturerReservation(id: string, gestionnaireId: string): Promise<ReservationWithDetails>;
   refuserReservation(
     id: string,
     gestionnaireId: string,
-    motifRefus: string
+    motifRefus: string,
   ): Promise<ReservationWithDetails>;
   annulerReservation(
     id: string,
     userId: string,
-    motifAnnulation?: string | null
+    motifAnnulation?: string | null,
   ): Promise<ReservationWithDetails>;
   createReservationSeries?(data: {
     userId: string;
@@ -457,8 +465,12 @@ export interface IReservationsRepository {
     seriesId: string,
     userId: string,
     motifAnnulation?: string | null,
-    aPartirDeDate?: Date | null
+    aPartirDeDate?: Date | null,
   ): Promise<AnnulerSerieResult>;
   validerSerie?(seriesId: string, gestionnaireId: string): Promise<ValiderSerieResult>;
-  refuserSerie?(seriesId: string, gestionnaireId: string, motifRefus: string): Promise<RefuserSerieResult>;
+  refuserSerie?(
+    seriesId: string,
+    gestionnaireId: string,
+    motifRefus: string,
+  ): Promise<RefuserSerieResult>;
 }

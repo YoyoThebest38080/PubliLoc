@@ -96,7 +96,7 @@ describe('BillingConfigService — Tests Unitaires', () => {
       (err: unknown) => {
         assert.ok(err instanceof NotFoundError);
         return true;
-      }
+      },
     );
   });
 
@@ -113,7 +113,7 @@ describe('BillingConfigService — Tests Unitaires', () => {
       (err: unknown) => {
         assert.ok(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 
@@ -132,16 +132,16 @@ describe('BillingConfigService — Tests Unitaires', () => {
           {
             facturation_electronique_active: true,
           },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert.ok(err instanceof BadRequestError);
         assert.match(
           (err as BadRequestError).message,
-          /activation de la facturation électronique est impossible avec une configuration PDP vide/i
+          /activation de la facturation électronique est impossible avec une configuration PDP vide/i,
         );
         return true;
-      }
+      },
     );
   });
 
@@ -161,12 +161,12 @@ describe('BillingConfigService — Tests Unitaires', () => {
             facturation_electronique_active: true,
             pdp_configuration: {},
           },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert.ok(err instanceof BadRequestError);
         return true;
-      }
+      },
     );
   });
 
@@ -182,7 +182,7 @@ describe('BillingConfigService — Tests Unitaires', () => {
 
     const mockRepo: IBillingConfigRepository = {
       getConfig: async () => mockDefaultConfig,
-      update: async (fields) => {
+      update: async fields => {
         updatedFields = fields;
         return {
           ...mockDefaultConfig,
@@ -190,7 +190,7 @@ describe('BillingConfigService — Tests Unitaires', () => {
           pdp_configuration: pdpValidConfig,
         };
       },
-      recordAuditLog: async (params) => {
+      recordAuditLog: async params => {
         recordedAudit = params as AuditLogParams;
       },
     };
@@ -201,7 +201,7 @@ describe('BillingConfigService — Tests Unitaires', () => {
         facturation_electronique_active: true,
         pdp_configuration: pdpValidConfig,
       },
-      { adminUser: mockAdminUser, ipAddress: '10.0.0.1', userAgent: 'Jest-Node' }
+      { adminUser: mockAdminUser, ipAddress: '10.0.0.1', userAgent: 'Jest-Node' },
     );
 
     assert.strictEqual(result.dto.facturationElectroniqueActive, true);
@@ -209,7 +209,10 @@ describe('BillingConfigService — Tests Unitaires', () => {
     assert.strictEqual(result.warning, null);
 
     assert.ok(updatedFields);
-    assert.strictEqual((updatedFields as Record<string, unknown>).facturation_electronique_active, true);
+    assert.strictEqual(
+      (updatedFields as Record<string, unknown>).facturation_electronique_active,
+      true,
+    );
 
     // Vérification de l'audit
     assert.ok(recordedAudit);
@@ -231,7 +234,7 @@ describe('BillingConfigService — Tests Unitaires', () => {
         paiement_en_ligne_actif: false,
         suivi_paiements_actif: false,
       }),
-      recordAuditLog: async (params) => {
+      recordAuditLog: async params => {
         recordedAudit = params as AuditLogParams;
       },
     };
@@ -241,7 +244,7 @@ describe('BillingConfigService — Tests Unitaires', () => {
       {
         suivi_paiements_actif: false,
       },
-      { adminUser: mockAdminUser }
+      { adminUser: mockAdminUser },
     );
 
     assert.strictEqual(result.dto.paiementEnLigneActif, false);
@@ -273,7 +276,7 @@ describe('BillingConfigService — Tests Unitaires', () => {
       {
         suivi_paiements_actif: false,
       },
-      { adminUser: mockAdminUser }
+      { adminUser: mockAdminUser },
     );
 
     assert.strictEqual(result.dto.paiementEnLigneActif, true);
@@ -296,7 +299,7 @@ describe('BillingConfigService — Tests Unitaires', () => {
     const service = new BillingConfigService(mockRepo);
     const result = await service.updateBillingConfig(
       { paiement_en_ligne_actif: true },
-      { adminUser: mockAdminUser }
+      { adminUser: mockAdminUser },
     );
 
     assert.strictEqual(result.dto.paiementEnLigneActif, true);

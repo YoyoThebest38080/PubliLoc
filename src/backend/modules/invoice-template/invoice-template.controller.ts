@@ -11,14 +11,8 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  InvoiceTemplateService,
-  invoiceTemplateService,
-} from './invoice-template.service';
-import {
-  requireAdministrateur,
-  requireGestionnaire,
-} from '../../middlewares/auth.middleware';
+import { InvoiceTemplateService, invoiceTemplateService } from './invoice-template.service';
+import { requireAdministrateur, requireGestionnaire } from '../../middlewares/auth.middleware';
 import {
   getOrCreateCorrelationId,
   withCorrelationHeader,
@@ -27,9 +21,7 @@ import { handleControllerError } from '../../middlewares/error.middleware';
 import { ValidationError } from '../../errors/app-error';
 
 export class InvoiceTemplateController {
-  constructor(
-    private service: InvoiceTemplateService = invoiceTemplateService
-  ) {}
+  constructor(private service: InvoiceTemplateService = invoiceTemplateService) {}
 
   /**
    * GET /api/invoice-template
@@ -53,11 +45,7 @@ export class InvoiceTemplateController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'InvoiceTemplateController.getTemplate'
-      );
+      return handleControllerError(error, correlationId, 'InvoiceTemplateController.getTemplate');
     }
   }
 
@@ -95,7 +83,7 @@ export class InvoiceTemplateController {
           correlationId,
           ipAddress,
           userAgent,
-        }
+        },
       );
 
       const response = NextResponse.json({
@@ -109,7 +97,7 @@ export class InvoiceTemplateController {
       return handleControllerError(
         error,
         correlationId,
-        'InvoiceTemplateController.updateTemplate'
+        'InvoiceTemplateController.updateTemplate',
       );
     }
   }

@@ -19,7 +19,7 @@ export class PayfipError extends AppError {
     statusCode: HttpStatus = HttpStatus.BAD_GATEWAY,
     code = 'PAYFIP_ERROR',
     payfipFaultCode?: string,
-    details?: unknown
+    details?: unknown,
   ) {
     super(message, statusCode, code, details);
     this.payfipFaultCode = payfipFaultCode;
@@ -33,7 +33,7 @@ export class PayfipSoapFaultError extends PayfipError {
       HttpStatus.BAD_GATEWAY,
       'PAYFIP_SOAP_FAULT',
       faultCode,
-      details
+      details,
     );
   }
 }
@@ -45,7 +45,7 @@ export class PayfipNetworkError extends PayfipError {
       HttpStatus.SERVICE_UNAVAILABLE,
       'PAYFIP_NETWORK_ERROR',
       undefined,
-      details
+      details,
     );
   }
 }
@@ -56,7 +56,7 @@ export class PayfipTransactionNotFoundError extends PayfipError {
       `La transaction PayFiP [${idOp}] est inconnue ou son résultat n'est pas encore disponible auprès de la DGFiP.`,
       HttpStatus.NOT_FOUND,
       'PAYFIP_TRANSACTION_NOT_FOUND',
-      'P1'
+      'P1',
     );
   }
 }

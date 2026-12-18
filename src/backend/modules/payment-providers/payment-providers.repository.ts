@@ -30,7 +30,7 @@ export interface IPaymentProvidersRepository {
   findByCode(code: string, txClient?: QueryableClient): Promise<PaymentProviderEntity | null>;
   update(
     id: string,
-    fields: { actif?: boolean; configuration?: Record<string, unknown> }
+    fields: { actif?: boolean; configuration?: Record<string, unknown> },
   ): Promise<PaymentProviderEntity | null>;
   recordAuditLog(params: AuditLogParams): Promise<void>;
 }
@@ -41,7 +41,7 @@ export class PaymentProvidersRepository implements IPaymentProvidersRepository {
    */
   async findAll(): Promise<PaymentProviderEntity[]> {
     const res = await query<PaymentProviderEntity>(
-      'SELECT * FROM payment_providers ORDER BY code ASC;'
+      'SELECT * FROM payment_providers ORDER BY code ASC;',
     );
     return res.rows;
   }
@@ -52,7 +52,7 @@ export class PaymentProvidersRepository implements IPaymentProvidersRepository {
   async findById(id: string): Promise<PaymentProviderEntity | null> {
     const res = await query<PaymentProviderEntity>(
       'SELECT * FROM payment_providers WHERE id = $1 LIMIT 1;',
-      [id]
+      [id],
     );
     return res.rows[0] || null;
   }
@@ -62,12 +62,12 @@ export class PaymentProvidersRepository implements IPaymentProvidersRepository {
    */
   async findByCode(
     code: string,
-    txClient?: QueryableClient
+    txClient?: QueryableClient,
   ): Promise<PaymentProviderEntity | null> {
     const execQuery = txClient ? txClient.query.bind(txClient) : query;
     const res = await execQuery<PaymentProviderEntity>(
       'SELECT * FROM payment_providers WHERE code = $1 LIMIT 1;',
-      [code]
+      [code],
     );
     return res.rows[0] || null;
   }
@@ -77,7 +77,7 @@ export class PaymentProvidersRepository implements IPaymentProvidersRepository {
    */
   async update(
     id: string,
-    fields: { actif?: boolean; configuration?: Record<string, unknown> }
+    fields: { actif?: boolean; configuration?: Record<string, unknown> },
   ): Promise<PaymentProviderEntity | null> {
     const setClauses: string[] = [];
     const values: unknown[] = [];
@@ -129,7 +129,7 @@ export class PaymentProvidersRepository implements IPaymentProvidersRepository {
         JSON.stringify(params.details),
         params.ipAddress || '127.0.0.1',
         params.userAgent || 'PubliLoc API',
-      ]
+      ],
     );
   }
 }

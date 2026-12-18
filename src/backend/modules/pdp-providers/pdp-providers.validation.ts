@@ -37,7 +37,8 @@ function normalizeObjectKeys(obj: unknown): Record<string, unknown> {
     else if (k === 'jeton_acces') targetKey = 'jetonAcces';
     else if (k === 'id_structure_cpp') targetKey = 'idStructureCpp';
     else if (k === 'id_utilisateur_courant') targetKey = 'idUtilisateurCourant';
-    else if (k === 'code_coordonnees_bancaires_fournisseur') targetKey = 'codeCoordonneesBancairesFournisseur';
+    else if (k === 'code_coordonnees_bancaires_fournisseur')
+      targetKey = 'codeCoordonneesBancairesFournisseur';
     else if (k === 'validation_en_conditions_reelles') targetKey = 'validationEnConditionsReelles';
 
     res[targetKey] = v;
@@ -86,7 +87,10 @@ export const chorusProConfigRawSchema = z
       .trim(),
     siret: z
       .string({ error: 'Le SIRET de la structure raccordée est requis' })
-      .regex(/^[0-9]{14}$/, 'Le SIRET de la structure raccordée doit comporter exactement 14 chiffres')
+      .regex(
+        /^[0-9]{14}$/,
+        'Le SIRET de la structure raccordée doit comporter exactement 14 chiffres',
+      )
       .trim(),
     idStructureCpp: z.coerce.number().int().positive().optional(),
     idUtilisateurCourant: z.coerce.number().int().positive().optional(),
@@ -96,8 +100,8 @@ export const chorusProConfigRawSchema = z
   .strict();
 
 export const chorusProConfigSchema = z.preprocess(
-  (input) => normalizeObjectKeys(input),
-  chorusProConfigRawSchema
+  input => normalizeObjectKeys(input),
+  chorusProConfigRawSchema,
 );
 
 export type ChorusProConfig = z.infer<typeof chorusProConfigRawSchema>;
@@ -130,8 +134,8 @@ export const seresConfigRawSchema = z
   .strict();
 
 export const seresConfigSchema = z.preprocess(
-  (input) => normalizeObjectKeys(input),
-  seresConfigRawSchema
+  input => normalizeObjectKeys(input),
+  seresConfigRawSchema,
 );
 
 export type SeresConfig = z.infer<typeof seresConfigRawSchema>;
@@ -151,8 +155,8 @@ export const pennylaneConfigRawSchema = z
   .strict();
 
 export const pennylaneConfigSchema = z.preprocess(
-  (input) => normalizeObjectKeys(input),
-  pennylaneConfigRawSchema
+  input => normalizeObjectKeys(input),
+  pennylaneConfigRawSchema,
 );
 
 export type PennylaneConfig = z.infer<typeof pennylaneConfigRawSchema>;
@@ -176,8 +180,8 @@ export const tiimeConfigRawSchema = z
   .strict();
 
 export const tiimeConfigSchema = z.preprocess(
-  (input) => normalizeObjectKeys(input),
-  tiimeConfigRawSchema
+  input => normalizeObjectKeys(input),
+  tiimeConfigRawSchema,
 );
 
 export type TiimeConfig = z.infer<typeof tiimeConfigRawSchema>;
@@ -209,7 +213,7 @@ export const sellsyConfigRawSchema = z
   })
   .strict()
   .refine(
-    (data) => {
+    data => {
       if (data.typeAcces === 'prive') {
         return Boolean(data.urlRedirection && data.urlRedirection.length > 0);
       }
@@ -218,12 +222,12 @@ export const sellsyConfigRawSchema = z
     {
       message: 'L’URL de redirection est obligatoire lorsque le type d’accès est "prive"',
       path: ['urlRedirection'],
-    }
+    },
   );
 
 export const sellsyConfigSchema = z.preprocess(
-  (input) => normalizeObjectKeys(input),
-  sellsyConfigRawSchema
+  input => normalizeObjectKeys(input),
+  sellsyConfigRawSchema,
 );
 
 export type SellsyConfig = z.infer<typeof sellsyConfigRawSchema>;
@@ -242,7 +246,7 @@ export const indyConfigRawSchema = z
   })
   .strict();
 
-export const indyConfigSchema = z.preprocess((input) => {
+export const indyConfigSchema = z.preprocess(input => {
   const norm = normalizeObjectKeys(input);
   if (!norm.jetonAcces && norm.apiKey) {
     norm.jetonAcces = norm.apiKey;
@@ -279,8 +283,8 @@ export const odooConfigRawSchema = z
   .strict();
 
 export const odooConfigSchema = z.preprocess(
-  (input) => normalizeObjectKeys(input),
-  odooConfigRawSchema
+  input => normalizeObjectKeys(input),
+  odooConfigRawSchema,
 );
 
 export type OdooConfig = z.infer<typeof odooConfigRawSchema>;
@@ -324,7 +328,7 @@ export function getPdpProviderConfigSchema(code: string): z.ZodTypeAny | null {
  */
 export function validatePdpConfiguration(
   code: string,
-  config: unknown
+  config: unknown,
 ): { success: true; data: Record<string, unknown> } | { success: false; issues: z.ZodIssue[] } {
   const schema = getPdpProviderConfigSchema(code);
   if (!schema) {
@@ -358,9 +362,7 @@ export function validatePdpConfiguration(
  */
 export const updatePdpProviderSchema = z
   .object({
-    actif: z
-      .boolean({ error: 'Le champ actif doit être un booléen' })
-      .optional(),
+    actif: z.boolean({ error: 'Le champ actif doit être un booléen' }).optional(),
 
     configuration: z
       .record(z.string(), z.unknown(), {
@@ -369,12 +371,9 @@ export const updatePdpProviderSchema = z
       .optional(),
   })
   .strict()
-  .refine(
-    (data) => data.actif !== undefined || data.configuration !== undefined,
-    {
-      message: 'Au moins un champ modifiable (actif ou configuration) doit être fourni',
-    }
-  );
+  .refine(data => data.actif !== undefined || data.configuration !== undefined, {
+    message: 'Au moins un champ modifiable (actif ou configuration) doit être fourni',
+  });
 
 export type UpdatePdpProviderInputValidated = z.infer<typeof updatePdpProviderSchema>;
 

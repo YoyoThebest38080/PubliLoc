@@ -47,7 +47,7 @@ export async function isMigrationExecuted(version: string): Promise<boolean> {
   const pool = getPool();
   const res = await pool.query<{ count: string }>(
     'SELECT COUNT(*) as count FROM schema_migrations WHERE version = $1',
-    [version]
+    [version],
   );
   return parseInt(res.rows[0]?.count || '0', 10) > 0;
 }
@@ -65,7 +65,7 @@ export function computeChecksum(content: string): string {
 export async function runMigrationFile(
   filePath: string,
   version: string,
-  name: string
+  name: string,
 ): Promise<MigrationResult> {
   const startTime = Date.now();
   await ensureMigrationTable();
@@ -104,7 +104,7 @@ export async function runMigrationFile(
     await client.query(
       `INSERT INTO schema_migrations (version, name, checksum, execution_time_ms)
        VALUES ($1, $2, $3, $4)`,
-      [version, name, checksum, durationMs]
+      [version, name, checksum, durationMs],
     );
 
     await client.query('COMMIT');
@@ -146,7 +146,10 @@ export async function runMigrationFile(
  * Runs 001_initial_schema.sql specifically.
  */
 export async function runInitialMigration(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/001_initial_schema.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/001_initial_schema.sql',
+  );
   return runMigrationFile(migrationPath, '001', '001_initial_schema');
 }
 
@@ -154,7 +157,10 @@ export async function runInitialMigration(): Promise<MigrationResult> {
  * Runs 002_add_must_change_password.sql specifically.
  */
 export async function runMigration002(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/002_add_must_change_password.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/002_add_must_change_password.sql',
+  );
   return runMigrationFile(migrationPath, '002', '002_add_must_change_password');
 }
 
@@ -162,7 +168,10 @@ export async function runMigration002(): Promise<MigrationResult> {
  * Runs 003_add_reservation_reference_sequence.sql specifically.
  */
 export async function runMigration003(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/003_add_reservation_reference_sequence.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/003_add_reservation_reference_sequence.sql',
+  );
   return runMigrationFile(migrationPath, '003', '003_add_reservation_reference_sequence');
 }
 
@@ -170,7 +179,10 @@ export async function runMigration003(): Promise<MigrationResult> {
  * Runs 004_add_invoice_reference_sequence.sql specifically.
  */
 export async function runMigration004(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/004_add_invoice_reference_sequence.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/004_add_invoice_reference_sequence.sql',
+  );
   return runMigrationFile(migrationPath, '004', '004_add_invoice_reference_sequence');
 }
 
@@ -178,7 +190,10 @@ export async function runMigration004(): Promise<MigrationResult> {
  * Runs 005_add_billing_payment_config.sql specifically.
  */
 export async function runMigration005(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/005_add_billing_payment_config.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/005_add_billing_payment_config.sql',
+  );
   return runMigrationFile(migrationPath, '005', '005_add_billing_payment_config');
 }
 
@@ -186,7 +201,10 @@ export async function runMigration005(): Promise<MigrationResult> {
  * Runs 006_add_validation_formelle_method.sql specifically.
  */
 export async function runMigration006(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/006_add_validation_formelle_method.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/006_add_validation_formelle_method.sql',
+  );
   return runMigrationFile(migrationPath, '006', '006_add_validation_formelle_method');
 }
 
@@ -194,7 +212,10 @@ export async function runMigration006(): Promise<MigrationResult> {
  * Runs 007_add_notification_config.sql specifically.
  */
 export async function runMigration007(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/007_add_notification_config.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/007_add_notification_config.sql',
+  );
   return runMigrationFile(migrationPath, '007', '007_add_notification_config');
 }
 
@@ -202,7 +223,10 @@ export async function runMigration007(): Promise<MigrationResult> {
  * Runs 008_add_new_themes.sql specifically.
  */
 export async function runMigration008(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/008_add_new_themes.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/008_add_new_themes.sql',
+  );
   return runMigrationFile(migrationPath, '008', '008_add_new_themes');
 }
 
@@ -210,7 +234,10 @@ export async function runMigration008(): Promise<MigrationResult> {
  * Runs 009_sync_themes_and_custom_support.sql specifically.
  */
 export async function runMigration009(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/009_sync_themes_and_custom_support.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/009_sync_themes_and_custom_support.sql',
+  );
   return runMigrationFile(migrationPath, '009', '009_sync_themes_and_custom_support');
 }
 
@@ -218,7 +245,10 @@ export async function runMigration009(): Promise<MigrationResult> {
  * Runs 010_add_etats_des_lieux.sql specifically.
  */
 export async function runMigration010(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/010_add_etats_des_lieux.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/010_add_etats_des_lieux.sql',
+  );
   return runMigrationFile(migrationPath, '010', '010_add_etats_des_lieux');
 }
 
@@ -226,7 +256,10 @@ export async function runMigration010(): Promise<MigrationResult> {
  * Runs 011_add_rappel_j7_envoye_at.sql specifically.
  */
 export async function runMigration011(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/011_add_rappel_j7_envoye_at.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/011_add_rappel_j7_envoye_at.sql',
+  );
   return runMigrationFile(migrationPath, '011', '011_add_rappel_j7_envoye_at');
 }
 
@@ -234,7 +267,10 @@ export async function runMigration011(): Promise<MigrationResult> {
  * Runs 012_add_room_coordinates.sql specifically.
  */
 export async function runMigration012(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/012_add_room_coordinates.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/012_add_room_coordinates.sql',
+  );
   return runMigrationFile(migrationPath, '012', '012_add_room_coordinates');
 }
 
@@ -242,7 +278,10 @@ export async function runMigration012(): Promise<MigrationResult> {
  * Migration 013: Add dedicated OSM tile cache table.
  */
 export async function runMigration013(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/013_add_osm_tile_cache.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/013_add_osm_tile_cache.sql',
+  );
   return runMigrationFile(migrationPath, '013', '013_add_osm_tile_cache');
 }
 
@@ -250,7 +289,10 @@ export async function runMigration013(): Promise<MigrationResult> {
  * Migration 014: Support and optimize technical tasks.
  */
 export async function runMigration014(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/014_support_technical_tasks.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/014_support_technical_tasks.sql',
+  );
   return runMigrationFile(migrationPath, '014', '014_support_technical_tasks');
 }
 
@@ -258,7 +300,10 @@ export async function runMigration014(): Promise<MigrationResult> {
  * Migration 015: Add payment providers (PayPal, Stripe, Payplug, Adyen, Mollie).
  */
 export async function runMigration015(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/015_add_payment_providers.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/015_add_payment_providers.sql',
+  );
   return runMigrationFile(migrationPath, '015', '015_add_payment_providers');
 }
 
@@ -266,7 +311,10 @@ export async function runMigration015(): Promise<MigrationResult> {
  * Migration 016: Add signature OTP sessions table.
  */
 export async function runMigration016(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/016_add_signature_otp_sessions.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/016_add_signature_otp_sessions.sql',
+  );
   return runMigrationFile(migrationPath, '016', '016_add_signature_otp_sessions');
 }
 
@@ -274,7 +322,10 @@ export async function runMigration016(): Promise<MigrationResult> {
  * Migration 017: Add commune_config opening hours and legal pages.
  */
 export async function runMigration017(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/017_add_commune_config_horaires_and_legal_pages.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/017_add_commune_config_horaires_and_legal_pages.sql',
+  );
   return runMigrationFile(migrationPath, '017', '017_add_commune_config_horaires_and_legal_pages');
 }
 
@@ -282,7 +333,10 @@ export async function runMigration017(): Promise<MigrationResult> {
  * Migration 018: Add PDP providers catalogue (Chorus Pro, Seres, Pennylane, Tiime, Sellsy, Indy, Odoo).
  */
 export async function runMigration018(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/018_add_pdp_providers.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/018_add_pdp_providers.sql',
+  );
   return runMigrationFile(migrationPath, '018', '018_add_pdp_providers');
 }
 
@@ -290,7 +344,10 @@ export async function runMigration018(): Promise<MigrationResult> {
  * Migration 019: Add session revocations table (auth_revocations).
  */
 export async function runMigration019(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/019_add_session_revocations.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/019_add_session_revocations.sql',
+  );
   return runMigrationFile(migrationPath, '019', '019_add_session_revocations');
 }
 
@@ -298,7 +355,10 @@ export async function runMigration019(): Promise<MigrationResult> {
  * Migration 020: Add user MFA columns (mfa_enabled, mfa_secret, mfa_backup_codes, mfa_enrolled_at).
  */
 export async function runMigration020(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/020_add_user_mfa.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/020_add_user_mfa.sql',
+  );
   return runMigrationFile(migrationPath, '020', '020_add_user_mfa');
 }
 
@@ -306,7 +366,10 @@ export async function runMigration020(): Promise<MigrationResult> {
  * Migration 021: Add reservation series and recurring reservations.
  */
 export async function runMigration021(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/021_add_reservation_series.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/021_add_reservation_series.sql',
+  );
   return runMigrationFile(migrationPath, '021', '021_add_reservation_series');
 }
 
@@ -314,7 +377,10 @@ export async function runMigration021(): Promise<MigrationResult> {
  * Migration 022: Add payfip transactions table.
  */
 export async function runMigration022(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/022_add_payfip_transactions.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/022_add_payfip_transactions.sql',
+  );
   return runMigrationFile(migrationPath, '022', '022_add_payfip_transactions');
 }
 
@@ -322,7 +388,10 @@ export async function runMigration022(): Promise<MigrationResult> {
  * Migration 023: Add Chorus Pro transmissions table and invoice tracking columns.
  */
 export async function runMigration023(): Promise<MigrationResult> {
-  const migrationPath = path.resolve(process.cwd(), 'src/backend/database/migrations/023_add_chorus_pro_transmissions.sql');
+  const migrationPath = path.resolve(
+    process.cwd(),
+    'src/backend/database/migrations/023_add_chorus_pro_transmissions.sql',
+  );
   return runMigrationFile(migrationPath, '023', '023_add_chorus_pro_transmissions');
 }
 
@@ -353,7 +422,31 @@ export async function runAllMigrations(): Promise<MigrationResult[]> {
   const r21 = await runMigration021();
   const r22 = await runMigration022();
   const r23 = await runMigration023();
-  return [r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19, r20, r21, r22, r23];
+  return [
+    r1,
+    r2,
+    r3,
+    r4,
+    r5,
+    r6,
+    r7,
+    r8,
+    r9,
+    r10,
+    r11,
+    r12,
+    r13,
+    r14,
+    r15,
+    r16,
+    r17,
+    r18,
+    r19,
+    r20,
+    r21,
+    r22,
+    r23,
+  ];
 }
 
 /**
@@ -382,18 +475,14 @@ export async function verifyDatabaseState(): Promise<{
   const tables = tablesRes.rows.map(r => r.table_name);
 
   // Get roles count
-  const rolesRes = await pool.query<{ count: string }>(
-    'SELECT COUNT(*) as count FROM roles'
-  );
+  const rolesRes = await pool.query<{ count: string }>('SELECT COUNT(*) as count FROM roles');
 
   // Get themes count
-  const themesRes = await pool.query<{ count: string }>(
-    'SELECT COUNT(*) as count FROM themes'
-  );
+  const themesRes = await pool.query<{ count: string }>('SELECT COUNT(*) as count FROM themes');
 
   // Get commune_config
   const configRes = await pool.query<{ id: number; active_theme_id: string }>(
-    'SELECT id, active_theme_id FROM commune_config WHERE id = 1'
+    'SELECT id, active_theme_id FROM commune_config WHERE id = 1',
   );
 
   return {

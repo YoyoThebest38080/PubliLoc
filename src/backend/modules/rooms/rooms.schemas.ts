@@ -33,12 +33,36 @@ export const createRoomSchema = z
     code_postal: z.string().max(10).optional(),
     codePostal: z.string().max(10).optional(),
     ville: z.string().max(100).optional(),
-    capacite_debout: z.coerce.number().int().min(0, 'La capacité debout doit être positive ou nulle').default(0).optional(),
-    capaciteDebout: z.coerce.number().int().min(0, 'La capacité debout doit être positive ou nulle').optional(),
-    capacite_assise: z.coerce.number().int().min(0, 'La capacité assise doit être positive ou nulle').default(0).optional(),
-    capaciteAssise: z.coerce.number().int().min(0, 'La capacité assise doit être positive ou nulle').optional(),
-    surface_m2: z.coerce.number().positive('La surface en m2 doit être strictement supérieure à 0').optional(),
-    surfaceM2: z.coerce.number().positive('La surface en m2 doit être strictement supérieure à 0').optional(),
+    capacite_debout: z.coerce
+      .number()
+      .int()
+      .min(0, 'La capacité debout doit être positive ou nulle')
+      .default(0)
+      .optional(),
+    capaciteDebout: z.coerce
+      .number()
+      .int()
+      .min(0, 'La capacité debout doit être positive ou nulle')
+      .optional(),
+    capacite_assise: z.coerce
+      .number()
+      .int()
+      .min(0, 'La capacité assise doit être positive ou nulle')
+      .default(0)
+      .optional(),
+    capaciteAssise: z.coerce
+      .number()
+      .int()
+      .min(0, 'La capacité assise doit être positive ou nulle')
+      .optional(),
+    surface_m2: z.coerce
+      .number()
+      .positive('La surface en m2 doit être strictement supérieure à 0')
+      .optional(),
+    surfaceM2: z.coerce
+      .number()
+      .positive('La surface en m2 doit être strictement supérieure à 0')
+      .optional(),
     acces_pmr: z.boolean().default(true).optional(),
     accesPmr: z.boolean().optional(),
     cuisine_equipee: z.boolean().default(false).optional(),
@@ -53,7 +77,7 @@ export const createRoomSchema = z
     longitude: z.coerce.number().optional().nullable(),
     actif: z.boolean().default(true).optional(),
   })
-  .transform((data) => {
+  .transform(data => {
     const surface = data.surface_m2 ?? data.surfaceM2;
     if (surface === undefined) {
       throw new z.ZodError([
@@ -95,7 +119,8 @@ export const createRoomSchema = z
       climatisation: data.climatisation ?? false,
       parking: data.parking ?? true,
       sono_video: data.sono_video ?? data.sonoVideo ?? false,
-      reglement_interieur_doc_id: data.reglement_interieur_doc_id ?? data.reglementInterieurDocId ?? null,
+      reglement_interieur_doc_id:
+        data.reglement_interieur_doc_id ?? data.reglementInterieurDocId ?? null,
       actif: data.actif ?? true,
     };
   });
@@ -111,12 +136,34 @@ export const updateRoomSchema = z
     ville: z.string().max(100).optional(),
     latitude: z.coerce.number().optional().nullable(),
     longitude: z.coerce.number().optional().nullable(),
-    capacite_debout: z.coerce.number().int().min(0, 'La capacité debout doit être positive ou nulle').optional(),
-    capaciteDebout: z.coerce.number().int().min(0, 'La capacité debout doit être positive ou nulle').optional(),
-    capacite_assise: z.coerce.number().int().min(0, 'La capacité assise doit être positive ou nulle').optional(),
-    capaciteAssise: z.coerce.number().int().min(0, 'La capacité assise doit être positive ou nulle').optional(),
-    surface_m2: z.coerce.number().positive('La surface en m2 doit être strictement supérieure à 0').optional(),
-    surfaceM2: z.coerce.number().positive('La surface en m2 doit être strictement supérieure à 0').optional(),
+    capacite_debout: z.coerce
+      .number()
+      .int()
+      .min(0, 'La capacité debout doit être positive ou nulle')
+      .optional(),
+    capaciteDebout: z.coerce
+      .number()
+      .int()
+      .min(0, 'La capacité debout doit être positive ou nulle')
+      .optional(),
+    capacite_assise: z.coerce
+      .number()
+      .int()
+      .min(0, 'La capacité assise doit être positive ou nulle')
+      .optional(),
+    capaciteAssise: z.coerce
+      .number()
+      .int()
+      .min(0, 'La capacité assise doit être positive ou nulle')
+      .optional(),
+    surface_m2: z.coerce
+      .number()
+      .positive('La surface en m2 doit être strictement supérieure à 0')
+      .optional(),
+    surfaceM2: z.coerce
+      .number()
+      .positive('La surface en m2 doit être strictement supérieure à 0')
+      .optional(),
     acces_pmr: z.boolean().optional(),
     accesPmr: z.boolean().optional(),
     cuisine_equipee: z.boolean().optional(),
@@ -129,7 +176,7 @@ export const updateRoomSchema = z
     reglementInterieurDocId: z.string().uuid().optional().nullable(),
     actif: z.boolean().optional(),
   })
-  .transform((data) => {
+  .transform(data => {
     const result: Record<string, unknown> = {};
 
     if (data.code !== undefined) result.code = data.code;
@@ -162,8 +209,12 @@ export const updateRoomSchema = z
     if (data.sono_video !== undefined || data.sonoVideo !== undefined) {
       result.sono_video = data.sono_video ?? data.sonoVideo;
     }
-    if (data.reglement_interieur_doc_id !== undefined || data.reglementInterieurDocId !== undefined) {
-      result.reglement_interieur_doc_id = data.reglement_interieur_doc_id ?? data.reglementInterieurDocId;
+    if (
+      data.reglement_interieur_doc_id !== undefined ||
+      data.reglementInterieurDocId !== undefined
+    ) {
+      result.reglement_interieur_doc_id =
+        data.reglement_interieur_doc_id ?? data.reglementInterieurDocId;
     }
     if (data.actif !== undefined) result.actif = data.actif;
 
@@ -172,14 +223,14 @@ export const updateRoomSchema = z
 
 export const roomQuerySchema = z.object({
   activesUniquement: z
-    .preprocess((val) => {
+    .preprocess(val => {
       if (val === 'true' || val === true) return true;
       if (val === 'false' || val === false) return false;
       return undefined;
     }, z.boolean().optional())
     .optional(),
   actif: z
-    .preprocess((val) => {
+    .preprocess(val => {
       if (val === 'true' || val === true) return true;
       if (val === 'false' || val === false) return false;
       return undefined;
@@ -207,7 +258,7 @@ export const addRoomPhotoSchema = z
     is_principale: z.boolean().default(false).optional(),
     isPrincipale: z.boolean().optional(),
   })
-  .transform((data) => {
+  .transform(data => {
     const docId = data.document_id ?? data.documentId;
     const uri = data.storage_uri ?? data.storageUri;
 
@@ -216,7 +267,8 @@ export const addRoomPhotoSchema = z
         {
           code: z.ZodIssueCode.custom,
           path: ['document_id'],
-          message: 'Vous devez fournir soit un documentId existant, soit un storageUri pour la photo',
+          message:
+            'Vous devez fournir soit un documentId existant, soit un storageUri pour la photo',
         },
       ]);
     }
@@ -233,47 +285,54 @@ export const addRoomPhotoSchema = z
     };
   });
 
-export const updateRoomPhotoSchema = z.object({
-  ordre: z.coerce.number().int().min(0).optional(),
-  legende: z.string().max(255).optional().nullable(),
-  is_principale: z.boolean().optional(),
-  isPrincipale: z.boolean().optional(),
-}).transform((data) => ({
-  ordre: data.ordre,
-  legende: data.legende,
-  is_principale: data.is_principale ?? data.isPrincipale,
-}));
+export const updateRoomPhotoSchema = z
+  .object({
+    ordre: z.coerce.number().int().min(0).optional(),
+    legende: z.string().max(255).optional().nullable(),
+    is_principale: z.boolean().optional(),
+    isPrincipale: z.boolean().optional(),
+  })
+  .transform(data => ({
+    ordre: data.ordre,
+    legende: data.legende,
+    is_principale: data.is_principale ?? data.isPrincipale,
+  }));
 
 export const reorderRoomPhotosSchema = z.object({
-  photos: z.array(
-    z.object({
-      id: z.string().uuid(),
-      ordre: z.coerce.number().int().min(0),
-    })
-  ).min(1, 'La liste des photos à réordonner ne peut être vide'),
+  photos: z
+    .array(
+      z.object({
+        id: z.string().uuid(),
+        ordre: z.coerce.number().int().min(0),
+      }),
+    )
+    .min(1, 'La liste des photos à réordonner ne peut être vide'),
 });
 
-export const roomOccupationQuerySchema = z.object({
-  dateDebut: z.string().optional(),
-  date_debut: z.string().optional(),
-  dateFin: z.string().optional(),
-  date_fin: z.string().optional(),
-}).transform((data) => ({
-  dateDebut: data.dateDebut ?? data.date_debut,
-  dateFin: data.dateFin ?? data.date_fin,
-}));
+export const roomOccupationQuerySchema = z
+  .object({
+    dateDebut: z.string().optional(),
+    date_debut: z.string().optional(),
+    dateFin: z.string().optional(),
+    date_fin: z.string().optional(),
+  })
+  .transform(data => ({
+    dateDebut: data.dateDebut ?? data.date_debut,
+    dateFin: data.dateFin ?? data.date_fin,
+  }));
 
-export const topReservedRoomsQuerySchema = z.object({
-  dateDebut: z.string().optional(),
-  date_debut: z.string().optional(),
-  dateFin: z.string().optional(),
-  date_fin: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(50).default(5).optional(),
-}).transform((data) => ({
-  dateDebut: data.dateDebut ?? data.date_debut,
-  dateFin: data.dateFin ?? data.date_fin,
-  limit: data.limit ?? 5,
-}));
+export const topReservedRoomsQuerySchema = z
+  .object({
+    dateDebut: z.string().optional(),
+    date_debut: z.string().optional(),
+    dateFin: z.string().optional(),
+    date_fin: z.string().optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(5).optional(),
+  })
+  .transform(data => ({
+    dateDebut: data.dateDebut ?? data.date_debut,
+    dateFin: data.dateFin ?? data.date_fin,
+    limit: data.limit ?? 5,
+  }));
 
 export type TopReservedRoomsQueryDTO = z.infer<typeof topReservedRoomsQuerySchema>;
-

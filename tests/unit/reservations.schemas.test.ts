@@ -62,10 +62,8 @@ describe('Reservations Schemas Unit Tests', () => {
           });
         },
         (err: any) => {
-          return err.issues.some((i: any) =>
-            i.message.includes('postérieure à la date de début')
-          );
-        }
+          return err.issues.some((i: any) => i.message.includes('postérieure à la date de début'));
+        },
       );
     });
 
@@ -229,9 +227,9 @@ describe('Reservations Schemas Unit Tests', () => {
         },
         (err: any) => {
           return err.issues.some((i: any) =>
-            i.message.includes('postérieure ou égale à la date de début')
+            i.message.includes('postérieure ou égale à la date de début'),
           );
-        }
+        },
       );
     });
   });

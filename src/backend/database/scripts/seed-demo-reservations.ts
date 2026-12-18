@@ -55,7 +55,7 @@ export async function seedDemoReservations(): Promise<void> {
   for (const mockUser of MOCK_USERS) {
     const existing = await query<{ id: string }>(
       'SELECT id FROM users WHERE LOWER(email) = LOWER($1)',
-      [mockUser.email]
+      [mockUser.email],
     );
 
     let dbUserId: string;
@@ -67,7 +67,7 @@ export async function seedDemoReservations(): Promise<void> {
         `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
          VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP, 'v1.0')
          RETURNING id`,
-        [mockUser.email.toLowerCase().trim(), DEMO_PASSWORD_HASH, mockUser.roleId, 'ACTIF']
+        [mockUser.email.toLowerCase().trim(), DEMO_PASSWORD_HASH, mockUser.roleId, 'ACTIF'],
       );
       dbUserId = inserted.rows[0].id;
     }
@@ -75,7 +75,7 @@ export async function seedDemoReservations(): Promise<void> {
     userIdMap.set(mockUser.id, dbUserId);
 
     // Profil demandeur
-    const mockProfile = MOCK_USER_PROFILES.find((p) => p.userId === mockUser.id);
+    const mockProfile = MOCK_USER_PROFILES.find(p => p.userId === mockUser.id);
     if (mockProfile) {
       await query(
         `INSERT INTO user_profiles (
@@ -108,7 +108,7 @@ export async function seedDemoReservations(): Promise<void> {
           mockProfile.codePostal,
           mockProfile.ville,
           mockProfile.justificatifDomicileValide,
-        ]
+        ],
       );
     }
   }
@@ -126,7 +126,7 @@ export async function seedDemoReservations(): Promise<void> {
          date_debut = EXCLUDED.date_debut,
          date_fin = EXCLUDED.date_fin,
          actif = EXCLUDED.actif`,
-      [seasonId, season.code, season.libelle, season.dateDebut, season.dateFin, season.actif]
+      [seasonId, season.code, season.libelle, season.dateDebut, season.dateFin, season.actif],
     );
   }
 
@@ -154,7 +154,7 @@ export async function seedDemoReservations(): Promise<void> {
         rt.cautionCentimes,
         rt.dateEffet,
         rt.actif,
-      ]
+      ],
     );
   }
 
@@ -182,7 +182,7 @@ export async function seedDemoReservations(): Promise<void> {
         et.cautionUnitaireCentimes,
         et.dateEffet,
         et.actif,
-      ]
+      ],
     );
   }
 
@@ -252,7 +252,7 @@ export async function seedDemoReservations(): Promise<void> {
         r.dateDemande,
         r.dateDecision,
         decisionUserId,
-      ]
+      ],
     );
 
     const actualReservationId = resResult.rows[0].id;
@@ -284,7 +284,7 @@ export async function seedDemoReservations(): Promise<void> {
           roomSlot.prixTtcCentimes,
           roomSlot.cautionCentimes,
           roomSlot.statutCreneau,
-        ]
+        ],
       );
     }
 
@@ -317,13 +317,13 @@ export async function seedDemoReservations(): Promise<void> {
           eqSlot.prixUnitaireTtcCentimes,
           eqSlot.prixTotalTtcCentimes,
           eqSlot.statutPreparation,
-        ]
+        ],
       );
     }
   }
 
   const check = await query<{ statut: string; count: number }>(
-    `SELECT statut, COUNT(*)::int as count FROM reservations GROUP BY statut ORDER BY statut`
+    `SELECT statut, COUNT(*)::int as count FROM reservations GROUP BY statut ORDER BY statut`,
   );
   console.log('Réservations insérées avec succès par statut :', check.rows);
 }
@@ -335,7 +335,7 @@ if (require.main === module) {
       await closePool();
       process.exit(0);
     })
-    .catch(async (err) => {
+    .catch(async err => {
       console.error('Erreur lors du seed des réservations :', err);
       await closePool();
       process.exit(1);

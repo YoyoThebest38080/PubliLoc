@@ -19,7 +19,11 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { ETAT_DES_LIEUX_TYPES, ETAT_GENERAL_VALUES, DEGRADATION_GRAVITES } from '../../src/backend/modules/etats-des-lieux/etats-des-lieux.types';
+import {
+  ETAT_DES_LIEUX_TYPES,
+  ETAT_GENERAL_VALUES,
+  DEGRADATION_GRAVITES,
+} from '../../src/backend/modules/etats-des-lieux/etats-des-lieux.types';
 
 describe('Citizen Consultation États des Lieux - Business & Presentation Logic', () => {
   // Définition des règles de filtrage frontend
@@ -144,7 +148,12 @@ describe('Citizen Consultation États des Lieux - Business & Presentation Logic'
 
   describe('3. Contrôle de non-exposition des actions d’écriture citoyennes', () => {
     it('vérifie que les actions d’écriture (créer, modifier, supprimer) sont strictement réservées aux agents', () => {
-      const citizenAvailableActions = ['CONSULTER', 'TELECHARGER_CONVENTION', 'ACQUITTER', 'ANNULER'];
+      const citizenAvailableActions = [
+        'CONSULTER',
+        'TELECHARGER_CONVENTION',
+        'ACQUITTER',
+        'ANNULER',
+      ];
       const forbiddenCitizenActions = [
         'CREER_ETAT_DES_LIEUX',
         'MODIFIER_ETAT_DES_LIEUX',
@@ -156,7 +165,7 @@ describe('Citizen Consultation États des Lieux - Business & Presentation Logic'
         assert.strictEqual(
           citizenAvailableActions.includes(action),
           false,
-          `L'action ${action} ne doit jamais être mise à disposition du citoyen`
+          `L'action ${action} ne doit jamais être mise à disposition du citoyen`,
         );
       }
     });

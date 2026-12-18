@@ -85,7 +85,7 @@ export class MfaService {
   private assertEligibleRole(role: string): void {
     if (role !== USER_ROLES.GESTIONNAIRE && role !== USER_ROLES.ADMINISTRATEUR) {
       throw new ForbiddenError(
-        'La double authentification (MFA) est réservée aux comptes à privilèges (GESTIONNAIRE et ADMINISTRATEUR).'
+        'La double authentification (MFA) est réservée aux comptes à privilèges (GESTIONNAIRE et ADMINISTRATEUR).',
       );
     }
   }
@@ -143,7 +143,7 @@ export class MfaService {
     userId: string,
     secret: string,
     verificationCode: string,
-    context?: MfaAuditContext
+    context?: MfaAuditContext,
   ): Promise<MfaEnableResponseDto> {
     const userWithProfile = await this.repo.findById(userId);
     if (!userWithProfile) {
@@ -166,7 +166,9 @@ export class MfaService {
         context: 'MfaService.enableMfa',
         meta: { userId },
       });
-      throw new BadRequestError('Code de vérification TOTP invalide ou expiré. Veuillez vérifier l’heure de votre appareil.');
+      throw new BadRequestError(
+        'Code de vérification TOTP invalide ou expiré. Veuillez vérifier l’heure de votre appareil.',
+      );
     }
 
     // 2. Chiffrement du secret au repos avec AES-256-GCM
@@ -174,7 +176,7 @@ export class MfaService {
 
     // 3. Génération des 8 codes de secours à usage unique
     const plainBackupCodes = generateBackupCodes(BACKUP_CODES_COUNT);
-    const backupCodesPayload = plainBackupCodes.map((code) => ({
+    const backupCodesPayload = plainBackupCodes.map(code => ({
       code_hash: hashBackupCode(code),
       used_at: null,
     }));
@@ -202,7 +204,7 @@ export class MfaService {
           }),
           context?.ipAddress || null,
           context?.userAgent || null,
-        ]
+        ],
       );
     } catch (auditErr) {
       logger.warn('Échec non-bloquant de l’audit log pour l’activation MFA', {
@@ -229,7 +231,7 @@ export class MfaService {
    */
   async verifyLoginCode(
     user: UserEntity,
-    code: string
+    code: string,
   ): Promise<{ success: boolean; isBackupCode: boolean }> {
     if (!user.mfa_enabled || !user.mfa_secret) {
       return { success: false, isBackupCode: false };
@@ -260,14 +262,14 @@ export class MfaService {
 
     // 2. Si échec TOTP, vérifier si le code correspond à l'un des 8 codes de secours
     const backupCodes: Array<{ code_hash: string; used_at: string | null }> = Array.isArray(
-      user.mfa_backup_codes
+      user.mfa_backup_codes,
     )
       ? [...user.mfa_backup_codes]
       : [];
 
     const computedHash = hashBackupCode(cleanCode);
     const matchingIndex = backupCodes.findIndex(
-      (b) => b.code_hash === computedHash && b.used_at === null
+      b => b.code_hash === computedHash && b.used_at === null,
     );
 
     if (matchingIndex !== -1) {
@@ -298,7 +300,7 @@ export class MfaService {
   async disableMfa(
     userId: string,
     currentPassword: string,
-    context?: MfaAuditContext
+    context?: MfaAuditContext,
   ): Promise<{ success: boolean; message: string }> {
     const userWithProfile = await this.repo.findById(userId);
     if (!userWithProfile) {
@@ -344,7 +346,7 @@ export class MfaService {
           }),
           context?.ipAddress || null,
           context?.userAgent || null,
-        ]
+        ],
       );
     } catch (auditErr) {
       logger.warn('Échec audit log désactivation MFA', {
@@ -377,17 +379,17 @@ export class MfaService {
   async adminResetMfa(
     targetUserId: string,
     adminUser: JwtUserPayload,
-    context?: MfaAuditContext
+    context?: MfaAuditContext,
   ): Promise<{ success: boolean; message: string; targetUserId: string }> {
     if (adminUser.role !== USER_ROLES.ADMINISTRATEUR) {
       throw new ForbiddenError(
-        'Accès refusé : la réinitialisation forcée du MFA est strictement réservée au rôle ADMINISTRATEUR.'
+        'Accès refusé : la réinitialisation forcée du MFA est strictement réservée au rôle ADMINISTRATEUR.',
       );
     }
 
     if (targetUserId === adminUser.sub) {
       throw new ForbiddenError(
-        'Un administrateur ne peut pas désactiver son propre MFA par réinitialisation administrative forcée. Veuillez utiliser la désactivation volontaire avec votre mot de passe.'
+        'Un administrateur ne peut pas désactiver son propre MFA par réinitialisation administrative forcée. Veuillez utiliser la désactivation volontaire avec votre mot de passe.',
       );
     }
 
@@ -400,7 +402,7 @@ export class MfaService {
 
     if (targetUser.role_id === USER_ROLES.ADMINISTRATEUR) {
       throw new ForbiddenError(
-        'La réinitialisation administrative forcée du MFA ne s’applique qu’aux comptes GESTIONNAIRE. Les comptes administrateurs ne peuvent pas être réinitialisés de cette manière.'
+        'La réinitialisation administrative forcée du MFA ne s’applique qu’aux comptes GESTIONNAIRE. Les comptes administrateurs ne peuvent pas être réinitialisés de cette manière.',
       );
     }
 
@@ -413,7 +415,7 @@ export class MfaService {
     await sessionRevocationService.revokeAllUserSessions(
       targetUserId,
       'ADMIN_FORCE_LOGOUT',
-      context?.correlationId
+      context?.correlationId,
     );
 
     // 3. Traçabilité dans audit_logs
@@ -433,12 +435,13 @@ export class MfaService {
             targetUserId,
             targetEmail: targetUser.email,
             targetRole: targetUser.role_id,
-            reason: 'Réinitialisation forcée de la double authentification pour perte totale d’accès',
+            reason:
+              'Réinitialisation forcée de la double authentification pour perte totale d’accès',
             timestamp: new Date().toISOString(),
           }),
           context?.ipAddress || null,
           context?.userAgent || null,
-        ]
+        ],
       );
     } catch (auditErr) {
       logger.warn('Échec audit log réinitialisation administrative MFA', {
@@ -475,12 +478,12 @@ export class MfaService {
 
     const { user } = userWithProfile;
     const backupCodes: Array<{ code_hash: string; used_at: string | null }> = Array.isArray(
-      user.mfa_backup_codes
+      user.mfa_backup_codes,
     )
       ? user.mfa_backup_codes
       : [];
 
-    const remainingBackupCodesCount = backupCodes.filter((b) => b.used_at === null).length;
+    const remainingBackupCodesCount = backupCodes.filter(b => b.used_at === null).length;
 
     return {
       mfaEnabled: Boolean(user.mfa_enabled),

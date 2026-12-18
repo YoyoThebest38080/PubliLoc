@@ -196,14 +196,14 @@ describe("RoomsService — Taux d'occupation des salles (Phase 15)", () => {
 
   it('devrait exclure les salles inactives et trier par taux décroissant', async () => {
     const mockRepo: Partial<IRoomsRepository> = {
-      findAll: async (filters) => {
+      findAll: async filters => {
         assert.strictEqual(filters?.actifOnly, true);
         return [
           makeMockRoom(room1Id, 'SALLE_BASSE', 'Salle Moins Occupée', true),
           makeMockRoom(room2Id, 'SALLE_HAUTE', 'Salle Plus Occupée', true),
         ];
       },
-      getRoomOccupiedSlots: async (rId) => {
+      getRoomOccupiedSlots: async rId => {
         if (rId === room1Id) {
           return [
             {
@@ -261,7 +261,7 @@ describe("RoomsService — Taux d'occupation des salles (Phase 15)", () => {
       (err: unknown) => {
         assert.ok(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 });

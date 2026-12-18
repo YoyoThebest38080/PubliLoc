@@ -63,12 +63,7 @@ export function ConfirmDialog({
           <Button variant="outline" size="sm" onClick={onClose} disabled={isLoading}>
             {cancelLabel}
           </Button>
-          <Button
-            variant={buttonVariant}
-            size="sm"
-            onClick={onConfirm}
-            isLoading={isLoading}
-          >
+          <Button variant={buttonVariant} size="sm" onClick={onConfirm} isLoading={isLoading}>
             {confirmLabel}
           </Button>
         </>

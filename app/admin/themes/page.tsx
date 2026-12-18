@@ -33,13 +33,7 @@ import {
 } from 'lucide-react';
 
 type ThemeCategory =
-  | 'all'
-  | 'custom'
-  | 'institutionnel'
-  | 'nature'
-  | 'patrimoine'
-  | 'moderne'
-  | 'sombre';
+  'all' | 'custom' | 'institutionnel' | 'nature' | 'patrimoine' | 'moderne' | 'sombre';
 
 interface ThemeFormState {
   id?: string;
@@ -143,7 +137,7 @@ export default function AdminThemesPage() {
     let isMounted = true;
     apiClient
       .get<any>('/api/auth/me')
-      .then((res) => {
+      .then(res => {
         if (!isMounted) return;
         const u = res.data?.user || (res.data?.id ? res.data : null);
         const role = u?.roleId || u?.role || null;
@@ -175,25 +169,25 @@ export default function AdminThemesPage() {
     try {
       const res = await apiClient.patch<{ themeId: string; source: string; updatedAt?: string }>(
         '/api/theme',
-        { themeId: theme.id }
+        { themeId: theme.id },
       );
 
       if (res.success) {
         toast.success(
           'Thème municipal activé avec succès',
-          `Le thème « ${theme.name} » est désormais le thème actif pour tous les usagers et agents.`
+          `Le thème « ${theme.name} » est désormais le thème actif pour tous les usagers et agents.`,
         );
         await refreshThemes();
       } else {
         toast.error(
           'Erreur d’enregistrement du thème',
-          res.error?.message || 'Impossible de sauvegarder la configuration en base de données.'
+          res.error?.message || 'Impossible de sauvegarder la configuration en base de données.',
         );
       }
     } catch (err: unknown) {
       toast.error(
         'Erreur réseau ou serveur',
-        err instanceof Error ? err.message : 'Une erreur inattendue est survenue.'
+        err instanceof Error ? err.message : 'Une erreur inattendue est survenue.',
       );
     } finally {
       setUpdatingThemeId(null);
@@ -341,14 +335,11 @@ export default function AdminThemesPage() {
     try {
       if (editingThemeId) {
         // Mise à jour : PUT /api/theme/[id]
-        const res = await apiClient.put<ThemeDefinition>(
-          `/api/theme/${editingThemeId}`,
-          payload
-        );
+        const res = await apiClient.put<ThemeDefinition>(`/api/theme/${editingThemeId}`, payload);
         if (res.success) {
           toast.success(
             'Thème personnalisé mis à jour',
-            `Le thème « ${formData.name} » a été modifié avec succès.`
+            `Le thème « ${formData.name} » a été modifié avec succès.`,
           );
           setIsEditorOpen(false);
           await refreshThemes();
@@ -361,7 +352,7 @@ export default function AdminThemesPage() {
         if (res.success) {
           toast.success(
             'Thème personnalisé créé',
-            `Le thème « ${formData.name} » a été ajouté au catalogue communal.`
+            `Le thème « ${formData.name} » a été ajouté au catalogue communal.`,
           );
           setIsEditorOpen(false);
           await refreshThemes();
@@ -383,19 +374,19 @@ export default function AdminThemesPage() {
 
     try {
       const res = await apiClient.delete<{ success: boolean; themeId: string }>(
-        `/api/theme/${themeToDelete.id}`
+        `/api/theme/${themeToDelete.id}`,
       );
       if (res.success) {
         toast.success(
           'Thème supprimé',
-          `Le thème « ${themeToDelete.name} » a été définitivement supprimé.`
+          `Le thème « ${themeToDelete.name} » a été définitivement supprimé.`,
         );
         setThemeToDelete(null);
         await refreshThemes();
       } else {
         toast.error(
           'Suppression impossible',
-          res.error?.message || 'Erreur lors de la suppression du thème.'
+          res.error?.message || 'Erreur lors de la suppression du thème.',
         );
       }
     } catch (err: unknown) {
@@ -407,7 +398,7 @@ export default function AdminThemesPage() {
 
   // Filtrage des thèmes
   const filteredThemes = useMemo(() => {
-    return availableThemes.filter((t) => {
+    return availableThemes.filter(t => {
       const isInstitutional = t.isInstitutionnel !== false;
 
       // Filtre de recherche textuelle
@@ -446,8 +437,8 @@ export default function AdminThemesPage() {
   }, [availableThemes, searchQuery, selectedCategory]);
 
   const customThemesCount = useMemo(
-    () => availableThemes.filter((t) => t.isInstitutionnel === false).length,
-    [availableThemes]
+    () => availableThemes.filter(t => t.isInstitutionnel === false).length,
+    [availableThemes],
   );
 
   // État de chargement de session
@@ -462,7 +453,9 @@ export default function AdminThemesPage() {
       >
         <div className="flex flex-col items-center justify-center py-20 gap-3 text-slate-500">
           <Loader2 className="w-8 h-8 animate-spin text-[var(--theme-primary)]" />
-          <p className="text-sm font-medium">Vérification des habilitations d&apos;administration...</p>
+          <p className="text-sm font-medium">
+            Vérification des habilitations d&apos;administration...
+          </p>
         </div>
       </AdminLayout>
     );
@@ -559,7 +552,8 @@ export default function AdminThemesPage() {
             </div>
             <div className="shrink-0 flex items-center gap-2">
               <span className="text-xxs font-semibold uppercase tracking-wider text-slate-500 bg-white/80 border border-slate-200 px-2.5 py-1 rounded-full">
-                {availableThemes.length} Thèmes disponibles ({customThemesCount} personnalisé{customThemesCount > 1 ? 's' : ''})
+                {availableThemes.length} Thèmes disponibles ({customThemesCount} personnalisé
+                {customThemesCount > 1 ? 's' : ''})
               </span>
             </div>
           </CardContent>
@@ -575,7 +569,7 @@ export default function AdminThemesPage() {
               aria-label="Rechercher un thème par nom, mot-clé ou nuance"
               placeholder="Rechercher par nom, mot-clé, nuance..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={e => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)] focus:bg-white transition-all"
             />
           </div>
@@ -681,7 +675,7 @@ export default function AdminThemesPage() {
 
         {/* Grille des Cartes Thèmes */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {filteredThemes.map((theme) => {
+          {filteredThemes.map(theme => {
             const isActive = theme.id === currentTheme.id;
             const isUpdating = updatingThemeId === theme.id;
             const isInstitutional = theme.isInstitutionnel !== false;
@@ -790,9 +784,7 @@ export default function AdminThemesPage() {
                   <h4 className="text-sm font-bold text-slate-900 tracking-tight leading-snug">
                     {theme.name}
                   </h4>
-                  <p className="text-xs text-slate-500 font-medium mt-0.5">
-                    {theme.subtitle}
-                  </p>
+                  <p className="text-xs text-slate-500 font-medium mt-0.5">{theme.subtitle}</p>
                 </div>
 
                 {/* Contenu : Description et Démonstrateur Miniature */}
@@ -825,8 +817,8 @@ export default function AdminThemesPage() {
                             theme.components.badgeStyle === 'pill'
                               ? '9999px'
                               : theme.components.badgeStyle === 'square'
-                              ? '2px'
-                              : '6px',
+                                ? '2px'
+                                : '6px',
                         }}
                       >
                         Badge démo
@@ -865,20 +857,23 @@ export default function AdminThemesPage() {
                     </div>
                     <div>
                       <span className="font-semibold text-slate-700 block">Rayon :</span>
-                      <span>{theme.components.borderRadius} (Boutons: {theme.components.buttonRadius || '8px'})</span>
+                      <span>
+                        {theme.components.borderRadius} (Boutons:{' '}
+                        {theme.components.buttonRadius || '8px'})
+                      </span>
                     </div>
                     <div>
                       <span className="font-semibold text-slate-700 block">Menu latéral :</span>
-                      <span className="capitalize">{theme.components.sidebarStyle || 'Sombre'}</span>
+                      <span className="capitalize">
+                        {theme.components.sidebarStyle || 'Sombre'}
+                      </span>
                     </div>
                   </div>
                 </div>
 
                 {/* Footer avec Boutons d'Action */}
                 <div className="p-3.5 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2 flex-wrap">
-                  <div className="text-xxs text-slate-400 font-mono">
-                    id: {theme.id}
-                  </div>
+                  <div className="text-xxs text-slate-400 font-mono">id: {theme.id}</div>
 
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {/* Boutons réservés aux thèmes personnalisés : Éditer et Supprimer */}
@@ -1022,7 +1017,7 @@ export default function AdminThemesPage() {
                           type="text"
                           required
                           value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          onChange={e => setFormData({ ...formData, name: e.target.value })}
                           placeholder="Ex: Printemps &amp; Fêtes Municipales"
                           className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[var(--theme-primary)] focus:outline-none"
                         />
@@ -1036,9 +1031,7 @@ export default function AdminThemesPage() {
                             id="input-theme-subtitle"
                             type="text"
                             value={formData.subtitle}
-                            onChange={(e) =>
-                              setFormData({ ...formData, subtitle: e.target.value })
-                            }
+                            onChange={e => setFormData({ ...formData, subtitle: e.target.value })}
                             placeholder="Ex: Couleurs florales &amp; cadre champêtre"
                             className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[var(--theme-primary)] focus:outline-none"
                           />
@@ -1051,7 +1044,7 @@ export default function AdminThemesPage() {
                             id="input-theme-desc"
                             type="text"
                             value={formData.description}
-                            onChange={(e) =>
+                            onChange={e =>
                               setFormData({ ...formData, description: e.target.value })
                             }
                             placeholder="Ex: Adapté aux manifestations printanières"
@@ -1079,7 +1072,7 @@ export default function AdminThemesPage() {
                               id="color-primary"
                               type="color"
                               value={formData.colors.primary}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, primary: e.target.value },
@@ -1091,7 +1084,7 @@ export default function AdminThemesPage() {
                               type="text"
                               aria-label="Code hexadécimal couleur primaire"
                               value={formData.colors.primary}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, primary: e.target.value },
@@ -1112,7 +1105,7 @@ export default function AdminThemesPage() {
                               id="color-secondary"
                               type="color"
                               value={formData.colors.secondary}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, secondary: e.target.value },
@@ -1124,7 +1117,7 @@ export default function AdminThemesPage() {
                               type="text"
                               aria-label="Code hexadécimal couleur secondaire"
                               value={formData.colors.secondary}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, secondary: e.target.value },
@@ -1145,7 +1138,7 @@ export default function AdminThemesPage() {
                               id="color-accent"
                               type="color"
                               value={formData.colors.accent}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, accent: e.target.value },
@@ -1157,7 +1150,7 @@ export default function AdminThemesPage() {
                               type="text"
                               aria-label="Code hexadécimal couleur accent"
                               value={formData.colors.accent}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, accent: e.target.value },
@@ -1178,7 +1171,7 @@ export default function AdminThemesPage() {
                               id="color-background"
                               type="color"
                               value={formData.colors.background}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, background: e.target.value },
@@ -1190,7 +1183,7 @@ export default function AdminThemesPage() {
                               type="text"
                               aria-label="Code hexadécimal couleur arrière-plan"
                               value={formData.colors.background}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, background: e.target.value },
@@ -1211,7 +1204,7 @@ export default function AdminThemesPage() {
                               id="color-card-bg"
                               type="color"
                               value={formData.colors.cardBg}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, cardBg: e.target.value },
@@ -1223,7 +1216,7 @@ export default function AdminThemesPage() {
                               type="text"
                               aria-label="Code hexadécimal fond des cartes"
                               value={formData.colors.cardBg}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, cardBg: e.target.value },
@@ -1244,7 +1237,7 @@ export default function AdminThemesPage() {
                               id="color-text-primary"
                               type="color"
                               value={formData.colors.textPrimary}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, textPrimary: e.target.value },
@@ -1256,7 +1249,7 @@ export default function AdminThemesPage() {
                               type="text"
                               aria-label="Code hexadécimal texte principal"
                               value={formData.colors.textPrimary}
-                              onChange={(e) =>
+                              onChange={e =>
                                 setFormData({
                                   ...formData,
                                   colors: { ...formData.colors, textPrimary: e.target.value },
@@ -1285,7 +1278,7 @@ export default function AdminThemesPage() {
                             id="select-heading-font"
                             aria-label="Police des titres"
                             value={formData.typography.headingFont}
-                            onChange={(e) =>
+                            onChange={e =>
                               setFormData({
                                 ...formData,
                                 typography: {
@@ -1296,7 +1289,7 @@ export default function AdminThemesPage() {
                             }
                             className="w-full text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white"
                           >
-                            {AVAILABLE_FONTS.map((f) => (
+                            {AVAILABLE_FONTS.map(f => (
                               <option key={f} value={f}>
                                 {f}
                               </option>
@@ -1312,7 +1305,7 @@ export default function AdminThemesPage() {
                             id="select-body-font"
                             aria-label="Police du corps de texte"
                             value={formData.typography.bodyFont}
-                            onChange={(e) =>
+                            onChange={e =>
                               setFormData({
                                 ...formData,
                                 typography: { ...formData.typography, bodyFont: e.target.value },
@@ -1320,7 +1313,7 @@ export default function AdminThemesPage() {
                             }
                             className="w-full text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white"
                           >
-                            {AVAILABLE_FONTS.map((f) => (
+                            {AVAILABLE_FONTS.map(f => (
                               <option key={f} value={f}>
                                 {f}
                               </option>
@@ -1335,7 +1328,7 @@ export default function AdminThemesPage() {
                           <select
                             id="select-heading-weight"
                             value={formData.typography.headingWeight}
-                            onChange={(e) =>
+                            onChange={e =>
                               setFormData({
                                 ...formData,
                                 typography: {
@@ -1370,7 +1363,7 @@ export default function AdminThemesPage() {
                           <select
                             id="select-border-radius"
                             value={formData.components.borderRadius}
-                            onChange={(e) =>
+                            onChange={e =>
                               setFormData({
                                 ...formData,
                                 components: {
@@ -1396,7 +1389,7 @@ export default function AdminThemesPage() {
                           <select
                             id="select-button-radius"
                             value={formData.components.buttonRadius}
-                            onChange={(e) =>
+                            onChange={e =>
                               setFormData({
                                 ...formData,
                                 components: {
@@ -1422,7 +1415,7 @@ export default function AdminThemesPage() {
                           <select
                             id="select-badge-style"
                             value={formData.components.badgeStyle}
-                            onChange={(e) =>
+                            onChange={e =>
                               setFormData({
                                 ...formData,
                                 components: {
@@ -1446,7 +1439,7 @@ export default function AdminThemesPage() {
                           <select
                             id="select-sidebar-style"
                             value={formData.components.sidebarStyle}
-                            onChange={(e) =>
+                            onChange={e =>
                               setFormData({
                                 ...formData,
                                 components: {
@@ -1524,8 +1517,8 @@ export default function AdminThemesPage() {
                                 formData.components.badgeStyle === 'pill'
                                   ? '9999px'
                                   : formData.components.badgeStyle === 'square'
-                                  ? '2px'
-                                  : '6px',
+                                    ? '2px'
+                                    : '6px',
                             }}
                           >
                             Portail Usagers
@@ -1555,9 +1548,7 @@ export default function AdminThemesPage() {
                                 color: formData.colors.primary,
                                 border: `1px solid ${formData.colors.border}`,
                                 borderRadius:
-                                  formData.components.badgeStyle === 'pill'
-                                    ? '9999px'
-                                    : '6px',
+                                  formData.components.badgeStyle === 'pill' ? '9999px' : '6px',
                               }}
                             >
                               Disponible
@@ -1583,7 +1574,10 @@ export default function AdminThemesPage() {
                             scénique.
                           </p>
 
-                          <div className="flex items-center gap-2 pt-2 border-t" style={{ borderColor: formData.colors.border }}>
+                          <div
+                            className="flex items-center gap-2 pt-2 border-t"
+                            style={{ borderColor: formData.colors.border }}
+                          >
                             <button
                               type="button"
                               className="text-xxs font-bold text-white px-3 py-1.5 shadow-2xs transition-all pointer-events-none"
@@ -1674,12 +1668,8 @@ export default function AdminThemesPage() {
                   <AlertTriangle className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    Confirmer la suppression
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Cette action est irréversible.
-                  </p>
+                  <h3 className="text-base font-bold text-slate-900">Confirmer la suppression</h3>
+                  <p className="text-xs text-slate-500">Cette action est irréversible.</p>
                 </div>
               </div>
 
@@ -1726,8 +1716,8 @@ export default function AdminThemesPage() {
           <Sliders className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
           <div className="space-y-1">
             <p className="leading-relaxed">
-              <strong>Source de vérité en base de données :</strong> Les valeurs de charte
-              graphique proviennent de la table PostgreSQL <code>themes</code> (colonne{' '}
+              <strong>Source de vérité en base de données :</strong> Les valeurs de charte graphique
+              proviennent de la table PostgreSQL <code>themes</code> (colonne{' '}
               <code>variables_css</code> synchronisée). Les 16 thèmes institutionnels officiels
               bénéficient d&apos;une protection d&apos;intégrité par déclencheur SQL (trigger) et ne
               peuvent être supprimés.

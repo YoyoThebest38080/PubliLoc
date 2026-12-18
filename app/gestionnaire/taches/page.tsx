@@ -45,7 +45,12 @@ interface TechnicalTask {
   id: string;
   titre: string;
   description: string | null;
-  type: 'NETTOYAGE' | 'PREPARATION_SALLE' | 'MAINTENANCE_EQUIPEMENT' | 'REPARATION_DOMMAGE' | 'CONTROLE_SECURITE';
+  type:
+    | 'NETTOYAGE'
+    | 'PREPARATION_SALLE'
+    | 'MAINTENANCE_EQUIPEMENT'
+    | 'REPARATION_DOMMAGE'
+    | 'CONTROLE_SECURITE';
   priorite: 'BASSE' | 'NORMALE' | 'HAUTE' | 'URGENTE';
   statut: 'A_FAIRE' | 'EN_COURS' | 'TERMINEE' | 'ANNULEE';
   reservation_id: string | null;
@@ -83,11 +88,31 @@ interface RoomOption {
 }
 
 const TYPE_LABELS: Record<string, { label: string; icon: any; color: string }> = {
-  PREPARATION_SALLE: { label: 'Préparation de salle', icon: Sparkles, color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  NETTOYAGE: { label: 'Nettoyage & Propreté', icon: RotateCcw, color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  MAINTENANCE_EQUIPEMENT: { label: 'Maintenance équipement', icon: Wrench, color: 'bg-amber-50 text-amber-700 border-amber-200' },
-  REPARATION_DOMMAGE: { label: 'Réparation dommage', icon: AlertTriangle, color: 'bg-rose-50 text-rose-700 border-rose-200' },
-  CONTROLE_SECURITE: { label: 'Contrôle sécurité', icon: CheckSquare, color: 'bg-sky-50 text-sky-700 border-sky-200' },
+  PREPARATION_SALLE: {
+    label: 'Préparation de salle',
+    icon: Sparkles,
+    color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  },
+  NETTOYAGE: {
+    label: 'Nettoyage & Propreté',
+    icon: RotateCcw,
+    color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  },
+  MAINTENANCE_EQUIPEMENT: {
+    label: 'Maintenance équipement',
+    icon: Wrench,
+    color: 'bg-amber-50 text-amber-700 border-amber-200',
+  },
+  REPARATION_DOMMAGE: {
+    label: 'Réparation dommage',
+    icon: AlertTriangle,
+    color: 'bg-rose-50 text-rose-700 border-rose-200',
+  },
+  CONTROLE_SECURITE: {
+    label: 'Contrôle sécurité',
+    icon: CheckSquare,
+    color: 'bg-sky-50 text-sky-700 border-sky-200',
+  },
 };
 
 const PRIORITY_BADGES: Record<string, { label: string; color: string }> = {
@@ -99,9 +124,21 @@ const PRIORITY_BADGES: Record<string, { label: string; color: string }> = {
 
 const STATUS_BADGES: Record<string, { label: string; color: string; icon: any }> = {
   A_FAIRE: { label: 'À faire', color: 'bg-amber-50 text-amber-800 border-amber-300', icon: Clock },
-  EN_COURS: { label: 'En cours', color: 'bg-blue-50 text-blue-800 border-blue-300', icon: RotateCcw },
-  TERMINEE: { label: 'Terminée', color: 'bg-emerald-50 text-emerald-800 border-emerald-300', icon: CheckCircle2 },
-  ANNULEE: { label: 'Annulée', color: 'bg-slate-100 text-slate-600 border-slate-300', icon: XCircle },
+  EN_COURS: {
+    label: 'En cours',
+    color: 'bg-blue-50 text-blue-800 border-blue-300',
+    icon: RotateCcw,
+  },
+  TERMINEE: {
+    label: 'Terminée',
+    color: 'bg-emerald-50 text-emerald-800 border-emerald-300',
+    icon: CheckCircle2,
+  },
+  ANNULEE: {
+    label: 'Annulée',
+    color: 'bg-slate-100 text-slate-600 border-slate-300',
+    icon: XCircle,
+  },
 };
 
 export default function TechnicalTasksPage() {
@@ -146,7 +183,7 @@ export default function TechnicalTasksPage() {
   useEffect(() => {
     apiClient
       .get<RoomOption[]>('/api/rooms?actif=true')
-      .then((res) => {
+      .then(res => {
         if (res.success && Array.isArray(res.data)) {
           setRooms(res.data);
         }
@@ -155,34 +192,39 @@ export default function TechnicalTasksPage() {
   }, []);
 
   // Chargement des tâches
-  const fetchTasks = useCallback(async (showLoading = false) => {
-    if (showLoading) {
-      setLoading(true);
-    }
-    try {
-      const params = new URLSearchParams();
-      if (filterStatut !== 'ALL') params.set('statut', filterStatut);
-      if (filterType !== 'ALL') params.set('type', filterType);
-      if (filterPriorite !== 'ALL') params.set('priorite', filterPriorite);
-      if (searchTerm.trim()) params.set('search', searchTerm.trim());
-      params.set('limit', String(pageSize));
-      params.set('offset', String((currentPage - 1) * pageSize));
-
-      const res = await apiClient.get<TechnicalTask[]>(`/api/technical-tasks?${params.toString()}`);
-      if (res.success && Array.isArray(res.data)) {
-        setTasks(res.data);
-        setTotalTasks(res.pagination?.total ?? res.data.length);
-      } else {
-        setTasks([]);
-        setTotalTasks(0);
+  const fetchTasks = useCallback(
+    async (showLoading = false) => {
+      if (showLoading) {
+        setLoading(true);
       }
-    } catch (err: any) {
-      error('Erreur', err?.message || 'Impossible de charger les tâches techniques');
-      setTasks([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [filterStatut, filterType, filterPriorite, searchTerm, currentPage, error]);
+      try {
+        const params = new URLSearchParams();
+        if (filterStatut !== 'ALL') params.set('statut', filterStatut);
+        if (filterType !== 'ALL') params.set('type', filterType);
+        if (filterPriorite !== 'ALL') params.set('priorite', filterPriorite);
+        if (searchTerm.trim()) params.set('search', searchTerm.trim());
+        params.set('limit', String(pageSize));
+        params.set('offset', String((currentPage - 1) * pageSize));
+
+        const res = await apiClient.get<TechnicalTask[]>(
+          `/api/technical-tasks?${params.toString()}`,
+        );
+        if (res.success && Array.isArray(res.data)) {
+          setTasks(res.data);
+          setTotalTasks(res.pagination?.total ?? res.data.length);
+        } else {
+          setTasks([]);
+          setTotalTasks(0);
+        }
+      } catch (err: any) {
+        error('Erreur', err?.message || 'Impossible de charger les tâches techniques');
+        setTasks([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [filterStatut, filterType, filterPriorite, searchTerm, currentPage, error],
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -196,7 +238,7 @@ export default function TechnicalTasksPage() {
 
     apiClient
       .get<TechnicalTask[]>(`/api/technical-tasks?${params.toString()}`)
-      .then((res) => {
+      .then(res => {
         if (!isMounted) return;
         if (res.success && Array.isArray(res.data)) {
           setTasks(res.data);
@@ -224,10 +266,12 @@ export default function TechnicalTasksPage() {
 
   // Statistiques de synthèse calculées
   const stats = useMemo(() => {
-    const aFaire = tasks.filter((t) => t.statut === 'A_FAIRE').length;
-    const enCours = tasks.filter((t) => t.statut === 'EN_COURS').length;
-    const terminees = tasks.filter((t) => t.statut === 'TERMINEE').length;
-    const urgentes = tasks.filter((t) => t.priorite === 'URGENTE' && t.statut !== 'TERMINEE' && t.statut !== 'ANNULEE').length;
+    const aFaire = tasks.filter(t => t.statut === 'A_FAIRE').length;
+    const enCours = tasks.filter(t => t.statut === 'EN_COURS').length;
+    const terminees = tasks.filter(t => t.statut === 'TERMINEE').length;
+    const urgentes = tasks.filter(
+      t => t.priorite === 'URGENTE' && t.statut !== 'TERMINEE' && t.statut !== 'ANNULEE',
+    ).length;
     return { aFaire, enCours, terminees, urgentes };
   }, [tasks]);
 
@@ -247,7 +291,9 @@ export default function TechnicalTasksPage() {
         type: formData.type,
         priorite: formData.priorite,
         room_id: formData.room_id || undefined,
-        date_echeance: formData.date_echeance ? new Date(formData.date_echeance).toISOString() : undefined,
+        date_echeance: formData.date_echeance
+          ? new Date(formData.date_echeance).toISOString()
+          : undefined,
       };
 
       const res = await apiClient.post('/api/technical-tasks', payload);
@@ -341,7 +387,9 @@ export default function TechnicalTasksPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">À faire</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              À faire
+            </span>
             <div className="p-2 rounded-lg bg-amber-50 text-amber-700">
               <Clock className="w-4 h-4" />
             </div>
@@ -352,7 +400,9 @@ export default function TechnicalTasksPage() {
 
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">En cours</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              En cours
+            </span>
             <div className="p-2 rounded-lg bg-blue-50 text-blue-700">
               <RotateCcw className="w-4 h-4" />
             </div>
@@ -363,7 +413,9 @@ export default function TechnicalTasksPage() {
 
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Urgences</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Urgences
+            </span>
             <div className="p-2 rounded-lg bg-red-50 text-red-700">
               <AlertTriangle className="w-4 h-4" />
             </div>
@@ -374,7 +426,9 @@ export default function TechnicalTasksPage() {
 
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Terminées</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Terminées
+            </span>
             <div className="p-2 rounded-lg bg-emerald-50 text-emerald-700">
               <CheckCircle2 className="w-4 h-4" />
             </div>
@@ -395,7 +449,7 @@ export default function TechnicalTasksPage() {
               aria-label="Rechercher une tâche par titre, description ou rapport"
               placeholder="Rechercher par titre, description ou rapport..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={e => setSearchTerm(e.target.value)}
               className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             />
           </div>
@@ -405,7 +459,7 @@ export default function TechnicalTasksPage() {
               id="select-filter-statut"
               aria-label="Filtrer les tâches par statut"
               value={filterStatut}
-              onChange={(e) => {
+              onChange={e => {
                 setFilterStatut(e.target.value);
                 setCurrentPage(1);
               }}
@@ -424,7 +478,7 @@ export default function TechnicalTasksPage() {
               id="select-filter-type"
               aria-label="Filtrer les tâches par type d'intervention"
               value={filterType}
-              onChange={(e) => {
+              onChange={e => {
                 setFilterType(e.target.value);
                 setCurrentPage(1);
               }}
@@ -444,7 +498,7 @@ export default function TechnicalTasksPage() {
               id="select-filter-priorite"
               aria-label="Filtrer les tâches par niveau de priorité"
               value={filterPriorite}
-              onChange={(e) => {
+              onChange={e => {
                 setFilterPriorite(e.target.value);
                 setCurrentPage(1);
               }}
@@ -459,7 +513,10 @@ export default function TechnicalTasksPage() {
           </div>
         </div>
 
-        {(searchTerm || filterStatut !== 'ALL' || filterType !== 'ALL' || filterPriorite !== 'ALL') && (
+        {(searchTerm ||
+          filterStatut !== 'ALL' ||
+          filterType !== 'ALL' ||
+          filterPriorite !== 'ALL') && (
           <Button
             variant="ghost"
             size="sm"
@@ -489,8 +546,8 @@ export default function TechnicalTasksPage() {
             <CheckSquare className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <p className="text-base font-semibold text-slate-700">Aucune tâche technique trouvée</p>
             <p className="text-xs text-slate-400 mt-1">
-              Les tâches sont générées automatiquement lors de la validation des réservations ou des états des lieux,
-              ou peuvent être créées manuellement.
+              Les tâches sont générées automatiquement lors de la validation des réservations ou des
+              états des lieux, ou peuvent être créées manuellement.
             </p>
           </div>
         ) : (
@@ -506,10 +563,21 @@ export default function TechnicalTasksPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {tasks.map((task) => {
-                const typeInfo = TYPE_LABELS[task.type] || { label: task.type, icon: CheckSquare, color: 'bg-slate-100 text-slate-700' };
-                const priorityInfo = PRIORITY_BADGES[task.priorite] || { label: task.priorite, color: 'bg-slate-100 text-slate-700' };
-                const statusInfo = STATUS_BADGES[task.statut] || { label: task.statut, color: 'bg-slate-100 text-slate-700', icon: Clock };
+              {tasks.map(task => {
+                const typeInfo = TYPE_LABELS[task.type] || {
+                  label: task.type,
+                  icon: CheckSquare,
+                  color: 'bg-slate-100 text-slate-700',
+                };
+                const priorityInfo = PRIORITY_BADGES[task.priorite] || {
+                  label: task.priorite,
+                  color: 'bg-slate-100 text-slate-700',
+                };
+                const statusInfo = STATUS_BADGES[task.statut] || {
+                  label: task.statut,
+                  color: 'bg-slate-100 text-slate-700',
+                  icon: Clock,
+                };
                 const TypeIcon = typeInfo.icon;
                 const StatusIcon = statusInfo.icon;
 
@@ -517,9 +585,13 @@ export default function TechnicalTasksPage() {
                   <TableRow key={task.id} className="hover:bg-slate-50/50 transition-colors">
                     <TableCell>
                       <div className="flex flex-col gap-1">
-                        <span className="font-medium text-slate-900 text-sm line-clamp-1">{task.titre}</span>
+                        <span className="font-medium text-slate-900 text-sm line-clamp-1">
+                          {task.titre}
+                        </span>
                         <div className="flex items-center gap-1.5">
-                          <span className={`inline-flex items-center gap-1 text-xxs px-2 py-0.5 rounded-full border ${typeInfo.color}`}>
+                          <span
+                            className={`inline-flex items-center gap-1 text-xxs px-2 py-0.5 rounded-full border ${typeInfo.color}`}
+                          >
                             <TypeIcon className="w-3 h-3" />
                             {typeInfo.label}
                           </span>
@@ -554,7 +626,9 @@ export default function TechnicalTasksPage() {
                     </TableCell>
 
                     <TableCell>
-                      <span className={`inline-flex text-xxs px-2 py-0.5 rounded border ${priorityInfo.color}`}>
+                      <span
+                        className={`inline-flex text-xxs px-2 py-0.5 rounded border ${priorityInfo.color}`}
+                      >
                         {priorityInfo.label}
                       </span>
                     </TableCell>
@@ -579,7 +653,9 @@ export default function TechnicalTasksPage() {
                     </TableCell>
 
                     <TableCell>
-                      <span className={`inline-flex items-center gap-1 text-xxs px-2 py-0.5 rounded-full border ${statusInfo.color}`}>
+                      <span
+                        className={`inline-flex items-center gap-1 text-xxs px-2 py-0.5 rounded-full border ${statusInfo.color}`}
+                      >
                         <StatusIcon className="w-3 h-3" />
                         {statusInfo.label}
                       </span>
@@ -654,7 +730,7 @@ export default function TechnicalTasksPage() {
             <Pagination
               currentPage={currentPage}
               totalPages={Math.ceil(totalTasks / pageSize)}
-              onPageChange={(page) => setCurrentPage(page)}
+              onPageChange={page => setCurrentPage(page)}
             />
           </div>
         )}
@@ -668,7 +744,10 @@ export default function TechnicalTasksPage() {
       >
         <form onSubmit={handleCreateTask} className="space-y-4">
           <div>
-            <label htmlFor="tache-modal-titre" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="tache-modal-titre"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
               Titre de l&apos;intervention *
             </label>
             <input
@@ -676,7 +755,7 @@ export default function TechnicalTasksPage() {
               type="text"
               required
               value={formData.titre}
-              onChange={(e) => setFormData({ ...formData, titre: e.target.value })}
+              onChange={e => setFormData({ ...formData, titre: e.target.value })}
               placeholder="Ex: Nettoyage grande salle après gala"
               className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
             />
@@ -684,13 +763,16 @@ export default function TechnicalTasksPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="tache-modal-type" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="tache-modal-type"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Type de prestation
               </label>
               <select
                 id="tache-modal-type"
                 value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                onChange={e => setFormData({ ...formData, type: e.target.value })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="PREPARATION_SALLE">Préparation de salle</option>
@@ -702,13 +784,16 @@ export default function TechnicalTasksPage() {
             </div>
 
             <div>
-              <label htmlFor="tache-modal-priorite" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="tache-modal-priorite"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Priorité
               </label>
               <select
                 id="tache-modal-priorite"
                 value={formData.priorite}
-                onChange={(e) => setFormData({ ...formData, priorite: e.target.value })}
+                onChange={e => setFormData({ ...formData, priorite: e.target.value })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="BASSE">Basse</option>
@@ -721,17 +806,20 @@ export default function TechnicalTasksPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="tache-modal-salle" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="tache-modal-salle"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Salle concernée (optionnel)
               </label>
               <select
                 id="tache-modal-salle"
                 value={formData.room_id}
-                onChange={(e) => setFormData({ ...formData, room_id: e.target.value })}
+                onChange={e => setFormData({ ...formData, room_id: e.target.value })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="">-- Aucune / Non spécifiée --</option>
-                {rooms.map((r) => (
+                {rooms.map(r => (
                   <option key={r.id} value={r.id}>
                     {r.nom} ({r.code})
                   </option>
@@ -740,39 +828,41 @@ export default function TechnicalTasksPage() {
             </div>
 
             <div>
-              <label htmlFor="tache-modal-echeance" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="tache-modal-echeance"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Date & heure d&apos;échéance (optionnel)
               </label>
               <input
                 id="tache-modal-echeance"
                 type="datetime-local"
                 value={formData.date_echeance}
-                onChange={(e) => setFormData({ ...formData, date_echeance: e.target.value })}
+                onChange={e => setFormData({ ...formData, date_echeance: e.target.value })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="tache-modal-description" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="tache-modal-description"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
               Consignes & Description
             </label>
             <textarea
               id="tache-modal-description"
               rows={3}
               value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              onChange={e => setFormData({ ...formData, description: e.target.value })}
               placeholder="Instructions pour les agents municipaux ou prestataires techniques..."
               className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setIsCreateModalOpen(false)}
-            >
+            <Button type="button" variant="outline" onClick={() => setIsCreateModalOpen(false)}>
               Annuler
             </Button>
             <Button
@@ -795,13 +885,19 @@ export default function TechnicalTasksPage() {
         >
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-slate-100">
-              <span className={`inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border ${TYPE_LABELS[selectedTask.type]?.color || 'bg-slate-100'}`}>
+              <span
+                className={`inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border ${TYPE_LABELS[selectedTask.type]?.color || 'bg-slate-100'}`}
+              >
                 {TYPE_LABELS[selectedTask.type]?.label || selectedTask.type}
               </span>
-              <span className={`inline-flex text-xs px-2.5 py-1 rounded border ${PRIORITY_BADGES[selectedTask.priorite]?.color || 'bg-slate-100'}`}>
+              <span
+                className={`inline-flex text-xs px-2.5 py-1 rounded border ${PRIORITY_BADGES[selectedTask.priorite]?.color || 'bg-slate-100'}`}
+              >
                 Priorité {PRIORITY_BADGES[selectedTask.priorite]?.label || selectedTask.priorite}
               </span>
-              <span className={`inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border ${STATUS_BADGES[selectedTask.statut]?.color || 'bg-slate-100'}`}>
+              <span
+                className={`inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border ${STATUS_BADGES[selectedTask.statut]?.color || 'bg-slate-100'}`}
+              >
                 {STATUS_BADGES[selectedTask.statut]?.label || selectedTask.statut}
               </span>
             </div>
@@ -811,15 +907,20 @@ export default function TechnicalTasksPage() {
               <div>
                 <span className="text-slate-400 block text-xxs font-semibold uppercase">Salle</span>
                 <span className="font-medium text-slate-800">
-                  {selectedTask.room ? `${selectedTask.room.nom} (${selectedTask.room.code})` : 'Non assignée'}
+                  {selectedTask.room
+                    ? `${selectedTask.room.nom} (${selectedTask.room.code})`
+                    : 'Non assignée'}
                 </span>
               </div>
               <div>
-                <span className="text-slate-400 block text-xxs font-semibold uppercase">Réservation liée</span>
+                <span className="text-slate-400 block text-xxs font-semibold uppercase">
+                  Réservation liée
+                </span>
                 <span className="font-medium text-indigo-600">
                   {selectedTask.reservation ? (
                     <Link href="/gestionnaire/reservations" className="hover:underline">
-                      {selectedTask.reservation.reference} - {selectedTask.reservation.titre_evenement}
+                      {selectedTask.reservation.reference} -{' '}
+                      {selectedTask.reservation.titre_evenement}
                     </Link>
                   ) : (
                     'Aucune'
@@ -827,7 +928,9 @@ export default function TechnicalTasksPage() {
                 </span>
               </div>
               <div>
-                <span className="text-slate-400 block text-xxs font-semibold uppercase">Échéance</span>
+                <span className="text-slate-400 block text-xxs font-semibold uppercase">
+                  Échéance
+                </span>
                 <span className="font-medium text-slate-800">
                   {selectedTask.date_echeance
                     ? new Date(selectedTask.date_echeance).toLocaleString('fr-FR')
@@ -835,7 +938,9 @@ export default function TechnicalTasksPage() {
                 </span>
               </div>
               <div>
-                <span className="text-slate-400 block text-xxs font-semibold uppercase">Date de clôture</span>
+                <span className="text-slate-400 block text-xxs font-semibold uppercase">
+                  Date de clôture
+                </span>
                 <span className="font-medium text-slate-800">
                   {selectedTask.date_cloture
                     ? new Date(selectedTask.date_cloture).toLocaleString('fr-FR')
@@ -855,11 +960,18 @@ export default function TechnicalTasksPage() {
 
             {/* Saisie ou consultation du rapport d'intervention */}
             <div>
-              <label htmlFor="tache-modal-rapport" className="block text-xs font-semibold text-slate-700 mb-1">
-                Rapport d&apos;intervention {selectedTask.statut === 'TERMINEE' ? '(Enregistré)' : '(Pour clôture)'}
+              <label
+                htmlFor="tache-modal-rapport"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
+                Rapport d&apos;intervention{' '}
+                {selectedTask.statut === 'TERMINEE' ? '(Enregistré)' : '(Pour clôture)'}
               </label>
               {selectedTask.statut === 'TERMINEE' ? (
-                <p id="tache-modal-rapport" className="text-xs text-slate-700 bg-emerald-50/50 p-3 rounded-lg border border-emerald-100">
+                <p
+                  id="tache-modal-rapport"
+                  className="text-xs text-slate-700 bg-emerald-50/50 p-3 rounded-lg border border-emerald-100"
+                >
                   {selectedTask.rapport || 'Aucun rapport rédigé.'}
                 </p>
               ) : (
@@ -867,7 +979,7 @@ export default function TechnicalTasksPage() {
                   id="tache-modal-rapport"
                   rows={3}
                   value={closingReport}
-                  onChange={(e) => setClosingReport(e.target.value)}
+                  onChange={e => setClosingReport(e.target.value)}
                   placeholder="Compte-rendu d'intervention (ex: locaux nettoyés, matériel installé et testé)..."
                   className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                 />
@@ -955,11 +1067,7 @@ export default function TechnicalTasksPage() {
             Cette action est irréversible. Les statistiques et historiques associés seront purgés.
           </p>
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setIsDeleteModalOpen(false)}
-            >
+            <Button type="button" variant="outline" onClick={() => setIsDeleteModalOpen(false)}>
               Annuler
             </Button>
             <Button

@@ -124,7 +124,7 @@ export default function HomePage() {
     const roomIdsParam = roomList.map(r => r.id).join(',');
     apiClient
       .get<any[]>(
-        `/api/tariffs/rooms/batch?roomIds=${roomIdsParam}&userProfileTypes=PARTICULIER_RESIDENT&uniteTarification=JOURNEE&date=${today}`
+        `/api/tariffs/rooms/batch?roomIds=${roomIdsParam}&userProfileTypes=PARTICULIER_RESIDENT&uniteTarification=JOURNEE&date=${today}`,
       )
       .then(res => {
         if (res.success && Array.isArray(res.data)) {
@@ -168,7 +168,8 @@ export default function HomePage() {
   const loadRooms = () => {
     setIsLoading(true);
     setError(null);
-    apiClient.get<any[]>('/api/rooms')
+    apiClient
+      .get<any[]>('/api/rooms')
       .then(res => {
         if (res.success && Array.isArray(res.data)) {
           const normalized = res.data.map(normalizeRoom);
@@ -188,7 +189,8 @@ export default function HomePage() {
 
   useEffect(() => {
     let isMounted = true;
-    apiClient.get<any[]>('/api/rooms')
+    apiClient
+      .get<any[]>('/api/rooms')
       .then(res => {
         if (!isMounted) return;
         if (res.success && Array.isArray(res.data)) {
@@ -244,7 +246,9 @@ export default function HomePage() {
           </h1>
 
           <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-            Particuliers, associations et entreprises : découvrez les espaces mis à disposition par la collectivité. Consultez les disponibilités en temps réel et transmettez votre demande en ligne.
+            Particuliers, associations et entreprises : découvrez les espaces mis à disposition par
+            la collectivité. Consultez les disponibilités en temps réel et transmettez votre demande
+            en ligne.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -309,7 +313,11 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <Link href="/salles" prefetch={true} className="text-xs font-semibold text-[var(--theme-primary)] hover:underline inline-flex items-center gap-1">
+          <Link
+            href="/salles"
+            prefetch={true}
+            className="text-xs font-semibold text-[var(--theme-primary)] hover:underline inline-flex items-center gap-1"
+          >
             <span>Voir toutes les salles</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
@@ -360,7 +368,10 @@ export default function HomePage() {
               const tariffState = tariffsByRoom[room.id];
 
               return (
-                <Card key={room.id} className="group hover:shadow-md transition-shadow flex flex-col">
+                <Card
+                  key={room.id}
+                  className="group hover:shadow-md transition-shadow flex flex-col"
+                >
                   {/* Card Image */}
                   <Link
                     href={`/salles/${room.id}`}
@@ -406,7 +417,11 @@ export default function HomePage() {
                         )}
                       </div>
                       <h3 className="text-base font-bold text-slate-900 tracking-tight group-hover:text-[var(--theme-primary)] transition-colors mt-0.5">
-                        <Link href={`/salles/${room.id}`} prefetch={true} className="hover:underline">
+                        <Link
+                          href={`/salles/${room.id}`}
+                          prefetch={true}
+                          className="hover:underline"
+                        >
                           {room.nom}
                         </Link>
                       </h3>
@@ -433,7 +448,9 @@ export default function HomePage() {
                             <span className="sr-only">Chargement du tarif</span>
                           </span>
                         ) : tariffState?.price !== null && tariffState?.price !== undefined ? (
-                          <strong className="text-slate-800 font-bold">{tariffState.price} €*</strong>
+                          <strong className="text-slate-800 font-bold">
+                            {tariffState.price} €*
+                          </strong>
                         ) : (
                           <span className="text-[10px] text-slate-600 font-normal leading-tight block">
                             tarif non disponible pour ce profil
@@ -447,7 +464,11 @@ export default function HomePage() {
                         *Tarif résident {shortCommuneName}
                       </span>
                       <Link href={`/salles/${room.id}`} prefetch={true}>
-                        <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          rightIcon={<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
+                        >
                           Consulter
                         </Button>
                       </Link>
@@ -470,7 +491,8 @@ export default function HomePage() {
             Comment réserver une salle municipale ?
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 mt-2">
-            {commune.nomCommune} met en œuvre un processus transparent et encadré par le règlement intérieur communal.
+            {commune.nomCommune} met en œuvre un processus transparent et encadré par le règlement
+            intérieur communal.
           </p>
         </div>
 
@@ -482,7 +504,8 @@ export default function HomePage() {
             </div>
             <h3 className="font-bold text-sm text-slate-900">1. Choisissez votre espace</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Consultez les fiches techniques, les capacités maximales et le calendrier des disponibilités en ligne.
+              Consultez les fiches techniques, les capacités maximales et le calendrier des
+              disponibilités en ligne.
             </p>
           </div>
 
@@ -493,7 +516,8 @@ export default function HomePage() {
             </div>
             <h3 className="font-bold text-sm text-slate-900">2. Déposez votre demande</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Précisez l&apos;événement, le nombre de participants et les options de matériel (vidéoprojecteur, tables, sono).
+              Précisez l&apos;événement, le nombre de participants et les options de matériel
+              (vidéoprojecteur, tables, sono).
             </p>
           </div>
 
@@ -502,9 +526,12 @@ export default function HomePage() {
             <div className="w-12 h-12 rounded-2xl bg-[var(--theme-primary-light)] text-[var(--theme-primary)] flex items-center justify-center font-bold text-lg shadow-2xs">
               <KeyRound className="w-6 h-6" aria-hidden="true" />
             </div>
-            <h3 className="font-bold text-sm text-slate-900">3. Instruction &amp; Remise des clés</h3>
+            <h3 className="font-bold text-sm text-slate-900">
+              3. Instruction &amp; Remise des clés
+            </h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Le service des fêtes et cérémonies étudie votre dossier, valide la convention et vous remet les clés le vendredi.
+              Le service des fêtes et cérémonies étudie votre dossier, valide la convention et vous
+              remet les clés le vendredi.
             </p>
           </div>
         </div>
@@ -530,7 +557,8 @@ export default function HomePage() {
           <div>
             <h3 className="text-xs font-bold text-slate-900">Accès Démonstration Collectivité</h3>
             <p className="text-xxs text-slate-600">
-              Accédez directement aux interfaces de gestion des réservations et au sélecteur des 8 thèmes visuels.
+              Accédez directement aux interfaces de gestion des réservations et au sélecteur des 8
+              thèmes visuels.
             </p>
           </div>
         </div>
@@ -542,9 +570,7 @@ export default function HomePage() {
             </Button>
           </Link>
           <Link href="/admin" prefetch={true}>
-            <Button size="sm">
-              Admin &amp; 8 Thèmes
-            </Button>
+            <Button size="sm">Admin &amp; 8 Thèmes</Button>
           </Link>
         </div>
       </section>

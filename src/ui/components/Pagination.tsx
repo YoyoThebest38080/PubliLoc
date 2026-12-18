@@ -54,8 +54,7 @@ export function Pagination({
   const pages = getPageNumbers();
 
   const startItem = totalItems && pageSize ? (safeCurrentPage - 1) * pageSize + 1 : null;
-  const endItem =
-    totalItems && pageSize ? Math.min(safeCurrentPage * pageSize, totalItems) : null;
+  const endItem = totalItems && pageSize ? Math.min(safeCurrentPage * pageSize, totalItems) : null;
 
   return (
     <nav

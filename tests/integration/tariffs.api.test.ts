@@ -78,7 +78,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF')
        RETURNING id;`,
-      [gestEmail, USER_ROLES.GESTIONNAIRE]
+      [gestEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -94,7 +94,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -116,7 +116,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
         `TEST_ROOM_${testRunId}`,
         `Salle Municipale ${testRunId}`,
         'Salle de test pour validation tarifaire',
-      ]
+      ],
     );
     testRoomId = roomRes.rows[0].id;
     createdRoomIds.push(testRoomId);
@@ -134,7 +134,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
         'AUDIOVISUEL',
         10,
         5000,
-      ]
+      ],
     );
     testEquipmentId = equipRes.rows[0].id;
     createdEquipmentIds.push(testEquipmentId);
@@ -146,7 +146,9 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
       await query(`DELETE FROM room_tariffs WHERE id = ANY($1::uuid[]);`, [createdRoomTariffIds]);
     }
     if (createdEquipmentTariffIds.length > 0) {
-      await query(`DELETE FROM equipment_tariffs WHERE id = ANY($1::uuid[]);`, [createdEquipmentTariffIds]);
+      await query(`DELETE FROM equipment_tariffs WHERE id = ANY($1::uuid[]);`, [
+        createdEquipmentTariffIds,
+      ]);
     }
     if (createdSeasonIds.length > 0) {
       await query(`DELETE FROM tariff_seasons WHERE id = ANY($1::uuid[]);`, [createdSeasonIds]);
@@ -409,7 +411,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
     it('GET /api/tariffs/rooms/:roomId : résolution du tarif saisonnier en été 2026', async () => {
       const req = new NextRequest(
-        `http://localhost:3000/api/tariffs/rooms/${testRoomId}?userProfileType=PARTICULIER_RESIDENT&date=2026-07-15&uniteTarification=JOURNEE`
+        `http://localhost:3000/api/tariffs/rooms/${testRoomId}?userProfileType=PARTICULIER_RESIDENT&date=2026-07-15&uniteTarification=JOURNEE`,
       );
       const res = await getRoomTariffsRoute(req, {
         params: Promise.resolve({ roomId: testRoomId }),
@@ -426,7 +428,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
     it('GET /api/tariffs/rooms/:roomId : résolution du tarif standard hors saison (ex: novembre 2026)', async () => {
       const req = new NextRequest(
-        `http://localhost:3000/api/tariffs/rooms/${testRoomId}?userProfileType=PARTICULIER_RESIDENT&date=2026-11-15&uniteTarification=JOURNEE`
+        `http://localhost:3000/api/tariffs/rooms/${testRoomId}?userProfileType=PARTICULIER_RESIDENT&date=2026-11-15&uniteTarification=JOURNEE`,
       );
       const res = await getRoomTariffsRoute(req, {
         params: Promise.resolve({ roomId: testRoomId }),
@@ -444,7 +446,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
     it('GET /api/tariffs/rooms/batch : résolution par lot pour plusieurs salles et profils', async () => {
       const unusedRoomId = '00000000-0000-4000-8000-000000000001';
       const req = new NextRequest(
-        `http://localhost:3000/api/tariffs/rooms/batch?roomIds=${testRoomId},${unusedRoomId}&userProfileTypes=PARTICULIER_RESIDENT,PARTICULIER_EXTERIEUR&uniteTarification=JOURNEE&date=2026-07-15`
+        `http://localhost:3000/api/tariffs/rooms/batch?roomIds=${testRoomId},${unusedRoomId}&userProfileTypes=PARTICULIER_RESIDENT,PARTICULIER_EXTERIEUR&uniteTarification=JOURNEE&date=2026-07-15`,
       );
       const res = await getRoomTariffsBatchRoute(req);
       assert.strictEqual(res.status, 200);
@@ -454,7 +456,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.ok(Array.isArray(json.data));
       // testRoomId a un tarif saisonnier PARTICULIER_RESIDENT en été 2026
       const foundSeasonal = json.data.find(
-        (t: any) => t.room_id === testRoomId && t.user_profile_type === 'PARTICULIER_RESIDENT'
+        (t: any) => t.room_id === testRoomId && t.user_profile_type === 'PARTICULIER_RESIDENT',
       );
       assert.ok(foundSeasonal);
       assert.strictEqual(foundSeasonal.id, seasonalTariffId);
@@ -476,7 +478,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
     it('GET /api/tariffs/rooms/batch : 422 si profil invalide', async () => {
       const req = new NextRequest(
-        `http://localhost:3000/api/tariffs/rooms/batch?roomIds=${testRoomId}&userProfileTypes=PROFIL_INVENTE`
+        `http://localhost:3000/api/tariffs/rooms/batch?roomIds=${testRoomId}&userProfileTypes=PROFIL_INVENTE`,
       );
       const res = await getRoomTariffsBatchRoute(req);
       assert.strictEqual(res.status, 422);
@@ -490,7 +492,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
           headers: {
             authorization: `Bearer ${gestionnaireToken}`,
           },
-        }
+        },
       );
       const res = await deleteRoomTariffRoute(req, {
         params: Promise.resolve({ roomId: testRoomId, tariffId: seasonalTariffId }),
@@ -559,7 +561,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
     it('GET /api/tariffs/equipment/:equipmentId : consultation publique avec date & profil', async () => {
       const req = new NextRequest(
-        `http://localhost:3000/api/tariffs/equipment/${testEquipmentId}?userProfileType=ASSOCIATION_COMMUNALE&date=2026-07-14`
+        `http://localhost:3000/api/tariffs/equipment/${testEquipmentId}?userProfileType=ASSOCIATION_COMMUNALE&date=2026-07-14`,
       );
       const res = await getEquipmentTariffsRoute(req, {
         params: Promise.resolve({ equipmentId: testEquipmentId }),
@@ -585,7 +587,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
           body: JSON.stringify({
             caution_unitaire_centimes: 8000,
           }),
-        }
+        },
       );
       const res = await patchEquipmentTariffRoute(req, {
         params: Promise.resolve({ equipmentId: testEquipmentId, tariffId: equipTariffId }),
@@ -605,7 +607,7 @@ describe('Tariffs API Integration Tests (PostgreSQL Cloud SQL)', () => {
           headers: {
             authorization: `Bearer ${gestionnaireToken}`,
           },
-        }
+        },
       );
       const res = await deleteEquipmentTariffRoute(req, {
         params: Promise.resolve({ equipmentId: testEquipmentId, tariffId: equipTariffId }),

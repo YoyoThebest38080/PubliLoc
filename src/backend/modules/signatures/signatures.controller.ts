@@ -20,10 +20,7 @@ import {
   documentIdParamSchema,
 } from './signatures.schemas';
 import { requireAuth } from '../../middlewares/auth.middleware';
-import {
-  validateRequestBody,
-  validateInput,
-} from '../../middlewares/validation.middleware';
+import { validateRequestBody, validateInput } from '../../middlewares/validation.middleware';
 import {
   getOrCreateCorrelationId,
   withCorrelationHeader,
@@ -81,11 +78,7 @@ export class SignaturesController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'SignaturesController.getSignatures'
-      );
+      return handleControllerError(error, correlationId, 'SignaturesController.getSignatures');
     }
   }
 
@@ -119,7 +112,7 @@ export class SignaturesController {
               certificatReference: body.certificat_reference,
             },
             user,
-            { correlationId }
+            { correlationId },
           );
 
           const response = NextResponse.json(
@@ -127,7 +120,7 @@ export class SignaturesController {
               success: true,
               data: signature,
             },
-            { status: HttpStatus.CREATED }
+            { status: HttpStatus.CREATED },
           );
 
           return withCorrelationHeader(response, correlationId);
@@ -140,7 +133,7 @@ export class SignaturesController {
               signedByUserIdRequested: body.signed_by_user_id,
             },
             user,
-            { correlationId }
+            { correlationId },
           );
 
           const response = NextResponse.json(
@@ -149,7 +142,7 @@ export class SignaturesController {
               message: otpResult.message,
               data: otpResult,
             },
-            { status: HttpStatus.OK }
+            { status: HttpStatus.OK },
           );
 
           return withCorrelationHeader(response, correlationId);
@@ -168,7 +161,7 @@ export class SignaturesController {
             certificatReference: body.certificat_reference,
           },
           user,
-          { correlationId }
+          { correlationId },
         );
 
         const response = NextResponse.json(
@@ -176,7 +169,7 @@ export class SignaturesController {
             success: true,
             data: signature,
           },
-          { status: HttpStatus.CREATED }
+          { status: HttpStatus.CREATED },
         );
 
         return withCorrelationHeader(response, correlationId);
@@ -193,7 +186,7 @@ export class SignaturesController {
           certificatReference: body.certificat_reference,
         },
         user,
-        { correlationId }
+        { correlationId },
       );
 
       const response = NextResponse.json(
@@ -201,16 +194,12 @@ export class SignaturesController {
           success: true,
           data: signature,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'SignaturesController.createSignature'
-      );
+      return handleControllerError(error, correlationId, 'SignaturesController.createSignature');
     }
   }
 
@@ -235,7 +224,7 @@ export class SignaturesController {
           signedByUserIdRequested: body.signed_by_user_id,
         },
         user,
-        { correlationId }
+        { correlationId },
       );
 
       const response = NextResponse.json(
@@ -244,16 +233,12 @@ export class SignaturesController {
           message: otpResult.message,
           data: otpResult,
         },
-        { status: HttpStatus.OK }
+        { status: HttpStatus.OK },
       );
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'SignaturesController.requestOtp'
-      );
+      return handleControllerError(error, correlationId, 'SignaturesController.requestOtp');
     }
   }
 
@@ -283,7 +268,7 @@ export class SignaturesController {
           signedByUserIdRequested: body.signed_by_user_id,
         },
         user,
-        { correlationId }
+        { correlationId },
       );
 
       const response = NextResponse.json(
@@ -291,16 +276,12 @@ export class SignaturesController {
           success: true,
           data: signature,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'SignaturesController.verifyOtp'
-      );
+      return handleControllerError(error, correlationId, 'SignaturesController.verifyOtp');
     }
   }
 }

@@ -24,12 +24,8 @@ import {
   GET as getPhotosRoute,
   POST as postPhotoRoute,
 } from '../../app/api/rooms/[id]/photos/route';
-import {
-  DELETE as deletePhotoRoute,
-} from '../../app/api/rooms/[id]/photos/[photoId]/route';
-import {
-  POST as setPrimaryPhotoRoute,
-} from '../../app/api/rooms/[id]/photos/[photoId]/primary/route';
+import { DELETE as deletePhotoRoute } from '../../app/api/rooms/[id]/photos/[photoId]/route';
+import { POST as setPrimaryPhotoRoute } from '../../app/api/rooms/[id]/photos/[photoId]/primary/route';
 import { query, closePool } from '../../src/backend/database/pool';
 import { authService } from '../../src/backend/modules/auth/auth.service';
 import { USER_ROLES } from '../../src/backend/modules/auth/auth.types';
@@ -55,7 +51,7 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF')
        RETURNING id;`,
-      [gestionnaireEmail, USER_ROLES.GESTIONNAIRE]
+      [gestionnaireEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -71,7 +67,7 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citoyenRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -96,7 +92,7 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
         180,
         100,
         150,
-      ]
+      ],
     );
     activeRoomId = activeRes.rows[0].id;
     createdRoomIds.push(activeRoomId);
@@ -115,7 +111,7 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
         120,
         60,
         90,
-      ]
+      ],
     );
     inactiveRoomId = inactiveRes.rows[0].id;
     createdRoomIds.push(inactiveRoomId);
@@ -146,8 +142,14 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.ok(Array.isArray(json.data));
 
       const codes = json.data.map((r: { code: string }) => r.code);
-      assert.ok(codes.includes(`TEST_ACT_${testRunId}`), 'La salle active doit figurer dans le résultat public');
-      assert.ok(!codes.includes(`TEST_INACT_${testRunId}`), 'La salle inactive NE DOIT PAS figurer dans le résultat public');
+      assert.ok(
+        codes.includes(`TEST_ACT_${testRunId}`),
+        'La salle active doit figurer dans le résultat public',
+      );
+      assert.ok(
+        !codes.includes(`TEST_INACT_${testRunId}`),
+        'La salle inactive NE DOIT PAS figurer dans le résultat public',
+      );
     });
 
     it('GET /api/rooms/:id : doit retourner 200 pour la salle active', async () => {
@@ -273,7 +275,9 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
         },
         body: JSON.stringify({ nom: 'Tentative Modification Citoyen' }),
       });
-      const citoyenRes = await patchRoomRoute(citoyenReq, { params: Promise.resolve({ id: activeRoomId }) });
+      const citoyenRes = await patchRoomRoute(citoyenReq, {
+        params: Promise.resolve({ id: activeRoomId }),
+      });
       assert.strictEqual(citoyenRes.status, 403);
 
       // Modification autorisée gestionnaire
@@ -288,7 +292,9 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
           capacite_assise: 115,
         }),
       });
-      const gestRes = await patchRoomRoute(gestReq, { params: Promise.resolve({ id: activeRoomId }) });
+      const gestRes = await patchRoomRoute(gestReq, {
+        params: Promise.resolve({ id: activeRoomId }),
+      });
       assert.strictEqual(gestRes.status, 200);
       const gestJson = await gestRes.json();
       assert.strictEqual(gestJson.success, true);
@@ -309,7 +315,7 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
           code, nom, description, adresse, surface_m2, capacite_assise, capacite_debout, actif
          ) VALUES ($1, 'Salle À Désactiver', 'Description', '5 avenue test', 100, 50, 80, TRUE)
          RETURNING id;`,
-        [`TO_DEACT_${testRunId}`]
+        [`TO_DEACT_${testRunId}`],
       );
       roomToDeactivateId = res.rows[0].id;
       createdRoomIds.push(roomToDeactivateId);
@@ -332,10 +338,9 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.strictEqual(deleteJson.data.actif, false);
 
       // Vérification en base : l'enregistrement existe toujours avec actif = false
-      const checkDb = await query<{ actif: boolean }>(
-        `SELECT actif FROM rooms WHERE id = $1`,
-        [roomToDeactivateId]
-      );
+      const checkDb = await query<{ actif: boolean }>(`SELECT actif FROM rooms WHERE id = $1`, [
+        roomToDeactivateId,
+      ]);
       assert.strictEqual(checkDb.rows.length, 1);
       assert.strictEqual(checkDb.rows[0].actif, false);
 
@@ -410,13 +415,17 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
       // Vérification : la photo 1 ne doit plus être principale
       const photosRes = await query<{ id: string; is_principale: boolean }>(
         `SELECT id, is_principale FROM room_photos WHERE room_id = $1 ORDER BY ordre ASC`,
-        [activeRoomId]
+        [activeRoomId],
       );
 
-      const p1 = photosRes.rows.find((p) => p.id === photo1Id);
-      const p2 = photosRes.rows.find((p) => p.id === photo2Id);
+      const p1 = photosRes.rows.find(p => p.id === photo1Id);
+      const p2 = photosRes.rows.find(p => p.id === photo2Id);
 
-      assert.strictEqual(p1?.is_principale, false, 'La photo 1 doit avoir été basculée à is_principale = false');
+      assert.strictEqual(
+        p1?.is_principale,
+        false,
+        'La photo 1 doit avoir été basculée à is_principale = false',
+      );
       assert.strictEqual(p2?.is_principale, true, 'La photo 2 doit être la seule photo principale');
     });
 
@@ -428,7 +437,7 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
           headers: {
             authorization: `Bearer ${gestionnaireToken}`,
           },
-        }
+        },
       );
 
       const res = await setPrimaryPhotoRoute(req, {
@@ -438,11 +447,11 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
       const photosRes = await query<{ id: string; is_principale: boolean }>(
         `SELECT id, is_principale FROM room_photos WHERE room_id = $1`,
-        [activeRoomId]
+        [activeRoomId],
       );
 
-      const p1 = photosRes.rows.find((p) => p.id === photo1Id);
-      const p2 = photosRes.rows.find((p) => p.id === photo2Id);
+      const p1 = photosRes.rows.find(p => p.id === photo1Id);
+      const p2 = photosRes.rows.find(p => p.id === photo2Id);
 
       assert.strictEqual(p1?.is_principale, true);
       assert.strictEqual(p2?.is_principale, false);
@@ -456,7 +465,7 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
           headers: {
             authorization: `Bearer ${gestionnaireToken}`,
           },
-        }
+        },
       );
 
       const res = await deletePhotoRoute(req, {
@@ -464,10 +473,7 @@ describe('Rooms API Integration Tests (PostgreSQL Cloud SQL)', () => {
       });
       assert.strictEqual(res.status, 200);
 
-      const check = await query(
-        `SELECT id FROM room_photos WHERE id = $1`,
-        [photo2Id]
-      );
+      const check = await query(`SELECT id FROM room_photos WHERE id = $1`, [photo2Id]);
       assert.strictEqual(check.rows.length, 0);
     });
   });

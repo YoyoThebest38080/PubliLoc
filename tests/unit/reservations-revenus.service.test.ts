@@ -18,7 +18,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { randomUUID } from 'crypto';
 import { ReservationsService } from '../../src/backend/modules/reservations/reservations.service';
-import { IReservationsRepository, PaidReservationRoomRow } from '../../src/backend/modules/reservations/reservations.types';
+import {
+  IReservationsRepository,
+  PaidReservationRoomRow,
+} from '../../src/backend/modules/reservations/reservations.types';
 import { ValidationError } from '../../src/backend/errors/app-error';
 
 describe('ReservationsService — Revenus générés & tendances (Phase 15)', () => {
@@ -27,7 +30,7 @@ describe('ReservationsService — Revenus générés & tendances (Phase 15)', ()
 
   const createMockRepo = (
     currentRows: PaidReservationRoomRow[] = [],
-    prevRows: PaidReservationRoomRow[] = []
+    prevRows: PaidReservationRoomRow[] = [],
   ): Partial<IReservationsRepository> => {
     return {
       getPaidReservationsByPeriod: async (startIso: string, endIso: string) => {
@@ -116,7 +119,7 @@ describe('ReservationsService — Revenus générés & tendances (Phase 15)', ()
     // Vérification de la ventilation par salle
     assert.strictEqual(res.repartitionParSalle.length, 2);
 
-    const s1 = res.repartitionParSalle.find((s) => s.roomId === room1Id);
+    const s1 = res.repartitionParSalle.find(s => s.roomId === room1Id);
     assert.ok(s1);
     assert.strictEqual(s1?.montantTotalTtcCentimes, 10000);
     assert.strictEqual(s1?.montantTotalTtcEuros, 100);
@@ -124,7 +127,7 @@ describe('ReservationsService — Revenus générés & tendances (Phase 15)', ()
     // Part : 10000 / 15000 = 66.67%
     assert.strictEqual(s1?.partPourcentage, 66.67);
 
-    const s2 = res.repartitionParSalle.find((s) => s.roomId === room2Id);
+    const s2 = res.repartitionParSalle.find(s => s.roomId === room2Id);
     assert.ok(s2);
     assert.strictEqual(s2?.montantTotalTtcCentimes, 5000);
     assert.strictEqual(s2?.montantTotalTtcEuros, 50);
@@ -183,10 +186,10 @@ describe('ReservationsService — Revenus générés & tendances (Phase 15)', ()
         assert.ok(err instanceof ValidationError);
         assert.match(
           (err as ValidationError).message,
-          /La date de fin doit être strictement postérieure/
+          /La date de fin doit être strictement postérieure/,
         );
         return true;
-      }
+      },
     );
   });
 
@@ -204,7 +207,7 @@ describe('ReservationsService — Revenus générés & tendances (Phase 15)', ()
         assert.ok(err instanceof ValidationError);
         assert.match((err as ValidationError).message, /Format de dateDebut invalide/);
         return true;
-      }
+      },
     );
   });
 });

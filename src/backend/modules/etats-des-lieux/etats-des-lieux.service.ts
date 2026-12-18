@@ -23,10 +23,7 @@ import {
   DegradationItem,
   EtatDesLieuxPhoto,
 } from './etats-des-lieux.types';
-import {
-  createEtatDesLieuxSchema,
-  updateEtatDesLieuxSchema,
-} from './etats-des-lieux.schemas';
+import { createEtatDesLieuxSchema, updateEtatDesLieuxSchema } from './etats-des-lieux.schemas';
 import {
   NotFoundError,
   ConflictError,
@@ -37,7 +34,10 @@ import {
 } from '../../errors/app-error';
 import { JwtUserPayload, USER_ROLES } from '../auth/auth.types';
 import { logger } from '../../utils/logger';
-import { technicalTasksService, TechnicalTasksService } from '../technical-tasks/technical-tasks.service';
+import {
+  technicalTasksService,
+  TechnicalTasksService,
+} from '../technical-tasks/technical-tasks.service';
 
 export const VALID_RESERVATION_STATUSES = ['VALIDEE', 'TERMINEE'] as const;
 
@@ -46,7 +46,7 @@ export const VALID_RESERVATION_STATUSES = ['VALIDEE', 'TERMINEE'] as const;
  * Règle métier : les estimations financières des dégradations sont réservées à la régie et aux agents municipaux.
  */
 function sanitizeDegradationsForCitizen<T extends { degradations?: DegradationItem[] }>(
-  entity: T
+  entity: T,
 ): T {
   if (!entity || !Array.isArray(entity.degradations)) {
     return entity;
@@ -54,7 +54,7 @@ function sanitizeDegradationsForCitizen<T extends { degradations?: DegradationIt
 
   return {
     ...entity,
-    degradations: entity.degradations.map((deg) => {
+    degradations: entity.degradations.map(deg => {
       const { cout_estime_centimes: _omitted, ...sanitized } = deg;
       return sanitized as DegradationItem;
     }),
@@ -62,16 +62,14 @@ function sanitizeDegradationsForCitizen<T extends { degradations?: DegradationIt
 }
 
 export class EtatsDesLieuxService {
-  constructor(
-    private repo: IEtatsDesLieuxRepository = new EtatsDesLieuxRepository()
-  ) {}
+  constructor(private repo: IEtatsDesLieuxRepository = new EtatsDesLieuxRepository()) {}
 
   /**
    * Crée un état des lieux pour une réservation validée, confirmée ou terminée
    */
   async createEtatDesLieux(
     input: CreateEtatDesLieuxInput,
-    user: JwtUserPayload
+    user: JwtUserPayload,
   ): Promise<EtatDesLieuxEntity> {
     if (!user || !user.sub) {
       throw new UnauthorizedError('Authentification requise');
@@ -79,7 +77,7 @@ export class EtatsDesLieuxService {
 
     if (user.role !== USER_ROLES.GESTIONNAIRE && user.role !== USER_ROLES.ADMINISTRATEUR) {
       throw new ForbiddenError(
-        'Seuls les gestionnaires et administrateurs peuvent réaliser un état des lieux'
+        'Seuls les gestionnaires et administrateurs peuvent réaliser un état des lieux',
       );
     }
 
@@ -88,7 +86,7 @@ export class EtatsDesLieuxService {
     if (!parseResult.success) {
       throw new ValidationError(
         'Données invalides pour la création de l’état des lieux',
-        parseResult.error.flatten()
+        parseResult.error.flatten(),
       );
     }
     const validatedData = parseResult.data;
@@ -97,24 +95,26 @@ export class EtatsDesLieuxService {
     const reservation = await this.repo.getReservationSummary(validatedData.reservation_id);
     if (!reservation) {
       throw new NotFoundError(
-        `La réservation avec l'identifiant ${validatedData.reservation_id} est introuvable`
+        `La réservation avec l'identifiant ${validatedData.reservation_id} est introuvable`,
       );
     }
 
-    if (!(VALID_RESERVATION_STATUSES as readonly string[]).includes(reservation.statut.toUpperCase())) {
+    if (
+      !(VALID_RESERVATION_STATUSES as readonly string[]).includes(reservation.statut.toUpperCase())
+    ) {
       throw new BadRequestError(
-        `Un état des lieux ne peut être créé que pour une réservation validée ou terminée (statut actuel : "${reservation.statut}")`
+        `Un état des lieux ne peut être créé que pour une réservation validée ou terminée (statut actuel : "${reservation.statut}")`,
       );
     }
 
     // Vérification de l'unicité stricte par type
     const existing = await this.repo.findByReservationAndType(
       validatedData.reservation_id,
-      validatedData.type
+      validatedData.type,
     );
     if (existing) {
       throw new ConflictError(
-        `Un état des lieux de type "${validatedData.type}" existe déjà pour cette réservation. Les doublons sont interdits ; veuillez modifier l'état des lieux existant.`
+        `Un état des lieux de type "${validatedData.type}" existe déjà pour cette réservation. Les doublons sont interdits ; veuillez modifier l'état des lieux existant.`,
       );
     }
 
@@ -133,7 +133,11 @@ export class EtatsDesLieuxService {
     });
 
     // Phase 12 : Déclenchement automatique des tâches de réparation de dommage
-    if (created.degradations && Array.isArray(created.degradations) && created.degradations.length > 0) {
+    if (
+      created.degradations &&
+      Array.isArray(created.degradations) &&
+      created.degradations.length > 0
+    ) {
       for (const degradation of created.degradations) {
         try {
           await technicalTasksService.generateDamageTask({
@@ -141,13 +145,16 @@ export class EtatsDesLieuxService {
             reservationId: created.reservation_id,
           });
         } catch (taskErr: unknown) {
-          logger.error('Erreur non-bloquante lors de la génération automatique de tâche de réparation', {
-            context: 'EtatsDesLieuxService.createEtatDesLieux',
-            meta: {
-              degradationId: degradation.id,
-              error: (taskErr as Error)?.message || String(taskErr),
+          logger.error(
+            'Erreur non-bloquante lors de la génération automatique de tâche de réparation',
+            {
+              context: 'EtatsDesLieuxService.createEtatDesLieux',
+              meta: {
+                degradationId: degradation.id,
+                error: (taskErr as Error)?.message || String(taskErr),
+              },
             },
-          });
+          );
         }
       }
     }
@@ -158,10 +165,7 @@ export class EtatsDesLieuxService {
   /**
    * Récupère un état des lieux avec ses détails, son agent, sa réservation et ses photos
    */
-  async getEtatDesLieuxById(
-    id: string,
-    user: JwtUserPayload
-  ): Promise<EtatDesLieuxWithDetails> {
+  async getEtatDesLieuxById(id: string, user: JwtUserPayload): Promise<EtatDesLieuxWithDetails> {
     if (!user || !user.sub) {
       throw new UnauthorizedError('Authentification requise');
     }
@@ -173,20 +177,17 @@ export class EtatsDesLieuxService {
 
     const reservation = await this.repo.getReservationSummary(entity.reservation_id);
     if (!reservation) {
-      throw new NotFoundError(
-        `Réservation associée à l'état des lieux ${id} introuvable`
-      );
+      throw new NotFoundError(`Réservation associée à l'état des lieux ${id} introuvable`);
     }
 
     const isStaff =
-      user.role === USER_ROLES.GESTIONNAIRE ||
-      user.role === USER_ROLES.ADMINISTRATEUR;
+      user.role === USER_ROLES.GESTIONNAIRE || user.role === USER_ROLES.ADMINISTRATEUR;
 
     // Contrôle d'accès RBAC : Usager ne peut voir que les états des lieux de sa réservation
     if (!isStaff) {
       if (reservation.user_id !== user.sub) {
         throw new ForbiddenError(
-          "Accès interdit : vous ne pouvez consulter que les états des lieux de vos propres réservations"
+          'Accès interdit : vous ne pouvez consulter que les états des lieux de vos propres réservations',
         );
       }
     }
@@ -213,7 +214,7 @@ export class EtatsDesLieuxService {
    */
   async getEtatsDesLieuxByReservation(
     reservationId: string,
-    user: JwtUserPayload
+    user: JwtUserPayload,
   ): Promise<EtatDesLieuxWithDetails[]> {
     if (!user || !user.sub) {
       throw new UnauthorizedError('Authentification requise');
@@ -221,20 +222,17 @@ export class EtatsDesLieuxService {
 
     const reservation = await this.repo.getReservationSummary(reservationId);
     if (!reservation) {
-      throw new NotFoundError(
-        `La réservation avec l'identifiant ${reservationId} est introuvable`
-      );
+      throw new NotFoundError(`La réservation avec l'identifiant ${reservationId} est introuvable`);
     }
 
     const isStaff =
-      user.role === USER_ROLES.GESTIONNAIRE ||
-      user.role === USER_ROLES.ADMINISTRATEUR;
+      user.role === USER_ROLES.GESTIONNAIRE || user.role === USER_ROLES.ADMINISTRATEUR;
 
     // Contrôle d'accès RBAC
     if (!isStaff) {
       if (reservation.user_id !== user.sub) {
         throw new ForbiddenError(
-          "Accès interdit : vous ne pouvez consulter que les états des lieux de vos propres réservations"
+          'Accès interdit : vous ne pouvez consulter que les états des lieux de vos propres réservations',
         );
       }
     }
@@ -242,9 +240,8 @@ export class EtatsDesLieuxService {
     const entities = await this.repo.findByReservationId(reservationId);
 
     const detailedList: EtatDesLieuxWithDetails[] = await Promise.all(
-      entities.map(async (entity) => {
-        const agent =
-          (await this.repo.getAgentSummary(entity.realise_par_user_id)) || undefined;
+      entities.map(async entity => {
+        const agent = (await this.repo.getAgentSummary(entity.realise_par_user_id)) || undefined;
         const photos = await this.repo.findPhotosForEtatDesLieux(entity.id);
         return {
           ...entity,
@@ -252,11 +249,11 @@ export class EtatsDesLieuxService {
           agent,
           photos,
         };
-      })
+      }),
     );
 
     if (!isStaff) {
-      return detailedList.map((item) => sanitizeDegradationsForCitizen(item));
+      return detailedList.map(item => sanitizeDegradationsForCitizen(item));
     }
 
     return detailedList;
@@ -267,27 +264,26 @@ export class EtatsDesLieuxService {
    */
   async listEtatsDesLieux(
     filters: EtatDesLieuxFilterOptions,
-    user: JwtUserPayload
+    user: JwtUserPayload,
   ): Promise<EtatDesLieuxEntity[]> {
     if (!user || !user.sub) {
       throw new UnauthorizedError('Authentification requise');
     }
 
     const isStaff =
-      user.role === USER_ROLES.GESTIONNAIRE ||
-      user.role === USER_ROLES.ADMINISTRATEUR;
+      user.role === USER_ROLES.GESTIONNAIRE || user.role === USER_ROLES.ADMINISTRATEUR;
 
     if (!isStaff) {
       // Si usager citoyen sans réservation spécifiée, accès interdit
       if (!filters.reservation_id) {
         throw new ForbiddenError(
-          'Accès interdit : filtre sur une réservation obligatoire pour les usagers'
+          'Accès interdit : filtre sur une réservation obligatoire pour les usagers',
         );
       }
       const reservation = await this.repo.getReservationSummary(filters.reservation_id);
       if (!reservation || reservation.user_id !== user.sub) {
         throw new ForbiddenError(
-          'Accès interdit : vous ne pouvez consulter que les états des lieux de vos propres réservations'
+          'Accès interdit : vous ne pouvez consulter que les états des lieux de vos propres réservations',
         );
       }
     }
@@ -295,7 +291,7 @@ export class EtatsDesLieuxService {
     const entities = await this.repo.findAll(filters);
 
     if (!isStaff) {
-      return entities.map((item) => sanitizeDegradationsForCitizen(item));
+      return entities.map(item => sanitizeDegradationsForCitizen(item));
     }
 
     return entities;
@@ -307,18 +303,15 @@ export class EtatsDesLieuxService {
   async updateEtatDesLieux(
     id: string,
     input: UpdateEtatDesLieuxInput,
-    user: JwtUserPayload
+    user: JwtUserPayload,
   ): Promise<EtatDesLieuxEntity> {
     if (!user || !user.sub) {
       throw new UnauthorizedError('Authentification requise');
     }
 
-    if (
-      user.role !== USER_ROLES.GESTIONNAIRE &&
-      user.role !== USER_ROLES.ADMINISTRATEUR
-    ) {
+    if (user.role !== USER_ROLES.GESTIONNAIRE && user.role !== USER_ROLES.ADMINISTRATEUR) {
       throw new ForbiddenError(
-        'Seuls les gestionnaires et administrateurs peuvent modifier un état des lieux'
+        'Seuls les gestionnaires et administrateurs peuvent modifier un état des lieux',
       );
     }
 
@@ -326,7 +319,7 @@ export class EtatsDesLieuxService {
     if (!parseResult.success) {
       throw new ValidationError(
         'Données invalides pour la mise à jour de l’état des lieux',
-        parseResult.error.flatten()
+        parseResult.error.flatten(),
       );
     }
 
@@ -349,7 +342,11 @@ export class EtatsDesLieuxService {
     }
 
     // Phase 12 : Déclenchement automatique des tâches de réparation pour les dégradations (idempotent)
-    if (updated.degradations && Array.isArray(updated.degradations) && updated.degradations.length > 0) {
+    if (
+      updated.degradations &&
+      Array.isArray(updated.degradations) &&
+      updated.degradations.length > 0
+    ) {
       for (const degradation of updated.degradations) {
         try {
           await technicalTasksService.generateDamageTask({
@@ -357,13 +354,16 @@ export class EtatsDesLieuxService {
             reservationId: updated.reservation_id,
           });
         } catch (taskErr: unknown) {
-          logger.error('Erreur non-bloquante lors de la génération automatique de tâche de réparation', {
-            context: 'EtatsDesLieuxService.updateEtatDesLieux',
-            meta: {
-              degradationId: degradation.id,
-              error: (taskErr as Error)?.message || String(taskErr),
+          logger.error(
+            'Erreur non-bloquante lors de la génération automatique de tâche de réparation',
+            {
+              context: 'EtatsDesLieuxService.updateEtatDesLieux',
+              meta: {
+                degradationId: degradation.id,
+                error: (taskErr as Error)?.message || String(taskErr),
+              },
             },
-          });
+          );
         }
       }
     }
@@ -378,18 +378,15 @@ export class EtatsDesLieuxService {
   async attachPhoto(
     etatDesLieuxId: string,
     documentId: string,
-    user: JwtUserPayload
+    user: JwtUserPayload,
   ): Promise<EtatDesLieuxPhoto> {
     if (!user || !user.sub) {
       throw new UnauthorizedError('Authentification requise');
     }
 
-    if (
-      user.role !== USER_ROLES.GESTIONNAIRE &&
-      user.role !== USER_ROLES.ADMINISTRATEUR
-    ) {
+    if (user.role !== USER_ROLES.GESTIONNAIRE && user.role !== USER_ROLES.ADMINISTRATEUR) {
       throw new ForbiddenError(
-        'Accès interdit : seuls les gestionnaires ou administrateurs peuvent rattacher des photos à un état des lieux'
+        'Accès interdit : seuls les gestionnaires ou administrateurs peuvent rattacher des photos à un état des lieux',
       );
     }
 
@@ -422,7 +419,7 @@ export class EtatsDesLieuxService {
   async attachPhotos(
     etatDesLieuxId: string,
     documentIds: string[],
-    user: JwtUserPayload
+    user: JwtUserPayload,
   ): Promise<{
     attached: EtatDesLieuxPhoto[];
     failed: Array<{ documentId: string; error: string }>;
@@ -431,12 +428,9 @@ export class EtatsDesLieuxService {
       throw new UnauthorizedError('Authentification requise');
     }
 
-    if (
-      user.role !== USER_ROLES.GESTIONNAIRE &&
-      user.role !== USER_ROLES.ADMINISTRATEUR
-    ) {
+    if (user.role !== USER_ROLES.GESTIONNAIRE && user.role !== USER_ROLES.ADMINISTRATEUR) {
       throw new ForbiddenError(
-        'Accès interdit : seuls les gestionnaires ou administrateurs peuvent rattacher des photos à un état des lieux'
+        'Accès interdit : seuls les gestionnaires ou administrateurs peuvent rattacher des photos à un état des lieux',
       );
     }
 

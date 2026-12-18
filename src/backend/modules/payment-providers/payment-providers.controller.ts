@@ -11,10 +11,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  PaymentProvidersService,
-  paymentProvidersService,
-} from './payment-providers.service';
+import { PaymentProvidersService, paymentProvidersService } from './payment-providers.service';
 import { requireAdministrateur } from '../../middlewares/auth.middleware';
 import {
   getOrCreateCorrelationId,
@@ -28,9 +25,7 @@ export interface RouteContext {
 }
 
 export class PaymentProvidersController {
-  constructor(
-    private service: PaymentProvidersService = paymentProvidersService
-  ) {}
+  constructor(private service: PaymentProvidersService = paymentProvidersService) {}
 
   /**
    * GET /api/payment-providers
@@ -52,11 +47,7 @@ export class PaymentProvidersController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'PaymentProvidersController.getAll'
-      );
+      return handleControllerError(error, correlationId, 'PaymentProvidersController.getAll');
     }
   }
 
@@ -87,11 +78,7 @@ export class PaymentProvidersController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'PaymentProvidersController.getById'
-      );
+      return handleControllerError(error, correlationId, 'PaymentProvidersController.getById');
     }
   }
 
@@ -148,7 +135,7 @@ export class PaymentProvidersController {
       return handleControllerError(
         error,
         correlationId,
-        'PaymentProvidersController.patchProvider'
+        'PaymentProvidersController.patchProvider',
       );
     }
   }

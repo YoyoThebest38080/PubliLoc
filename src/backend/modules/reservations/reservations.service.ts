@@ -35,13 +35,22 @@ import { tariffsService, TariffsService } from '../tariffs/tariffs.service';
 import { UserProfileType } from '../tariffs/tariffs.types';
 import { JwtUserPayload, USER_ROLES, UserProfileEntity } from '../auth/auth.types';
 import { query } from '../../database/pool';
-import { BadRequestError, ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../errors/app-error';
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 import { IDocumentsRepository, documentsRepository } from '../documents/documents.repository';
 import { IDocumentStorage, getDocumentStorage } from '../../services/storage';
 import { INotificationSender, getNotificationSender } from '../../services/notifications';
 import { generateConventionPdf } from './convention-pdf.generator';
-import { technicalTasksService, TechnicalTasksService } from '../technical-tasks/technical-tasks.service';
+import {
+  technicalTasksService,
+  TechnicalTasksService,
+} from '../technical-tasks/technical-tasks.service';
 
 export class ReservationsService {
   constructor(
@@ -49,8 +58,9 @@ export class ReservationsService {
     private tariffs: TariffsService = tariffsService,
     private documentsRepo: IDocumentsRepository = documentsRepository,
     private getStorage: () => IDocumentStorage = () => getDocumentStorage(),
-    private getNotificationSenderInstance: () => Promise<INotificationSender> = () => getNotificationSender(),
-    private techTasks: TechnicalTasksService = technicalTasksService
+    private getNotificationSenderInstance: () => Promise<INotificationSender> = () =>
+      getNotificationSender(),
+    private techTasks: TechnicalTasksService = technicalTasksService,
   ) {}
 
   /**
@@ -60,7 +70,7 @@ export class ReservationsService {
   async checkUserProfileCompleteness(userId: string): Promise<UserProfileEntity> {
     const res = await query<UserProfileEntity>(
       'SELECT * FROM user_profiles WHERE user_id = $1 LIMIT 1;',
-      [userId]
+      [userId],
     );
 
     const profile = res.rows[0];
@@ -76,7 +86,7 @@ export class ReservationsService {
       !profile.profile_type
     ) {
       throw new BadRequestError(
-        "Votre profil utilisateur est incomplet. Veuillez compléter l'ensemble de vos informations de profil (nom, prénom, téléphone, adresse, code postal, ville) avant de pouvoir effectuer une réservation."
+        "Votre profil utilisateur est incomplet. Veuillez compléter l'ensemble de vos informations de profil (nom, prénom, téléphone, adresse, code postal, ville) avant de pouvoir effectuer une réservation.",
       );
     }
 
@@ -89,22 +99,22 @@ export class ReservationsService {
   createReservation(
     userId: string,
     input: CreateReservationInput & { recurrence: RecurrenceInput },
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<SeriesCreationResult>;
   createReservation(
     userId: string,
     input: CreateReservationInput & { recurrence?: undefined },
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<ReservationWithDetails>;
   createReservation(
     userId: string,
     input: CreateReservationInput,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<ReservationWithDetails | SeriesCreationResult>;
   async createReservation(
     userId: string,
     input: CreateReservationInput,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<ReservationWithDetails | SeriesCreationResult> {
     if (input.recurrence) {
       return this.createReservationSeries(userId, input, options);
@@ -122,7 +132,7 @@ export class ReservationsService {
       correlationId?: string;
       serieId?: string | null;
       occurrenceIndex?: number | null;
-    }
+    },
   ): Promise<ReservationWithDetails> {
     logger.info('Début de création de réservation unitaire', {
       context: 'ReservationsService.createSingleReservation',
@@ -149,7 +159,7 @@ export class ReservationsService {
 
       if (dateFin.getTime() <= dateDebut.getTime()) {
         throw new BadRequestError(
-          `La date de fin (${slot.dateFin}) doit être strictement postérieure à la date de début (${slot.dateDebut}).`
+          `La date de fin (${slot.dateFin}) doit être strictement postérieure à la date de début (${slot.dateDebut}).`,
         );
       }
 
@@ -159,12 +169,12 @@ export class ReservationsService {
         userProfile.profile_type as UserProfileType,
         dateStr,
         slot.uniteTarification || 'JOURNEE',
-        options?.correlationId
+        options?.correlationId,
       );
 
       if (!roomTariff) {
         throw new BadRequestError(
-          `Aucun tarif applicable n'a été trouvé pour la salle demandée [${slot.roomId}] à la date du ${dateStr} pour votre profil [${userProfile.profile_type}].`
+          `Aucun tarif applicable n'a été trouvé pour la salle demandée [${slot.roomId}] à la date du ${dateStr} pour votre profil [${userProfile.profile_type}].`,
         );
       }
 
@@ -196,14 +206,12 @@ export class ReservationsService {
         }
 
         const baseEquip = equipRes.rows[0];
-        const dateDebut = equip.dateDebut
-          ? new Date(equip.dateDebut)
-          : preparedRooms[0].dateDebut;
+        const dateDebut = equip.dateDebut ? new Date(equip.dateDebut) : preparedRooms[0].dateDebut;
         const dateFin = equip.dateFin ? new Date(equip.dateFin) : preparedRooms[0].dateFin;
 
         if (dateFin.getTime() <= dateDebut.getTime()) {
           throw new BadRequestError(
-            `La date de fin de location du matériel (${dateFin.toISOString()}) doit être strictement postérieure à la date de début.`
+            `La date de fin de location du matériel (${dateFin.toISOString()}) doit être strictement postérieure à la date de début.`,
           );
         }
 
@@ -213,7 +221,7 @@ export class ReservationsService {
           userProfile.profile_type as UserProfileType,
           dateStr,
           equip.uniteTarification || 'UNITE_JOUR',
-          options?.correlationId
+          options?.correlationId,
         );
 
         let prixUnitaireTtc = 0;
@@ -295,15 +303,18 @@ export class ReservationsService {
   async createReservationSeries(
     userId: string,
     input: CreateReservationInput,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<SeriesCreationResult> {
     const recurrence = input.recurrence!;
     const frequence = recurrence.frequence;
-    const intervalle = recurrence.intervalle && recurrence.intervalle > 0 ? recurrence.intervalle : 1;
+    const intervalle =
+      recurrence.intervalle && recurrence.intervalle > 0 ? recurrence.intervalle : 1;
     const modeConflit = recurrence.modeConflit || 'IGNORER_CONFLITS';
 
     if (!input.creneaux || input.creneaux.length === 0) {
-      throw new BadRequestError('Au moins un créneau horaire est requis pour initialiser la série.');
+      throw new BadRequestError(
+        'Au moins un créneau horaire est requis pour initialiser la série.',
+      );
     }
 
     const firstSlot = input.creneaux[0];
@@ -311,7 +322,9 @@ export class ReservationsService {
     const baseEndDate = new Date(firstSlot.dateFin);
 
     if (baseEndDate.getTime() <= baseStartDate.getTime()) {
-      throw new BadRequestError('La date de fin doit être strictement postérieure à la date de début.');
+      throw new BadRequestError(
+        'La date de fin doit être strictement postérieure à la date de début.',
+      );
     }
 
     const slotDurationMs = baseEndDate.getTime() - baseStartDate.getTime();
@@ -372,7 +385,9 @@ export class ReservationsService {
     }
 
     if (plannedOccurrences.length === 0) {
-      throw new BadRequestError('Aucune occurrence valide n’a pu être générée avec les critères de récurrence.');
+      throw new BadRequestError(
+        'Aucune occurrence valide n’a pu être générée avec les critères de récurrence.',
+      );
     }
 
     let seriesEntity: ReservationSeriesEntity;
@@ -445,11 +460,15 @@ export class ReservationsService {
             }
             if (this.repo.annulerSerie) {
               try {
-                await this.repo.annulerSerie(seriesEntity.id, userId, 'Annulation tout-ou-rien : conflit détecté');
+                await this.repo.annulerSerie(
+                  seriesEntity.id,
+                  userId,
+                  'Annulation tout-ou-rien : conflit détecté',
+                );
               } catch (_) {}
             }
             throw new ConflictError(
-              `Conflit détecté sur l'occurrence ${occ.index} (${occ.dateDebut.toISOString()}). La série a été interrompue conformément au mode tout-ou-rien.`
+              `Conflit détecté sur l'occurrence ${occ.index} (${occ.dateDebut.toISOString()}). La série a été interrompue conformément au mode tout-ou-rien.`,
             );
           } else {
             occurrencesEnConflit.push({
@@ -487,7 +506,7 @@ export class ReservationsService {
   async getSeriesById(
     seriesId: string,
     user: JwtUserPayload,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<ReservationSeriesWithDetails> {
     if (!this.repo.findSeriesById) {
       throw new NotFoundError(`Série [${seriesId}] introuvable.`);
@@ -525,7 +544,7 @@ export class ReservationsService {
     seriesId: string,
     user: JwtUserPayload,
     motifAnnulation?: string | null,
-    aPartirDeDate?: Date | null
+    aPartirDeDate?: Date | null,
   ): Promise<AnnulerSerieResult> {
     if (!this.repo.annulerSerie || !this.repo.findSeriesById) {
       throw new BadRequestError('Annulation de série non supportée.');
@@ -570,7 +589,7 @@ export class ReservationsService {
   async refuserSerie(
     seriesId: string,
     user: JwtUserPayload,
-    motifRefus: string
+    motifRefus: string,
   ): Promise<RefuserSerieResult> {
     const isManager =
       user.role === USER_ROLES.GESTIONNAIRE || user.role === USER_ROLES.ADMINISTRATEUR;
@@ -597,7 +616,7 @@ export class ReservationsService {
   async getReservationById(
     id: string,
     user: JwtUserPayload,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<ReservationWithDetails> {
     const reservation = await this.repo.findById(id);
 
@@ -636,7 +655,7 @@ export class ReservationsService {
       dateDebut?: string | Date;
       dateFin?: string | Date;
     },
-    correlationId?: string
+    correlationId?: string,
   ): Promise<{ items: ReservationWithDetails[]; total: number }> {
     logger.info('Consultation des réservations usager', {
       context: 'ReservationsService.getUserReservations',
@@ -658,7 +677,7 @@ export class ReservationsService {
    */
   async getAllReservations(
     filters?: ReservationQueryFilters,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<{ items: ReservationWithDetails[]; total: number }> {
     logger.info('Consultation globale des réservations', {
       context: 'ReservationsService.getAllReservations',
@@ -675,7 +694,7 @@ export class ReservationsService {
   async validerReservation(
     reservationId: string,
     gestionnaireUser: JwtUserPayload,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<ReservationWithDetails> {
     logger.info('Instruction : validation de la réservation', {
       context: 'ReservationsService.validerReservation',
@@ -691,14 +710,16 @@ export class ReservationsService {
       const existingDoc = await this.documentsRepo.findByReference(convReference);
 
       if (!existingDoc) {
-        let communeInfo: {
-          nomCommune?: string;
-          codePostal?: string;
-          adresse?: string;
-          siret?: string;
-          telephone?: string;
-          emailContact?: string;
-        } | undefined;
+        let communeInfo:
+          | {
+              nomCommune?: string;
+              codePostal?: string;
+              adresse?: string;
+              siret?: string;
+              telephone?: string;
+              emailContact?: string;
+            }
+          | undefined;
         try {
           const commRes = await query<{
             nom_commune: string;
@@ -708,7 +729,7 @@ export class ReservationsService {
             telephone: string | null;
             email_contact: string | null;
           }>(
-            'SELECT nom_commune, code_postal, adresse, siret, telephone, email_contact FROM commune_config WHERE id = 1 LIMIT 1;'
+            'SELECT nom_commune, code_postal, adresse, siret, telephone, email_contact FROM commune_config WHERE id = 1 LIMIT 1;',
           );
           const c = commRes.rows[0];
           if (c) {
@@ -800,7 +821,10 @@ export class ReservationsService {
       if (recipientEmail) {
         const sender = await this.getNotificationSenderInstance();
         const roomsList = (updated.rooms || [])
-          .map((r) => `${r.room_nom || 'Salle'} (du ${new Date(r.date_debut).toLocaleDateString('fr-FR')} au ${new Date(r.date_fin).toLocaleDateString('fr-FR')})`)
+          .map(
+            r =>
+              `${r.room_nom || 'Salle'} (du ${new Date(r.date_debut).toLocaleDateString('fr-FR')} au ${new Date(r.date_fin).toLocaleDateString('fr-FR')})`,
+          )
           .join(', ');
 
         const subject = `[PubliLoc] Confirmation de votre réservation ${updated.reference}`;
@@ -824,7 +848,9 @@ export class ReservationsService {
           `<div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 20px 0;">` +
           `<p style="margin: 4px 0;"><strong>Référence :</strong> ${updated.reference}</p>` +
           `<p style="margin: 4px 0;"><strong>Événement :</strong> ${updated.titre_evenement}</p>` +
-          (roomsList ? `<p style="margin: 4px 0;"><strong>Salle(s) :</strong> ${roomsList}</p>` : '') +
+          (roomsList
+            ? `<p style="margin: 4px 0;"><strong>Salle(s) :</strong> ${roomsList}</p>`
+            : '') +
           `<p style="margin: 4px 0;"><strong>Montant total TTC :</strong> ${(updated.montant_total_ttc_centimes / 100).toFixed(2)} €</p>` +
           `<p style="margin: 4px 0;"><strong>Caution :</strong> ${(updated.caution_totale_centimes / 100).toFixed(2)} €</p>` +
           `</div>` +
@@ -846,16 +872,19 @@ export class ReservationsService {
           },
         });
 
-        logger.info(`Notification de validation expédiée pour la réservation ${updated.reference}`, {
-          context: 'ReservationsService.validerReservation',
-          correlationId,
-          meta: {
-            reservationId: updated.id,
-            reference: updated.reference,
-            recipient: recipientEmail,
-            provider: sender.providerName,
+        logger.info(
+          `Notification de validation expédiée pour la réservation ${updated.reference}`,
+          {
+            context: 'ReservationsService.validerReservation',
+            correlationId,
+            meta: {
+              reservationId: updated.id,
+              reference: updated.reference,
+              recipient: recipientEmail,
+              provider: sender.providerName,
+            },
           },
-        });
+        );
       } else {
         logger.warn(
           `Aucune adresse email demandeur trouvée pour la réservation ${updated.reference}, notification ignorée`,
@@ -863,7 +892,7 @@ export class ReservationsService {
             context: 'ReservationsService.validerReservation',
             correlationId,
             meta: { reservationId: updated.id },
-          }
+          },
         );
       }
     } catch (notifErr: unknown) {
@@ -901,15 +930,18 @@ export class ReservationsService {
         rooms: updated.rooms,
       });
     } catch (taskErr: unknown) {
-      logger.error('Erreur non-bloquante lors de la génération automatique des tâches de préparation', {
-        context: 'ReservationsService.validerReservation',
-        correlationId,
-        meta: {
-          reservationId: updated.id,
-          reference: updated.reference,
-          error: (taskErr as Error)?.message || String(taskErr),
+      logger.error(
+        'Erreur non-bloquante lors de la génération automatique des tâches de préparation',
+        {
+          context: 'ReservationsService.validerReservation',
+          correlationId,
+          meta: {
+            reservationId: updated.id,
+            reference: updated.reference,
+            error: (taskErr as Error)?.message || String(taskErr),
+          },
         },
-      });
+      );
     }
 
     return updated;
@@ -923,7 +955,7 @@ export class ReservationsService {
   async cloturerReservation(
     reservationId: string,
     gestionnaireUser: JwtUserPayload,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<ReservationWithDetails> {
     logger.info('Clôture de la réservation', {
       context: 'ReservationsService.cloturerReservation',
@@ -942,15 +974,18 @@ export class ReservationsService {
         rooms: updated.rooms,
       });
     } catch (taskErr: unknown) {
-      logger.error('Erreur non-bloquante lors de la génération automatique des tâches de nettoyage', {
-        context: 'ReservationsService.cloturerReservation',
-        correlationId,
-        meta: {
-          reservationId: updated.id,
-          reference: updated.reference,
-          error: (taskErr as Error)?.message || String(taskErr),
+      logger.error(
+        'Erreur non-bloquante lors de la génération automatique des tâches de nettoyage',
+        {
+          context: 'ReservationsService.cloturerReservation',
+          correlationId,
+          meta: {
+            reservationId: updated.id,
+            reference: updated.reference,
+            error: (taskErr as Error)?.message || String(taskErr),
+          },
         },
-      });
+      );
     }
 
     logger.info('Réservation clôturée avec succès (statut TERMINEE)', {
@@ -973,7 +1008,7 @@ export class ReservationsService {
     reservationId: string,
     gestionnaireUser: JwtUserPayload,
     motifRefus: string,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<ReservationWithDetails> {
     logger.info('Instruction : refus de la réservation', {
       context: 'ReservationsService.refuserReservation',
@@ -984,7 +1019,7 @@ export class ReservationsService {
     const updated = await this.repo.refuserReservation(
       reservationId,
       gestionnaireUser.sub,
-      motifRefus
+      motifRefus,
     );
 
     logger.info('Réservation refusée avec succès', {
@@ -1013,7 +1048,7 @@ export class ReservationsService {
     reservationId: string,
     user: JwtUserPayload,
     motifAnnulation?: string | null,
-    correlationId?: string
+    correlationId?: string,
   ): Promise<ReservationWithDetails> {
     logger.info("Demande d'annulation de réservation par l'usager", {
       context: 'ReservationsService.annulerReservation',
@@ -1021,11 +1056,7 @@ export class ReservationsService {
       meta: { reservationId, requestingUserId: user.sub, motifAnnulation },
     });
 
-    const updated = await this.repo.annulerReservation(
-      reservationId,
-      user.sub,
-      motifAnnulation
-    );
+    const updated = await this.repo.annulerReservation(reservationId, user.sub, motifAnnulation);
 
     logger.info('Réservation annulée par l’usager avec succès', {
       context: 'ReservationsService.annulerReservation',
@@ -1061,7 +1092,9 @@ export class ReservationsService {
     if (params?.dateDebut) {
       start = new Date(params.dateDebut);
       if (isNaN(start.getTime())) {
-        throw new ValidationError('Format de dateDebut invalide. Utilisez le format ISO (ex: 2026-09-01)');
+        throw new ValidationError(
+          'Format de dateDebut invalide. Utilisez le format ISO (ex: 2026-09-01)',
+        );
       }
     } else {
       start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
@@ -1071,14 +1104,18 @@ export class ReservationsService {
     if (params?.dateFin) {
       end = new Date(params.dateFin);
       if (isNaN(end.getTime())) {
-        throw new ValidationError('Format de dateFin invalide. Utilisez le format ISO (ex: 2026-09-30)');
+        throw new ValidationError(
+          'Format de dateFin invalide. Utilisez le format ISO (ex: 2026-09-30)',
+        );
       }
     } else {
       end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
     }
 
     if (end.getTime() <= start.getTime()) {
-      throw new ValidationError('La date de fin doit être strictement postérieure à la date de début.');
+      throw new ValidationError(
+        'La date de fin doit être strictement postérieure à la date de début.',
+      );
     }
 
     const durationMs = end.getTime() - start.getTime();
@@ -1156,7 +1193,11 @@ export class ReservationsService {
           partPourcentage: part,
         };
       })
-      .sort((a, b) => b.montantTotalTtcCentimes - a.montantTotalTtcCentimes || a.roomNom.localeCompare(b.roomNom));
+      .sort(
+        (a, b) =>
+          b.montantTotalTtcCentimes - a.montantTotalTtcCentimes ||
+          a.roomNom.localeCompare(b.roomNom),
+      );
 
     // 4. Récupération des encaissements de la période précédente
     const prevRows = await this.repo.getPaidReservationsByPeriod(prevStartIso, prevEndIso);

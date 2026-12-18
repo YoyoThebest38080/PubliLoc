@@ -29,7 +29,7 @@ describe('Theme API Integration Tests', () => {
   before(async () => {
     // 1. Sauvegarde du thème initial
     const initialRes = await query<{ active_theme_id: string }>(
-      'SELECT active_theme_id FROM commune_config WHERE id = 1'
+      'SELECT active_theme_id FROM commune_config WHERE id = 1',
     );
     if (initialRes.rows[0]?.active_theme_id) {
       originalThemeId = initialRes.rows[0].active_theme_id;
@@ -40,7 +40,7 @@ describe('Theme API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [adminEmail, USER_ROLES.ADMINISTRATEUR]
+      [adminEmail, USER_ROLES.ADMINISTRATEUR],
     );
     adminUserId = adminRes.rows[0].id;
     createdUserIds.push(adminUserId);
@@ -56,7 +56,7 @@ describe('Theme API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [gestEmail, USER_ROLES.GESTIONNAIRE]
+      [gestEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestUserId = gestRes.rows[0].id;
     createdUserIds.push(gestUserId);
@@ -71,9 +71,7 @@ describe('Theme API Integration Tests', () => {
   after(async () => {
     // Restauration du thème initial
     try {
-      await query('UPDATE commune_config SET active_theme_id = $1 WHERE id = 1', [
-        originalThemeId,
-      ]);
+      await query('UPDATE commune_config SET active_theme_id = $1 WHERE id = 1', [originalThemeId]);
     } catch {
       // Ignore
     }
@@ -190,7 +188,7 @@ describe('Theme API Integration Tests', () => {
     const auditRes = await query<{ action: string; details: any }>(
       `SELECT action, details FROM audit_logs
        WHERE entite_type = 'CONFIGURATION' AND action = 'ACTION_ADMIN'
-       ORDER BY created_at DESC LIMIT 1;`
+       ORDER BY created_at DESC LIMIT 1;`,
     );
     assert.ok(auditRes.rows.length > 0);
     const audit = auditRes.rows[0];

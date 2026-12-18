@@ -12,11 +12,7 @@
  */
 
 import { z } from 'zod';
-import {
-  UserProfileType,
-  RoomTariffUnit,
-  EquipmentTariffUnit,
-} from './tariffs.types';
+import { UserProfileType, RoomTariffUnit, EquipmentTariffUnit } from './tariffs.types';
 
 export const USER_PROFILE_TYPES = [
   'PARTICULIER_RESIDENT',
@@ -74,14 +70,14 @@ export const createTariffSeasonSchema = z
       const debut = data.date_debut || data.dateDebut;
       return !!debut;
     },
-    { message: 'La date de début de saison est obligatoire', path: ['date_debut'] }
+    { message: 'La date de début de saison est obligatoire', path: ['date_debut'] },
   )
   .refine(
     data => {
       const fin = data.date_fin || data.dateFin;
       return !!fin;
     },
-    { message: 'La date de fin de saison est obligatoire', path: ['date_fin'] }
+    { message: 'La date de fin de saison est obligatoire', path: ['date_fin'] },
   )
   .refine(
     data => {
@@ -90,7 +86,10 @@ export const createTariffSeasonSchema = z
       if (!debut || !fin) return true;
       return fin >= debut;
     },
-    { message: 'La date de fin de saison doit être postérieure ou égale à la date de début', path: ['date_fin'] }
+    {
+      message: 'La date de fin de saison doit être postérieure ou égale à la date de début',
+      path: ['date_fin'],
+    },
   );
 
 export const updateTariffSeasonSchema = z
@@ -112,7 +111,10 @@ export const updateTariffSeasonSchema = z
       }
       return true;
     },
-    { message: 'La date de fin de saison doit être postérieure ou égale à la date de début', path: ['date_fin'] }
+    {
+      message: 'La date de fin de saison doit être postérieure ou égale à la date de début',
+      path: ['date_fin'],
+    },
   );
 
 export const seasonQuerySchema = z.object({
@@ -135,16 +137,54 @@ export const createRoomTariffSchema = z
     userProfileType: z.enum(USER_PROFILE_TYPES, { error: 'Profil usager invalide' }).optional(),
     season_id: z.string().uuid('Identifiant de saison invalide').optional().nullable(),
     seasonId: z.string().uuid('Identifiant de saison invalide').optional().nullable(),
-    unite_tarification: z.enum(ROOM_TARIFF_UNITS, { error: 'Unité de tarification de salle invalide' }).optional(),
-    uniteTarification: z.enum(ROOM_TARIFF_UNITS, { error: 'Unité de tarification de salle invalide' }).optional(),
-    prix_ht_centimes: z.coerce.number().int('Le prix HT doit être un entier en centimes').min(0, 'Le prix HT ne peut pas être négatif').optional(),
-    prixHtCentimes: z.coerce.number().int('Le prix HT doit être un entier en centimes').min(0, 'Le prix HT ne peut pas être négatif').optional(),
-    taux_tva: z.coerce.number().min(0, 'Le taux de TVA ne peut être négatif').max(100, 'Le taux de TVA ne peut excéder 100%').optional().default(20.0),
-    tauxTva: z.coerce.number().min(0, 'Le taux de TVA ne peut être négatif').max(100, 'Le taux de TVA ne peut excéder 100%').optional(),
-    prix_ttc_centimes: z.coerce.number().int('Le prix TTC doit être un entier en centimes').min(0).optional(),
-    prixTtcCentimes: z.coerce.number().int('Le prix TTC doit être un entier en centimes').min(0).optional(),
-    caution_centimes: z.coerce.number().int('La caution doit être un entier en centimes').min(0).optional().default(0),
-    cautionCentimes: z.coerce.number().int('La caution doit être un entier en centimes').min(0).optional(),
+    unite_tarification: z
+      .enum(ROOM_TARIFF_UNITS, { error: 'Unité de tarification de salle invalide' })
+      .optional(),
+    uniteTarification: z
+      .enum(ROOM_TARIFF_UNITS, { error: 'Unité de tarification de salle invalide' })
+      .optional(),
+    prix_ht_centimes: z.coerce
+      .number()
+      .int('Le prix HT doit être un entier en centimes')
+      .min(0, 'Le prix HT ne peut pas être négatif')
+      .optional(),
+    prixHtCentimes: z.coerce
+      .number()
+      .int('Le prix HT doit être un entier en centimes')
+      .min(0, 'Le prix HT ne peut pas être négatif')
+      .optional(),
+    taux_tva: z.coerce
+      .number()
+      .min(0, 'Le taux de TVA ne peut être négatif')
+      .max(100, 'Le taux de TVA ne peut excéder 100%')
+      .optional()
+      .default(20.0),
+    tauxTva: z.coerce
+      .number()
+      .min(0, 'Le taux de TVA ne peut être négatif')
+      .max(100, 'Le taux de TVA ne peut excéder 100%')
+      .optional(),
+    prix_ttc_centimes: z.coerce
+      .number()
+      .int('Le prix TTC doit être un entier en centimes')
+      .min(0)
+      .optional(),
+    prixTtcCentimes: z.coerce
+      .number()
+      .int('Le prix TTC doit être un entier en centimes')
+      .min(0)
+      .optional(),
+    caution_centimes: z.coerce
+      .number()
+      .int('La caution doit être un entier en centimes')
+      .min(0)
+      .optional()
+      .default(0),
+    cautionCentimes: z.coerce
+      .number()
+      .int('La caution doit être un entier en centimes')
+      .min(0)
+      .optional(),
     date_effet: dateStringSchema.optional(),
     dateEffet: dateStringSchema.optional(),
     date_expiration: dateStringSchema.optional().nullable(),
@@ -163,7 +203,7 @@ export const createRoomTariffSchema = z
     message: "L'unité de tarification est obligatoire",
     path: ['unite_tarification'],
   })
-  .refine(data => (data.prix_ht_centimes !== undefined || data.prixHtCentimes !== undefined), {
+  .refine(data => data.prix_ht_centimes !== undefined || data.prixHtCentimes !== undefined, {
     message: 'Le prix HT en centimes est obligatoire',
     path: ['prix_ht_centimes'],
   })
@@ -179,7 +219,7 @@ export const createRoomTariffSchema = z
     {
       message: "La date d'expiration doit être postérieure ou égale à la date d'effet",
       path: ['date_expiration'],
-    }
+    },
   );
 
 export const updateRoomTariffSchema = z
@@ -216,7 +256,7 @@ export const updateRoomTariffSchema = z
     {
       message: "La date d'expiration doit être postérieure ou égale à la date d'effet",
       path: ['date_expiration'],
-    }
+    },
   );
 
 export const roomTariffQuerySchema = z.object({
@@ -240,12 +280,12 @@ export const roomTariffBatchQuerySchema = z.object({
       val
         .split(',')
         .map(s => s.trim())
-        .filter(Boolean)
+        .filter(Boolean),
     )
     .refine(ids => ids.length > 0, 'Au moins un roomId est requis')
     .refine(
       ids => ids.every(id => z.string().uuid().safeParse(id).success),
-      'Tous les roomIds doivent être des UUID valides'
+      'Tous les roomIds doivent être des UUID valides',
     ),
   userProfileTypes: z
     .string()
@@ -256,11 +296,11 @@ export const roomTariffBatchQuerySchema = z.object({
             .split(',')
             .map(s => s.trim())
             .filter(Boolean)
-        : []
+        : [],
     )
     .refine(
       types => types.every(t => (USER_PROFILE_TYPES as readonly string[]).includes(t)),
-      'Un ou plusieurs userProfileTypes sont invalides'
+      'Un ou plusieurs userProfileTypes sont invalides',
     )
     .transform(types => (types.length > 0 ? (types as UserProfileType[]) : undefined)),
   uniteTarification: z.enum(ROOM_TARIFF_UNITS).optional(),
@@ -279,16 +319,54 @@ export const createEquipmentTariffSchema = z
     userProfileType: z.enum(USER_PROFILE_TYPES, { error: 'Profil usager invalide' }).optional(),
     season_id: z.string().uuid('Identifiant de saison invalide').optional().nullable(),
     seasonId: z.string().uuid('Identifiant de saison invalide').optional().nullable(),
-    unite_tarification: z.enum(EQUIPMENT_TARIFF_UNITS, { error: 'Unité de tarification de matériel invalide' }).optional(),
-    uniteTarification: z.enum(EQUIPMENT_TARIFF_UNITS, { error: 'Unité de tarification de matériel invalide' }).optional(),
-    prix_ht_centimes: z.coerce.number().int('Le prix HT doit être un entier en centimes').min(0, 'Le prix HT ne peut pas être négatif').optional(),
-    prixHtCentimes: z.coerce.number().int('Le prix HT doit être un entier en centimes').min(0, 'Le prix HT ne peut pas être négatif').optional(),
-    taux_tva: z.coerce.number().min(0, 'Le taux de TVA ne peut être négatif').max(100, 'Le taux de TVA ne peut excéder 100%').optional().default(20.0),
-    tauxTva: z.coerce.number().min(0, 'Le taux de TVA ne peut être négatif').max(100, 'Le taux de TVA ne peut excéder 100%').optional(),
-    prix_ttc_centimes: z.coerce.number().int('Le prix TTC doit être un entier en centimes').min(0).optional(),
-    prixTtcCentimes: z.coerce.number().int('Le prix TTC doit être un entier en centimes').min(0).optional(),
-    caution_unitaire_centimes: z.coerce.number().int('La caution unitaire doit être un entier en centimes').min(0).optional().default(0),
-    cautionUnitaireCentimes: z.coerce.number().int('La caution unitaire doit être un entier en centimes').min(0).optional(),
+    unite_tarification: z
+      .enum(EQUIPMENT_TARIFF_UNITS, { error: 'Unité de tarification de matériel invalide' })
+      .optional(),
+    uniteTarification: z
+      .enum(EQUIPMENT_TARIFF_UNITS, { error: 'Unité de tarification de matériel invalide' })
+      .optional(),
+    prix_ht_centimes: z.coerce
+      .number()
+      .int('Le prix HT doit être un entier en centimes')
+      .min(0, 'Le prix HT ne peut pas être négatif')
+      .optional(),
+    prixHtCentimes: z.coerce
+      .number()
+      .int('Le prix HT doit être un entier en centimes')
+      .min(0, 'Le prix HT ne peut pas être négatif')
+      .optional(),
+    taux_tva: z.coerce
+      .number()
+      .min(0, 'Le taux de TVA ne peut être négatif')
+      .max(100, 'Le taux de TVA ne peut excéder 100%')
+      .optional()
+      .default(20.0),
+    tauxTva: z.coerce
+      .number()
+      .min(0, 'Le taux de TVA ne peut être négatif')
+      .max(100, 'Le taux de TVA ne peut excéder 100%')
+      .optional(),
+    prix_ttc_centimes: z.coerce
+      .number()
+      .int('Le prix TTC doit être un entier en centimes')
+      .min(0)
+      .optional(),
+    prixTtcCentimes: z.coerce
+      .number()
+      .int('Le prix TTC doit être un entier en centimes')
+      .min(0)
+      .optional(),
+    caution_unitaire_centimes: z.coerce
+      .number()
+      .int('La caution unitaire doit être un entier en centimes')
+      .min(0)
+      .optional()
+      .default(0),
+    cautionUnitaireCentimes: z.coerce
+      .number()
+      .int('La caution unitaire doit être un entier en centimes')
+      .min(0)
+      .optional(),
     date_effet: dateStringSchema.optional(),
     dateEffet: dateStringSchema.optional(),
     date_expiration: dateStringSchema.optional().nullable(),
@@ -307,7 +385,7 @@ export const createEquipmentTariffSchema = z
     message: "L'unité de tarification est obligatoire",
     path: ['unite_tarification'],
   })
-  .refine(data => (data.prix_ht_centimes !== undefined || data.prixHtCentimes !== undefined), {
+  .refine(data => data.prix_ht_centimes !== undefined || data.prixHtCentimes !== undefined, {
     message: 'Le prix HT en centimes est obligatoire',
     path: ['prix_ht_centimes'],
   })
@@ -323,7 +401,7 @@ export const createEquipmentTariffSchema = z
     {
       message: "La date d'expiration doit être postérieure ou égale à la date d'effet",
       path: ['date_expiration'],
-    }
+    },
   );
 
 export const updateEquipmentTariffSchema = z
@@ -360,7 +438,7 @@ export const updateEquipmentTariffSchema = z
     {
       message: "La date d'expiration doit être postérieure ou égale à la date d'effet",
       path: ['date_expiration'],
-    }
+    },
   );
 
 export const equipmentTariffQuerySchema = z.object({

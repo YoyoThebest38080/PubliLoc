@@ -25,7 +25,7 @@ export type SupportedNotificationProvider = 'log' | 'smtp';
  */
 export function createNotificationSender(
   provider: string = 'log',
-  config?: Record<string, unknown>
+  config?: Record<string, unknown>,
 ): INotificationSender {
   const normalized = provider.trim().toLowerCase();
 
@@ -42,7 +42,7 @@ export function createNotificationSender(
       throw new AppError(
         `Fournisseur de notification inconnu ou non supporté : "${provider}". Fournisseurs actuellement supportés : "log", "smtp".`,
         HttpStatus.INTERNAL_SERVER_ERROR,
-        'UNSUPPORTED_NOTIFICATION_PROVIDER'
+        'UNSUPPORTED_NOTIFICATION_PROVIDER',
       );
   }
 }
@@ -54,7 +54,7 @@ export function createNotificationSender(
  */
 export async function getNotificationSender(
   providerOverride?: string,
-  configOverride?: Record<string, unknown>
+  configOverride?: Record<string, unknown>,
 ): Promise<INotificationSender> {
   if (providerOverride && providerOverride.trim() !== '') {
     return createNotificationSender(providerOverride, configOverride);
@@ -65,7 +65,7 @@ export async function getNotificationSender(
       notification_provider: string | null;
       notification_config: Record<string, unknown> | null;
     }>(
-      'SELECT notification_provider, notification_config FROM commune_config WHERE id = 1 LIMIT 1;'
+      'SELECT notification_provider, notification_config FROM commune_config WHERE id = 1 LIMIT 1;',
     );
 
     const row = res.rows[0];

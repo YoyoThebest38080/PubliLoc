@@ -33,20 +33,14 @@ export interface IDocumentStorage {
    * Transfère un fichier binaire vers l'infrastructure de stockage
    * et calcule son empreinte d'intégrité SHA-256.
    */
-  uploadFile(
-    buffer: Buffer,
-    metadata: UploadFileMetadata
-  ): Promise<UploadResult>;
+  uploadFile(buffer: Buffer, metadata: UploadFileMetadata): Promise<UploadResult>;
 
   /**
    * Obtient l'URL de téléchargement et indique le mode de distribution :
    * - 'redirect' : URL externe ou signée vers laquelle le client est redirigé (cloud)
    * - 'proxy' : URL applicative interne où l'application sert directement le fichier (stockage local)
    */
-  getDownloadUrl(
-    storageUri: string,
-    expirationSeconds?: number
-  ): Promise<DownloadUrlResult>;
+  getDownloadUrl(storageUri: string, expirationSeconds?: number): Promise<DownloadUrlResult>;
 
   /**
    * Supprime physiquement le document de l'infrastructure de stockage.

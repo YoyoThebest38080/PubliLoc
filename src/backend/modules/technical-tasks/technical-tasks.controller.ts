@@ -30,9 +30,7 @@ type RouteContext = {
 };
 
 export class TechnicalTasksController {
-  constructor(
-    private service: TechnicalTasksService = technicalTasksService
-  ) {}
+  constructor(private service: TechnicalTasksService = technicalTasksService) {}
 
   /**
    * GET /api/technical-tasks
@@ -68,7 +66,7 @@ export class TechnicalTasksController {
             offset: query.offset ?? 0,
           },
         },
-        { status: HttpStatus.OK }
+        { status: HttpStatus.OK },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -96,7 +94,7 @@ export class TechnicalTasksController {
           data: task,
           message: 'Tâche technique créée avec succès',
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -121,16 +119,13 @@ export class TechnicalTasksController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: 'Identifiant de tâche manquant' },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
       const task = await this.service.getTaskById(id);
 
-      const response = NextResponse.json(
-        { success: true, data: task },
-        { status: HttpStatus.OK }
-      );
+      const response = NextResponse.json({ success: true, data: task }, { status: HttpStatus.OK });
 
       return withCorrelationHeader(response, correlationId);
     } catch (err: unknown) {
@@ -154,7 +149,7 @@ export class TechnicalTasksController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: 'Identifiant de tâche manquant' },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -167,7 +162,7 @@ export class TechnicalTasksController {
           data: updated,
           message: 'Tâche technique mise à jour avec succès',
         },
-        { status: HttpStatus.OK }
+        { status: HttpStatus.OK },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -192,17 +187,12 @@ export class TechnicalTasksController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: 'Identifiant de tâche manquant' },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
       const input = await validateRequestBody(req, changeTaskStatusSchema);
-      const updated = await this.service.changeTaskStatus(
-        id,
-        input.statut,
-        input.rapport,
-        user
-      );
+      const updated = await this.service.changeTaskStatus(id, input.statut, input.rapport, user);
 
       const response = NextResponse.json(
         {
@@ -210,7 +200,7 @@ export class TechnicalTasksController {
           data: updated,
           message: `Statut mis à jour : ${input.statut}`,
         },
-        { status: HttpStatus.OK }
+        { status: HttpStatus.OK },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -235,7 +225,7 @@ export class TechnicalTasksController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: 'Identifiant de tâche manquant' },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -246,7 +236,7 @@ export class TechnicalTasksController {
           success: true,
           message: 'Tâche technique supprimée avec succès',
         },
-        { status: HttpStatus.OK }
+        { status: HttpStatus.OK },
       );
 
       return withCorrelationHeader(response, correlationId);

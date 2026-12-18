@@ -17,12 +17,12 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
 
     assert.ok(
       content.includes('<Table') && content.includes('caption='),
-      'La table des utilisateurs doit utiliser le composant Table avec caption'
+      'La table des utilisateurs doit utiliser le composant Table avec caption',
     );
     assert.ok(
       content.includes('aria-label={`Déconnexion forcée des sessions de ${displayName}`}') ||
         content.includes('Déconnexion forcée'),
-      'Le bouton de déconnexion forcée doit avoir un aria-label descriptif'
+      'Le bouton de déconnexion forcée doit avoir un aria-label descriptif',
     );
   });
 
@@ -31,16 +31,17 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
     const content = fs.readFileSync(filePath, 'utf8');
 
     assert.ok(
-      content.includes('role="group"') && content.includes('aria-label="Sélection de la période d\'analyse"'),
-      'Le sélecteur de période doit posséder role="group" et un aria-label'
+      content.includes('role="group"') &&
+        content.includes('aria-label="Sélection de la période d\'analyse"'),
+      'Le sélecteur de période doit posséder role="group" et un aria-label',
     );
     assert.ok(
       content.includes('aria-pressed='),
-      'Les boutons de période doivent posséder aria-pressed'
+      'Les boutons de période doivent posséder aria-pressed',
     );
     assert.ok(
       content.includes('<Table caption='),
-      'Le tableau statistique doit utiliser le composant Table avec caption'
+      'Le tableau statistique doit utiliser le composant Table avec caption',
     );
   });
 
@@ -50,7 +51,7 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
 
     assert.ok(
       content.includes('aria-label="Actualiser les données de facturation"'),
-      'Le bouton d\'actualisation doit posséder un aria-label'
+      "Le bouton d'actualisation doit posséder un aria-label",
     );
   });
 
@@ -60,7 +61,7 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
 
     assert.ok(
       content.includes('aria-label="Actualiser la configuration des notifications"'),
-      'Le bouton d\'actualisation des notifications doit avoir un aria-label explicite'
+      "Le bouton d'actualisation des notifications doit avoir un aria-label explicite",
     );
   });
 
@@ -70,7 +71,7 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
 
     assert.ok(
       content.includes('AdminLayout'),
-      'La page thèmes doit être intégrée dans AdminLayout'
+      'La page thèmes doit être intégrée dans AdminLayout',
     );
   });
 
@@ -80,7 +81,7 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
 
     assert.ok(
       content.includes('<Table') && content.includes('caption='),
-      'La page d\'accueil gestionnaire doit utiliser Table avec caption'
+      "La page d'accueil gestionnaire doit utiliser Table avec caption",
     );
   });
 
@@ -89,8 +90,9 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
     const content = fs.readFileSync(filePath, 'utf8');
 
     assert.ok(
-      content.includes('aria-label="Mois précédent"') || content.includes('aria-label="Semaine précédente"'),
-      'La navigation temporelle doit être accessible aux lecteurs d\'écran'
+      content.includes('aria-label="Mois précédent"') ||
+        content.includes('aria-label="Semaine précédente"'),
+      "La navigation temporelle doit être accessible aux lecteurs d'écran",
     );
   });
 
@@ -100,15 +102,15 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
 
     assert.ok(
       content.includes('<Table caption="Inventaire du matériel communal">'),
-      'Le tableau du matériel doit comporter une légende accessible'
+      'Le tableau du matériel doit comporter une légende accessible',
     );
     assert.ok(
-      content.includes('TableHead aria-sort='),
-      'Les en-têtes triables du matériel doivent avoir l\'attribut aria-sort'
+      /<TableHead\s+aria-sort=/.test(content),
+      "Les en-têtes triables du matériel doivent avoir l'attribut aria-sort",
     );
     assert.ok(
       content.includes('aria-label={`Trier par désignation ou code'),
-      'Les boutons de tri doivent avoir un aria-label descriptif'
+      'Les boutons de tri doivent avoir un aria-label descriptif',
     );
   });
 
@@ -118,19 +120,19 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
 
     assert.ok(
       content.includes('<Table caption="Liste complète des dossiers de réservation">'),
-      'Le tableau des réservations doit comporter une légende explicite'
+      'Le tableau des réservations doit comporter une légende explicite',
     );
     assert.ok(
-      content.includes('TableHead aria-sort={sortField === \'reference\''),
-      'Les en-têtes triables des réservations doivent déclarer aria-sort'
+      /<TableHead[\s\S]*?aria-sort=\{\s*sortField === 'reference'/.test(content),
+      'Les en-têtes triables des réservations doivent déclarer aria-sort',
     );
     assert.ok(
-      content.includes('role="group" aria-label="Filtrer par statut de réservation"'),
-      'La barre de filtres par statut doit avoir role="group" et un aria-label'
+      /role="group"\s+aria-label="Filtrer par statut de réservation"/.test(content),
+      'La barre de filtres par statut doit avoir role="group" et un aria-label',
     );
     assert.ok(
       content.includes('aria-pressed={isSelected}'),
-      'Les boutons de filtrage de statut doivent refléter leur état via aria-pressed'
+      'Les boutons de filtrage de statut doivent refléter leur état via aria-pressed',
     );
   });
 
@@ -140,23 +142,23 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
 
     assert.ok(
       content.includes('<Table caption="Inventaire des salles municipales">'),
-      'Le tableau des salles doit comporter une légende explicite'
+      'Le tableau des salles doit comporter une légende explicite',
     );
     assert.ok(
-      content.includes('TableHead aria-sort={sortField === \'nom\''),
-      'Les en-têtes triables des salles doivent déclarer aria-sort'
+      /<TableHead[\s\S]*?aria-sort=\{\s*sortField === 'nom'/.test(content),
+      'Les en-têtes triables des salles doivent déclarer aria-sort',
     );
     assert.ok(
       content.includes('aria-label="Rechercher une salle par nom, code ou adresse"'),
-      'Le champ de recherche des salles doit avoir un aria-label explicite'
+      'Le champ de recherche des salles doit avoir un aria-label explicite',
     );
     assert.ok(
-      content.includes('role="group" aria-label="Filtrer par état opérationnel"'),
-      'Le filtre d\'état opérationnel doit être groupé avec un label accessible'
+      /role="group"\s+aria-label="Filtrer par état opérationnel"/.test(content),
+      "Le filtre d'état opérationnel doit être groupé avec un label accessible",
     );
     assert.ok(
-      content.includes('aria-pressed={statusFilter === \'TOUS\'}'),
-      'Les boutons d\'état opérationnel doivent refléter leur état via aria-pressed'
+      content.includes("aria-pressed={statusFilter === 'TOUS'}"),
+      "Les boutons d'état opérationnel doivent refléter leur état via aria-pressed",
     );
   });
 
@@ -166,7 +168,7 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
 
     assert.ok(
       content.includes('<Table') && content.includes('caption='),
-      'Le tableau des tâches doit utiliser le composant Table avec caption'
+      'Le tableau des tâches doit utiliser le composant Table avec caption',
     );
   });
 
@@ -175,16 +177,16 @@ describe('RGAA Accessibility - Gestionnaire & Admin Pages', () => {
     const content = fs.readFileSync(filePath, 'utf8');
 
     assert.ok(
-      content.includes('role="tablist" aria-label="Sections des tarifs"'),
-      'Le sélecteur de sections doit avoir role="tablist" et un aria-label'
+      /role="tablist"\s+aria-label="Sections des tarifs"/.test(content),
+      'Le sélecteur de sections doit avoir role="tablist" et un aria-label',
     );
     assert.ok(
       content.includes('role="tab"') && content.includes('aria-selected='),
-      'Les onglets doivent avoir role="tab" et aria-selected'
+      'Les onglets doivent avoir role="tab" et aria-selected',
     );
     assert.ok(
       content.includes('<Table caption="Calendrier des saisons tarifaires de la collectivité">'),
-      'Le tableau des saisons doit posséder une légende accessible'
+      'Le tableau des saisons doit posséder une légende accessible',
     );
   });
 });

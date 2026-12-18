@@ -25,8 +25,7 @@ export const CHORUS_PRO_STATUSES = {
   ECHEC_EMISSION: 'ECHEC_EMISSION',
 } as const;
 
-export type ChorusProInvoiceStatus =
-  (typeof CHORUS_PRO_STATUSES)[keyof typeof CHORUS_PRO_STATUSES];
+export type ChorusProInvoiceStatus = (typeof CHORUS_PRO_STATUSES)[keyof typeof CHORUS_PRO_STATUSES];
 
 export const CHORUS_PRO_STATUS_LABELS: Record<ChorusProInvoiceStatus, string> = {
   EN_ATTENTE: 'En attente de transmission',

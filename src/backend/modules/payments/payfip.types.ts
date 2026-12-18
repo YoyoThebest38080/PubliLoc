@@ -119,10 +119,8 @@ export interface PayfipDetailPaiementResult {
 }
 
 export interface IPayfipClient {
-  creerPaiementSecurise(
-    params: PayfipCreerPaiementParams
-  ): Promise<PayfipCreerPaiementResult>;
+  creerPaiementSecurise(params: PayfipCreerPaiementParams): Promise<PayfipCreerPaiementResult>;
   recupererDetailPaiementSecurise(
-    params: PayfipDetailPaiementParams
+    params: PayfipDetailPaiementParams,
   ): Promise<PayfipDetailPaiementResult>;
 }

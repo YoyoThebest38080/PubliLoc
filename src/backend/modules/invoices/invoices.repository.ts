@@ -36,7 +36,7 @@ export class InvoicesRepository implements IInvoicesRepository {
 
       // 1. Génération de la référence unique incrémentale dans la transaction
       const seqRes = await client.query<{ nextval: string }>(
-        "SELECT nextval('invoice_reference_seq') as nextval;"
+        "SELECT nextval('invoice_reference_seq') as nextval;",
       );
       const seqNumber = String(seqRes.rows[0].nextval).padStart(6, '0');
       const currentYear = new Date().getFullYear();
@@ -44,7 +44,9 @@ export class InvoicesRepository implements IInvoicesRepository {
 
       // 2. Normalisation des dates (format YYYY-MM-DD)
       const dateEmissionStr = data.dateEmission
-        ? (data.dateEmission.includes('T') ? data.dateEmission.split('T')[0] : data.dateEmission)
+        ? data.dateEmission.includes('T')
+          ? data.dateEmission.split('T')[0]
+          : data.dateEmission
         : new Date().toISOString().split('T')[0];
 
       const dateEcheanceStr = data.dateEcheance.includes('T')
@@ -80,7 +82,7 @@ export class InvoicesRepository implements IInvoicesRepository {
           data.montantTtcCentimes,
           dateEmissionStr,
           dateEcheanceStr,
-        ]
+        ],
       );
 
       const createdInvoice = insertRes.rows[0];
@@ -140,7 +142,7 @@ export class InvoicesRepository implements IInvoicesRepository {
       LEFT JOIN user_profiles up ON u.id = up.user_id
       WHERE i.id = $1;
       `,
-      [id]
+      [id],
     );
 
     return res.rows[0] || null;
@@ -185,7 +187,7 @@ export class InvoicesRepository implements IInvoicesRepository {
       WHERE i.reservation_id = $1
       ORDER BY i.created_at DESC;
       `,
-      [reservationId]
+      [reservationId],
     );
 
     return res.rows;
@@ -230,7 +232,7 @@ export class InvoicesRepository implements IInvoicesRepository {
       WHERE r.user_id = $1
       ORDER BY i.created_at DESC;
       `,
-      [userId]
+      [userId],
     );
 
     return res.rows;
@@ -308,7 +310,7 @@ export class InvoicesRepository implements IInvoicesRepository {
       SET statut = $1, updated_at = CURRENT_TIMESTAMP
       WHERE id = $2;
       `,
-      [statut, id]
+      [statut, id],
     );
 
     const updated = await this.getInvoiceById(id);

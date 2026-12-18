@@ -31,7 +31,7 @@ import { ValidationError } from '../../src/backend/errors/app-error';
 async function generateHighEntropyJpeg(
   width: number,
   height: number,
-  quality: number = 95
+  quality: number = 95,
 ): Promise<Buffer> {
   const raw = Buffer.alloc(width * height * 3);
   for (let i = 0; i < raw.length; i += 3) {
@@ -47,10 +47,7 @@ async function generateHighEntropyJpeg(
 /**
  * Génère une image PNG de test
  */
-async function generateHighEntropyPng(
-  width: number,
-  height: number
-): Promise<Buffer> {
+async function generateHighEntropyPng(width: number, height: number): Promise<Buffer> {
   const raw = Buffer.alloc(width * height * 3);
   for (let i = 0; i < raw.length; i += 3) {
     raw[i] = (i * 17) % 256;
@@ -68,7 +65,7 @@ async function generateHighEntropyPng(
 async function generateHighEntropyWebp(
   width: number,
   height: number,
-  quality: number = 95
+  quality: number = 95,
 ): Promise<Buffer> {
   const raw = Buffer.alloc(width * height * 3);
   for (let i = 0; i < raw.length; i += 3) {
@@ -112,11 +109,7 @@ describe('ImageCompressionService Unit Tests', () => {
     it('devrait ignorer les fichiers non-images même s’ils dépassent 2 Mo', async () => {
       const largePdf = Buffer.alloc(3 * 1024 * 1024, 0x20); // 3 Mo de texte factice
 
-      const result = await service.compressIfNeeded(
-        largePdf,
-        'application/pdf',
-        'document.pdf'
-      );
+      const result = await service.compressIfNeeded(largePdf, 'application/pdf', 'document.pdf');
 
       assert.strictEqual(result.wasCompressed, false);
       assert.strictEqual(result.buffer, largePdf);
@@ -130,19 +123,15 @@ describe('ImageCompressionService Unit Tests', () => {
       const bigJpeg = await generateHighEntropyJpeg(2500, 2000, 98);
       assert.ok(
         bigJpeg.length > MAX_IMAGE_SIZE_BYTES,
-        `Taille initiale ${bigJpeg.length} doit être > ${MAX_IMAGE_SIZE_BYTES}`
+        `Taille initiale ${bigJpeg.length} doit être > ${MAX_IMAGE_SIZE_BYTES}`,
       );
 
-      const result = await service.compressIfNeeded(
-        bigJpeg,
-        'image/jpeg',
-        'photo_salle_hd.jpg'
-      );
+      const result = await service.compressIfNeeded(bigJpeg, 'image/jpeg', 'photo_salle_hd.jpg');
 
       assert.strictEqual(result.wasCompressed, true);
       assert.ok(
         result.buffer.length <= MAX_IMAGE_SIZE_BYTES,
-        `Taille compressée ${result.buffer.length} doit être <= ${MAX_IMAGE_SIZE_BYTES}`
+        `Taille compressée ${result.buffer.length} doit être <= ${MAX_IMAGE_SIZE_BYTES}`,
       );
       assert.strictEqual(result.tailleOctets, result.buffer.length);
 
@@ -156,14 +145,10 @@ describe('ImageCompressionService Unit Tests', () => {
       const bigWebp = await generateHighEntropyWebp(2500, 2000, 98);
       assert.ok(
         bigWebp.length > MAX_IMAGE_SIZE_BYTES,
-        `Taille WebP initiale ${bigWebp.length} doit être > 2 Mo`
+        `Taille WebP initiale ${bigWebp.length} doit être > 2 Mo`,
       );
 
-      const result = await service.compressIfNeeded(
-        bigWebp,
-        'image/webp',
-        'etat_des_lieux.webp'
-      );
+      const result = await service.compressIfNeeded(bigWebp, 'image/webp', 'etat_des_lieux.webp');
 
       assert.strictEqual(result.wasCompressed, true);
       assert.ok(result.buffer.length <= MAX_IMAGE_SIZE_BYTES);
@@ -193,16 +178,16 @@ describe('ImageCompressionService Unit Tests', () => {
           assert.ok(err instanceof ValidationError);
           assert.match(
             err.message,
-            /ne peut pas être compressée sous ce seuil sans dégradation excessive/
+            /ne peut pas être compressée sous ce seuil sans dégradation excessive/,
           );
           return true;
-        }
+        },
       );
     });
 
     it('devrait rejeter les images vectorielles SVG dépassant 2 Mo avec un message explicite', async () => {
       const largeSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000"><!-- ${'A'.repeat(
-        2.2 * 1024 * 1024
+        2.2 * 1024 * 1024,
       )} --></svg>`;
       const svgBuffer = Buffer.from(largeSvg);
 
@@ -214,10 +199,10 @@ describe('ImageCompressionService Unit Tests', () => {
           assert.ok(err instanceof ValidationError);
           assert.match(
             err.message,
-            /Les images vectorielles SVG dépassant 2 Mo ne peuvent pas être recompressées/
+            /Les images vectorielles SVG dépassant 2 Mo ne peuvent pas être recompressées/,
           );
           return true;
-        }
+        },
       );
     });
 
@@ -226,17 +211,13 @@ describe('ImageCompressionService Unit Tests', () => {
 
       await assert.rejects(
         async () => {
-          await service.compressIfNeeded(
-            corruptBuffer,
-            'image/jpeg',
-            'corrompu.jpg'
-          );
+          await service.compressIfNeeded(corruptBuffer, 'image/jpeg', 'corrompu.jpg');
         },
         (err: unknown) => {
           assert.ok(err instanceof ValidationError);
           assert.match(err.message, /invalide ou corrompu/);
           return true;
-        }
+        },
       );
     });
   });

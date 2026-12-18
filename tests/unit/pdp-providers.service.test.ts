@@ -50,8 +50,7 @@ const mockAdminUser = {
   statut: 'ACTIF' as const,
 };
 
-const TEST_ENCRYPTION_KEY =
-  '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+const TEST_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
 describe('PdpProvidersService — Tests Unitaires', () => {
   const originalKey = process.env.APP_ENCRYPTION_KEY;
@@ -90,7 +89,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
   it('Lecture par ID : retourne le DTO si la plateforme existe', async () => {
     const mockRepo: IPdpProvidersRepository = {
       findAll: async () => [],
-      findById: async (id) => (id === mockProviderChorus.id ? mockProviderChorus : null),
+      findById: async id => (id === mockProviderChorus.id ? mockProviderChorus : null),
       findByCode: async () => null,
       findActiveProviders: async () => [],
       update: async () => null,
@@ -124,7 +123,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
         assert(err instanceof NotFoundError);
         assert.match((err as NotFoundError).message, /Plateforme PDP introuvable/);
         return true;
-      }
+      },
     );
   });
 
@@ -145,7 +144,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
       (err: unknown) => {
         assert(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 
@@ -167,16 +166,16 @@ describe('PdpProvidersService — Tests Unitaires', () => {
         service.updateProvider(
           mockProviderChorus.id,
           { actif: true },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof BadRequestError);
         assert.match(
           (err as BadRequestError).message,
-          /L'activation de la plateforme de facturation .* est impossible avec une configuration vide/
+          /L'activation de la plateforme de facturation .* est impossible avec une configuration vide/,
         );
         return true;
-      }
+      },
     );
 
     // Tentative d'activer avec actif = true et configuration explicitement vide
@@ -185,16 +184,16 @@ describe('PdpProvidersService — Tests Unitaires', () => {
         service.updateProvider(
           mockProviderChorus.id,
           { actif: true, configuration: {} },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof BadRequestError);
         assert.match(
           (err as BadRequestError).message,
-          /Veuillez renseigner les paramètres requis avant activation/
+          /Veuillez renseigner les paramètres requis avant activation/,
         );
         return true;
-      }
+      },
     );
   });
 
@@ -216,7 +215,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
           updated_at: new Date('2026-09-14T09:30:00.000Z'),
         };
       },
-      recordAuditLog: async (params) => {
+      recordAuditLog: async params => {
         recordedAudit = params;
       },
     };
@@ -237,7 +236,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
         adminUser: mockAdminUser,
         correlationId: 'cid-pdp-audit',
         ipAddress: '192.168.1.50',
-      }
+      },
     );
 
     assert.strictEqual(result.actif, true);
@@ -249,7 +248,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
     assert.ok(isEncrypted(storedConf.apiKey));
     assert.strictEqual(
       decryptSecret(storedConf.apiKey as string),
-      'penny_prod_api_key_super_secret'
+      'penny_prod_api_key_super_secret',
     );
 
     // Vérification de la traçabilité audit_logs
@@ -288,7 +287,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
     const result = await service.updateProvider(
       mockProviderChorus.id,
       { actif: false },
-      { adminUser: mockAdminUser }
+      { adminUser: mockAdminUser },
     );
 
     assert.strictEqual(result.actif, false);
@@ -315,12 +314,12 @@ describe('PdpProvidersService — Tests Unitaires', () => {
         service.updateProvider(
           mockProviderPennylane.id,
           { configuration: {} },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof BadRequestError);
         return true;
-      }
+      },
     );
   });
 
@@ -342,7 +341,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
       (err: unknown) => {
         assert(err instanceof ValidationError);
         return true;
-      }
+      },
     );
 
     // Tentative de modification du code (interdit)
@@ -351,16 +350,13 @@ describe('PdpProvidersService — Tests Unitaires', () => {
         service.updateProvider(
           mockProviderChorus.id,
           { code: 'CHORUS_PRO_RENAMED' } as unknown as { actif: boolean },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof ValidationError);
-        assert.match(
-          JSON.stringify((err as ValidationError).details),
-          /Unrecognized key|code/
-        );
+        assert.match(JSON.stringify((err as ValidationError).details), /Unrecognized key|code/);
         return true;
-      }
+      },
     );
   });
 
@@ -377,7 +373,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
 
     const mockRepo: IPdpProvidersRepository = {
       findAll: async () => [],
-      findById: async (id) => (id === mockSeres.id ? mockSeres : null),
+      findById: async id => (id === mockSeres.id ? mockSeres : null),
       findByCode: async () => null,
       findActiveProviders: async () => [],
       update: async () => null,
@@ -398,16 +394,16 @@ describe('PdpProvidersService — Tests Unitaires', () => {
               cleApi: 'secret-token-12345',
             },
           },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof BadRequestError);
         assert.match(
           (err as BadRequestError).message,
-          /L'activation de la plateforme \[Seres \(Docaposte\)\] est impossible : cette intégration n'est pas disponible pour le moment/
+          /L'activation de la plateforme \[Seres \(Docaposte\)\] est impossible : cette intégration n'est pas disponible pour le moment/,
         );
         return true;
-      }
+      },
     );
   });
 
@@ -424,7 +420,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
 
     const mockRepo: IPdpProvidersRepository = {
       findAll: async () => [],
-      findById: async (id) => (id === mockTiime.id ? mockTiime : null),
+      findById: async id => (id === mockTiime.id ? mockTiime : null),
       findByCode: async () => null,
       findActiveProviders: async () => [],
       update: async () => null,
@@ -444,16 +440,16 @@ describe('PdpProvidersService — Tests Unitaires', () => {
               jetonAcces: 'oauth2-tiime-token-xyz',
             },
           },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof BadRequestError);
         assert.match(
           (err as BadRequestError).message,
-          /L'activation de la plateforme \[Tiime\] est impossible : cette intégration n'est pas disponible pour le moment/
+          /L'activation de la plateforme \[Tiime\] est impossible : cette intégration n'est pas disponible pour le moment/,
         );
         return true;
-      }
+      },
     );
   });
 
@@ -470,7 +466,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
 
     const mockRepo: IPdpProvidersRepository = {
       findAll: async () => [],
-      findById: async (id) => (id === mockIndy.id ? mockIndy : null),
+      findById: async id => (id === mockIndy.id ? mockIndy : null),
       findByCode: async () => null,
       findActiveProviders: async () => [],
       update: async () => null,
@@ -489,16 +485,16 @@ describe('PdpProvidersService — Tests Unitaires', () => {
               jetonAcces: 'indy-token-12345',
             },
           },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof BadRequestError);
         assert.match(
           (err as BadRequestError).message,
-          /L'activation de la plateforme \[Indy\] est impossible : cette intégration n'est pas disponible pour le moment/
+          /L'activation de la plateforme \[Indy\] est impossible : cette intégration n'est pas disponible pour le moment/,
         );
         return true;
-      }
+      },
     );
   });
 
@@ -525,7 +521,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
 
     const mockRepo: IPdpProvidersRepository = {
       findAll: async () => [],
-      findById: async (id) => {
+      findById: async id => {
         if (id === mockSellsy.id) return mockSellsy;
         if (id === mockOdoo.id) return mockOdoo;
         return null;
@@ -554,7 +550,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
           clientSecret: 'sellsy_secret_valid',
         },
       },
-      { adminUser: mockAdminUser }
+      { adminUser: mockAdminUser },
     );
     assert.strictEqual(sellsyResult.actif, true);
     assert.strictEqual(sellsyResult.configuration.clientSecret, '••••••••');
@@ -571,7 +567,7 @@ describe('PdpProvidersService — Tests Unitaires', () => {
           apiKey: 'odoo_api_key_secret',
         },
       },
-      { adminUser: mockAdminUser }
+      { adminUser: mockAdminUser },
     );
     assert.strictEqual(odooResult.actif, true);
     assert.strictEqual(odooResult.configuration.apiKey, '••••••••');

@@ -16,7 +16,7 @@ export interface IThemeRepository {
   getActiveThemeId(): Promise<string | null>;
   setActiveThemeId(
     themeId: string,
-    updatedByUserId?: string | null
+    updatedByUserId?: string | null,
   ): Promise<{ active_theme_id: string; updated_at?: string } | null>;
   recordAuditLog(params: ThemeAuditLogParams): Promise<void>;
   getAllThemes(): Promise<DbTheme[]>;
@@ -37,7 +37,7 @@ export interface IThemeRepository {
       description?: string | null;
       is_high_contrast?: boolean;
       variables_css?: Record<string, unknown>;
-    }
+    },
   ): Promise<DbTheme | null>;
   deleteTheme(id: string): Promise<boolean>;
 }
@@ -50,7 +50,7 @@ export class ThemeRepository implements IThemeRepository {
   async getActiveThemeId(): Promise<string | null> {
     try {
       const res = await query<{ active_theme_id: string }>(
-        'SELECT active_theme_id FROM commune_config WHERE id = 1'
+        'SELECT active_theme_id FROM commune_config WHERE id = 1',
       );
       return res.rows[0]?.active_theme_id ?? null;
     } catch (err: unknown) {
@@ -67,7 +67,7 @@ export class ThemeRepository implements IThemeRepository {
    */
   async setActiveThemeId(
     themeId: string,
-    updatedByUserId?: string | null
+    updatedByUserId?: string | null,
   ): Promise<{ active_theme_id: string; updated_at?: string } | null> {
     const res = await query<{ active_theme_id: string; updated_at: string }>(
       `UPDATE commune_config
@@ -76,7 +76,7 @@ export class ThemeRepository implements IThemeRepository {
            updated_at = CURRENT_TIMESTAMP
        WHERE id = 1
        RETURNING active_theme_id, updated_at;`,
-      [themeId, updatedByUserId || null]
+      [themeId, updatedByUserId || null],
     );
     return res.rows[0] ?? null;
   }
@@ -97,7 +97,7 @@ export class ThemeRepository implements IThemeRepository {
         JSON.stringify(params.details),
         params.ipAddress || '127.0.0.1',
         params.userAgent || 'PubliLoc API',
-      ]
+      ],
     );
   }
 
@@ -108,7 +108,7 @@ export class ThemeRepository implements IThemeRepository {
     const res = await query<DbTheme>(
       `SELECT id, nom, description, is_high_contrast, is_default, is_institutionnel, variables_css, created_at
        FROM themes
-       ORDER BY is_institutionnel DESC, is_default DESC, created_at ASC, nom ASC`
+       ORDER BY is_institutionnel DESC, is_default DESC, created_at ASC, nom ASC`,
     );
     return res.rows;
   }
@@ -121,7 +121,7 @@ export class ThemeRepository implements IThemeRepository {
       `SELECT id, nom, description, is_high_contrast, is_default, is_institutionnel, variables_css, created_at
        FROM themes
        WHERE id = $1`,
-      [id]
+      [id],
     );
     return res.rows[0] ?? null;
   }
@@ -151,7 +151,7 @@ export class ThemeRepository implements IThemeRepository {
         Boolean(theme.is_default),
         Boolean(theme.is_institutionnel),
         JSON.stringify(theme.variables_css),
-      ]
+      ],
     );
     return res.rows[0];
   }
@@ -166,7 +166,7 @@ export class ThemeRepository implements IThemeRepository {
       description?: string | null;
       is_high_contrast?: boolean;
       variables_css?: Record<string, unknown>;
-    }
+    },
   ): Promise<DbTheme | null> {
     const fields: string[] = [];
     const values: unknown[] = [];
@@ -199,7 +199,7 @@ export class ThemeRepository implements IThemeRepository {
        SET ${fields.join(', ')}
        WHERE id = $${idx}
        RETURNING id, nom, description, is_high_contrast, is_default, is_institutionnel, variables_css, created_at;`,
-      values
+      values,
     );
     return res.rows[0] ?? null;
   }
@@ -208,10 +208,7 @@ export class ThemeRepository implements IThemeRepository {
    * Deletes a theme from database.
    */
   async deleteTheme(id: string): Promise<boolean> {
-    const res = await query(
-      `DELETE FROM themes WHERE id = $1`,
-      [id]
-    );
+    const res = await query(`DELETE FROM themes WHERE id = $1`, [id]);
     return (res.rowCount ?? 0) > 0;
   }
 }

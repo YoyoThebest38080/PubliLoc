@@ -95,13 +95,7 @@ export interface UserProfileMock {
 }
 
 export type ReservationNature =
-  | 'MARIAGE'
-  | 'ANNIVERSAIRE'
-  | 'SPECTACLE'
-  | 'REUNION'
-  | 'CONGRES'
-  | 'FESTIVITE'
-  | 'AUTRE';
+  'MARIAGE' | 'ANNIVERSAIRE' | 'SPECTACLE' | 'REUNION' | 'CONGRES' | 'FESTIVITE' | 'AUTRE';
 
 export type ReservationStatus =
   | 'BROUILLON'
@@ -113,30 +107,15 @@ export type ReservationStatus =
   | 'ANNULEE_ADMIN'
   | 'TERMINEE';
 
-export type ReservationPaymentStatus =
-  | 'EN_ATTENTE'
-  | 'ACOMPTE_REGLE'
-  | 'SOLDE_REGLE'
-  | 'REMBOURSE';
+export type ReservationPaymentStatus = 'EN_ATTENTE' | 'ACOMPTE_REGLE' | 'SOLDE_REGLE' | 'REMBOURSE';
 
 export type ReservationDepositStatus =
-  | 'NON_DEPOSEE'
-  | 'RECUE_VALIDE'
-  | 'RESTITUEE'
-  | 'ENCAISSEE_PARTIEL'
-  | 'ENCAISSEE_TOTAL';
+  'NON_DEPOSEE' | 'RECUE_VALIDE' | 'RESTITUEE' | 'ENCAISSEE_PARTIEL' | 'ENCAISSEE_TOTAL';
 
-export type ReservationRoomSlotStatus =
-  | 'EN_ATTENTE'
-  | 'OPTION_TEMPORAIRE'
-  | 'CONFIRME'
-  | 'ANNULE';
+export type ReservationRoomSlotStatus = 'EN_ATTENTE' | 'OPTION_TEMPORAIRE' | 'CONFIRME' | 'ANNULE';
 
 export type EquipmentPreparationStatus =
-  | 'A_PREPARER'
-  | 'PREPARE'
-  | 'RESTITUE'
-  | 'MANQUANT_OU_ENDOMMAGE';
+  'A_PREPARER' | 'PREPARE' | 'RESTITUE' | 'MANQUANT_OU_ENDOMMAGE';
 
 export interface ReservationRoomMock {
   id: string;
@@ -921,7 +900,8 @@ export const MOCK_RESERVATIONS: ReservationMock[] = [
     nombrePersonnesAttendu: 90,
     statut: 'REFUSEE',
     dateExpirationOption: null,
-    motifRefus: 'Salle indisponible pour cause de travaux de réfection de la toiture programmés par la commune.',
+    motifRefus:
+      'Salle indisponible pour cause de travaux de réfection de la toiture programmés par la commune.',
     motifAnnulation: null,
     montantTotalHtCentimes: 12500,
     montantTotalTtcCentimes: 15000,

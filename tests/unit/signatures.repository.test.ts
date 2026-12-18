@@ -112,7 +112,7 @@ describe('SignaturesRepository Unit Tests', () => {
   });
 
   it('should return null when signature is not found by id', async () => {
-    const mockQuery = async <T>() => ({ rows: [] } as any);
+    const mockQuery = async <T>() => ({ rows: [] }) as any;
     const repo = new SignaturesRepository(mockQuery as any);
     const entity = await repo.findById('unknown-id');
     assert.strictEqual(entity, null);
@@ -148,14 +148,14 @@ describe('SignaturesRepository Unit Tests', () => {
   });
 
   it('should return null when no signature exists for document and user', async () => {
-    const mockQuery = async <T>() => ({ rows: [] } as any);
+    const mockQuery = async <T>() => ({ rows: [] }) as any;
     const repo = new SignaturesRepository(mockQuery as any);
     const entity = await repo.findByDocumentAndUser('doc-123', 'user-456');
     assert.strictEqual(entity, null);
   });
 
   it('should count signatures by document id', async () => {
-    const mockQuery = async <T>() => ({ rows: [{ total: 2 }] } as any);
+    const mockQuery = async <T>() => ({ rows: [{ total: 2 }] }) as any;
     const repo = new SignaturesRepository(mockQuery as any);
     const count = await repo.countByDocumentId('doc-123');
     assert.strictEqual(count, 2);

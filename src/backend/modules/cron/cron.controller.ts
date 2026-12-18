@@ -39,7 +39,10 @@ export function extractCronToken(req: NextRequest): string | null {
   return null;
 }
 
-export function isTokenValid(providedToken: string | null, expectedSecret: string | undefined): boolean {
+export function isTokenValid(
+  providedToken: string | null,
+  expectedSecret: string | undefined,
+): boolean {
   if (!expectedSecret || expectedSecret.trim() === '') {
     return false;
   }
@@ -72,14 +75,14 @@ export class CronController {
       const expectedSecret = process.env.CRON_SECRET;
 
       if (!isTokenValid(providedToken, expectedSecret)) {
-        logger.warn('[CronController] Tentative d\'accès non autorisée au cron des rappels J-7', {
+        logger.warn("[CronController] Tentative d'accès non autorisée au cron des rappels J-7", {
           correlationId,
           context: 'CronController',
           meta: { hasToken: Boolean(providedToken), isSecretConfigured: Boolean(expectedSecret) },
         });
 
         throw new UnauthorizedError(
-          'Accès non autorisé : jeton de déclenchement cron manquant ou invalide.'
+          'Accès non autorisé : jeton de déclenchement cron manquant ou invalide.',
         );
       }
 
@@ -96,10 +99,13 @@ export class CronController {
           }
         }
       } catch (parseError) {
-        logger.debug('[CronController] Corps de requête vide ou non-JSON, utilisation des paramètres par défaut', {
-          correlationId,
-          context: 'CronController',
-        });
+        logger.debug(
+          '[CronController] Corps de requête vide ou non-JSON, utilisation des paramètres par défaut',
+          {
+            correlationId,
+            context: 'CronController',
+          },
+        );
       }
 
       const result = await this.service.processRappelsJ7(options);
@@ -109,7 +115,7 @@ export class CronController {
           success: true,
           data: result,
         },
-        { status: HttpStatus.OK }
+        { status: HttpStatus.OK },
       );
 
       return withCorrelationHeader(response, correlationId);

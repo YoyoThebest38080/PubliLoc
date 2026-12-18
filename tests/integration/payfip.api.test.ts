@@ -53,7 +53,7 @@ class FakePayfipClient implements IPayfipClient {
   private counter = 1;
 
   async creerPaiementSecurise(
-    params: PayfipCreerPaiementParams
+    params: PayfipCreerPaiementParams,
   ): Promise<PayfipCreerPaiementResult> {
     const idOp = `OP-DGFIP-TEST-${Date.now()}-${this.counter++}`;
     this.operations.set(idOp, {
@@ -68,7 +68,7 @@ class FakePayfipClient implements IPayfipClient {
   }
 
   async recupererDetailPaiementSecurise(
-    params: PayfipDetailPaiementParams
+    params: PayfipDetailPaiementParams,
   ): Promise<PayfipDetailPaiementResult> {
     const op = this.operations.get(params.idOp);
     return {
@@ -119,13 +119,11 @@ describe('PayFiP Online Payment API Integration Tests', () => {
 
     // 1. Sauvegarde et activation des configurations requises
     const cfgRes = await query<{ paiement_en_ligne_actif: boolean }>(
-      'SELECT paiement_en_ligne_actif FROM commune_config WHERE id = 1;'
+      'SELECT paiement_en_ligne_actif FROM commune_config WHERE id = 1;',
     );
     originalPaiementEnLigneActif = cfgRes.rows[0]?.paiement_en_ligne_actif ?? false;
 
-    await query(
-      'UPDATE commune_config SET paiement_en_ligne_actif = TRUE WHERE id = 1;'
-    );
+    await query('UPDATE commune_config SET paiement_en_ligne_actif = TRUE WHERE id = 1;');
 
     const provRes = await query<{
       actif: boolean;
@@ -145,7 +143,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
              'url_retour', '/paiement/payfip/retour',
              'secret_token', 'payfip_test_secret_token_123'
            )
-       WHERE code = 'PAYFIP';`
+       WHERE code = 'PAYFIP';`,
     );
 
     // 2. Utilisateur Gestionnaire
@@ -153,7 +151,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'hash_test', $2, 'ACTIF')
        RETURNING id;`,
-      [`gest-payfip-${testRunId}@publiloc.fr`, USER_ROLES.GESTIONNAIRE]
+      [`gest-payfip-${testRunId}@publiloc.fr`, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -169,7 +167,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'hash_test', $2, 'ACTIF')
        RETURNING id;`,
-      [`cit1-payfip-${testRunId}@publiloc.fr`, USER_ROLES.CITOYEN]
+      [`cit1-payfip-${testRunId}@publiloc.fr`, USER_ROLES.CITOYEN],
     );
     citoyen1UserId = cit1Res.rows[0].id;
     createdUserIds.push(citoyen1UserId);
@@ -185,7 +183,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'hash_test', $2, 'ACTIF')
        RETURNING id;`,
-      [`cit2-payfip-${testRunId}@publiloc.fr`, USER_ROLES.CITOYEN]
+      [`cit2-payfip-${testRunId}@publiloc.fr`, USER_ROLES.CITOYEN],
     );
     citoyen2UserId = cit2Res.rows[0].id;
     createdUserIds.push(citoyen2UserId);
@@ -203,7 +201,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
          montant_total_ttc_centimes
        ) VALUES ($1, $2, 'Mariage Citoyen 1', 'MARIAGE', 'VALIDEE', 25000)
        RETURNING id;`,
-      [citoyen1UserId, `RES-PF1-${testRunId}`]
+      [citoyen1UserId, `RES-PF1-${testRunId}`],
     );
     resCitoyen1Id = res1.rows[0].id;
     createdReservationIds.push(resCitoyen1Id);
@@ -214,7 +212,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
          montant_total_ttc_centimes
        ) VALUES ($1, $2, 'Anniversaire Citoyen 2', 'REUNION', 'VALIDEE', 10000)
        RETURNING id;`,
-      [citoyen2UserId, `RES-PF2-${testRunId}`]
+      [citoyen2UserId, `RES-PF2-${testRunId}`],
     );
     resCitoyen2Id = res2.rows[0].id;
     createdReservationIds.push(resCitoyen2Id);
@@ -227,7 +225,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
         montant_tva_centimes, montant_ttc_centimes, statut, date_emission, date_echeance
       ) VALUES ($1, 'SOLDE', $2, 20833, 4167, 25000, 'EMISE', CURRENT_DATE, CURRENT_DATE + 30)
       RETURNING id;`,
-      [resCitoyen1Id, `FAC-PF1-${testRunId}`]
+      [resCitoyen1Id, `FAC-PF1-${testRunId}`],
     );
     invoicePayable1Id = inv1.rows[0].id;
     createdInvoiceIds.push(invoicePayable1Id);
@@ -239,7 +237,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
         montant_tva_centimes, montant_ttc_centimes, statut, date_emission, date_echeance
       ) VALUES ($1, 'SOLDE', $2, 8333, 1667, 10000, 'EMISE', CURRENT_DATE, CURRENT_DATE + 30)
       RETURNING id;`,
-      [resCitoyen1Id, `FAC-PF2-${testRunId}`]
+      [resCitoyen1Id, `FAC-PF2-${testRunId}`],
     );
     invoicePayable2Id = inv2.rows[0].id;
     createdInvoiceIds.push(invoicePayable2Id);
@@ -251,7 +249,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
         montant_tva_centimes, montant_ttc_centimes, statut, date_emission, date_echeance, date_paiement
       ) VALUES ($1, 'SOLDE', $2, 10000, 2000, 12000, 'PAYEE', CURRENT_DATE, CURRENT_DATE + 30, CURRENT_TIMESTAMP)
       RETURNING id;`,
-      [resCitoyen1Id, `FAC-PF3-${testRunId}`]
+      [resCitoyen1Id, `FAC-PF3-${testRunId}`],
     );
     invoicePayeeId = inv3.rows[0].id;
     createdInvoiceIds.push(invoicePayeeId);
@@ -263,7 +261,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
         montant_tva_centimes, montant_ttc_centimes, statut, date_emission, date_echeance
       ) VALUES ($1, 'SOLDE', $2, 10000, 2000, 12000, 'ANNULEE', CURRENT_DATE, CURRENT_DATE + 30)
       RETURNING id;`,
-      [resCitoyen1Id, `FAC-PF4-${testRunId}`]
+      [resCitoyen1Id, `FAC-PF4-${testRunId}`],
     );
     invoiceAnnuleeId = inv4.rows[0].id;
     createdInvoiceIds.push(invoiceAnnuleeId);
@@ -272,49 +270,36 @@ describe('PayFiP Online Payment API Integration Tests', () => {
   after(async () => {
     // Nettoyage des données de test
     if (createdTransactionIds.length > 0) {
-      await query(
-        `DELETE FROM payfip_transactions WHERE id = ANY($1::uuid[]);`,
-        [createdTransactionIds]
-      );
+      await query(`DELETE FROM payfip_transactions WHERE id = ANY($1::uuid[]);`, [
+        createdTransactionIds,
+      ]);
     }
     if (createdPaymentIds.length > 0) {
-      await query(`DELETE FROM payments WHERE id = ANY($1::uuid[]);`, [
-        createdPaymentIds,
-      ]);
+      await query(`DELETE FROM payments WHERE id = ANY($1::uuid[]);`, [createdPaymentIds]);
     }
     if (createdInvoiceIds.length > 0) {
-      await query(
-        `DELETE FROM payfip_transactions WHERE invoice_id = ANY($1::uuid[]);`,
-        [createdInvoiceIds]
-      );
-      await query(
-        `DELETE FROM payments WHERE invoice_id = ANY($1::uuid[]);`,
-        [createdInvoiceIds]
-      );
-      await query(`DELETE FROM invoices WHERE id = ANY($1::uuid[]);`, [
+      await query(`DELETE FROM payfip_transactions WHERE invoice_id = ANY($1::uuid[]);`, [
         createdInvoiceIds,
       ]);
+      await query(`DELETE FROM payments WHERE invoice_id = ANY($1::uuid[]);`, [createdInvoiceIds]);
+      await query(`DELETE FROM invoices WHERE id = ANY($1::uuid[]);`, [createdInvoiceIds]);
     }
     if (createdReservationIds.length > 0) {
-      await query(`DELETE FROM reservations WHERE id = ANY($1::uuid[]);`, [
-        createdReservationIds,
-      ]);
+      await query(`DELETE FROM reservations WHERE id = ANY($1::uuid[]);`, [createdReservationIds]);
     }
     if (createdUserIds.length > 0) {
-      await query(`DELETE FROM users WHERE id = ANY($1::uuid[]);`, [
-        createdUserIds,
-      ]);
+      await query(`DELETE FROM users WHERE id = ANY($1::uuid[]);`, [createdUserIds]);
     }
 
     // Restauration des configurations
-    await query(
-      'UPDATE commune_config SET paiement_en_ligne_actif = $1 WHERE id = 1;',
-      [originalPaiementEnLigneActif]
-    );
-    await query(
-      'UPDATE payment_providers SET actif = $1, configuration = $2 WHERE code = $3;',
-      [originalPayfipActif, JSON.stringify(originalPayfipConfig), 'PAYFIP']
-    );
+    await query('UPDATE commune_config SET paiement_en_ligne_actif = $1 WHERE id = 1;', [
+      originalPaiementEnLigneActif,
+    ]);
+    await query('UPDATE payment_providers SET actif = $1, configuration = $2 WHERE code = $3;', [
+      originalPayfipActif,
+      JSON.stringify(originalPayfipConfig),
+      'PAYFIP',
+    ]);
 
     // Restauration du client PayFiP réel
     payfipService.setClient(payfipClient);
@@ -453,7 +438,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ idop: transactionIdOp, resultat: 'P' }),
-        }
+        },
       );
 
       const res = await notificationRoute(req);
@@ -474,7 +459,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
             resultat: 'P',
             token: 'payfip_test_secret_token_123',
           }),
-        }
+        },
       );
 
       const res = await notificationRoute(req);
@@ -505,9 +490,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
       const invRes = await query<{
         statut: string;
         date_paiement: Date | null;
-      }>('SELECT statut, date_paiement FROM invoices WHERE id = $1;', [
-        invoicePayable1Id,
-      ]);
+      }>('SELECT statut, date_paiement FROM invoices WHERE id = $1;', [invoicePayable1Id]);
 
       assert.strictEqual(invRes.rows[0].statut, 'PAYEE');
       assert.ok(invRes.rows[0].date_paiement !== null, 'La date_paiement doit être renseignée');
@@ -524,7 +507,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
             resultat: 'P',
             token: 'payfip_test_secret_token_123',
           }),
-        }
+        },
       );
 
       const res = await notificationRoute(req);
@@ -573,7 +556,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
             resultat: 'R',
             token: 'payfip_test_secret_token_123',
           }),
-        }
+        },
       );
 
       const notifRes = await notificationRoute(notifReq);
@@ -585,7 +568,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
       // 3. Vérification que la facture reste au statut EMISE (non payée, non corrompue)
       const invCheck = await query<{ statut: string }>(
         'SELECT statut FROM invoices WHERE id = $1;',
-        [invoicePayable2Id]
+        [invoicePayable2Id],
       );
       assert.strictEqual(invCheck.rows[0].statut, 'EMISE');
 
@@ -636,7 +619,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
             resultat: 'A',
             token: 'payfip_test_secret_token_123',
           }),
-        }
+        },
       );
 
       const notifRes = await notificationRoute(notifReq);
@@ -675,7 +658,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
 
     it('4.1 Devrait rejeter avec 401 si non authentifié', async () => {
       const req = new NextRequest(
-        `http://localhost:3000/api/payments/payfip/status?idOp=${testIdOp}`
+        `http://localhost:3000/api/payments/payfip/status?idOp=${testIdOp}`,
       );
       const res = await statusRoute(req);
       assert.strictEqual(res.status, 401);
@@ -686,7 +669,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
         `http://localhost:3000/api/payments/payfip/status?idOp=${testIdOp}`,
         {
           headers: { Authorization: `Bearer ${citoyen2Token}` },
-        }
+        },
       );
       const res = await statusRoute(req);
       assert.strictEqual(res.status, 403);
@@ -697,7 +680,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
         `http://localhost:3000/api/payments/payfip/status?idOp=${testIdOp}`,
         {
           headers: { Authorization: `Bearer ${citoyen1Token}` },
-        }
+        },
       );
       const res = await statusRoute(req);
       assert.strictEqual(res.status, 200);
@@ -742,7 +725,7 @@ describe('PayFiP Online Payment API Integration Tests', () => {
       // Facture passe à PAYEE
       const invCheck = await query<{ statut: string }>(
         'SELECT statut FROM invoices WHERE id = $1;',
-        [invoicePayable2Id]
+        [invoicePayable2Id],
       );
       assert.strictEqual(invCheck.rows[0].statut, 'PAYEE');
     });

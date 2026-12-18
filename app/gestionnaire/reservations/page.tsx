@@ -8,7 +8,14 @@ import { Button } from '@/src/ui/components/Button';
 import { Input } from '@/src/ui/components/Input';
 import { Select } from '@/src/ui/components/Select';
 import { StatusBadge } from '@/src/ui/components/StatusBadge';
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/src/ui/components/Table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from '@/src/ui/components/Table';
 import { Modal } from '@/src/ui/components/Modal';
 import { useToast } from '@/src/ui/components/Toast';
 import { apiClient } from '@/src/frontend/services/api-client';
@@ -208,7 +215,10 @@ interface InvoiceDetail {
 }
 
 const ETAT_GENERAL_CONFIG: Record<string, { label: string; badgeClass: string }> = {
-  EXCELLENT: { label: 'Excellent état', badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  EXCELLENT: {
+    label: 'Excellent état',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  },
   BON: { label: 'Bon état', badgeClass: 'bg-green-50 text-green-800 border-green-200' },
   SATISFAISANT: { label: 'Satisfaisant', badgeClass: 'bg-blue-50 text-blue-800 border-blue-200' },
   DEGRADE: { label: 'Dégradé', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
@@ -342,8 +352,14 @@ function normalizeReservation(r: any): NormalizedReservation {
     reservationId: slot.reservation_id ?? slot.reservationId ?? r.id,
     roomId: slot.room_id ?? slot.roomId,
     roomNom: slot.room_nom ?? slot.roomNom ?? 'Salle non renseignée',
-    dateDebut: typeof slot.date_debut === 'string' ? slot.date_debut : (slot.date_debut?.toISOString?.() ?? slot.dateDebut),
-    dateFin: typeof slot.date_fin === 'string' ? slot.date_fin : (slot.date_fin?.toISOString?.() ?? slot.dateFin),
+    dateDebut:
+      typeof slot.date_debut === 'string'
+        ? slot.date_debut
+        : (slot.date_debut?.toISOString?.() ?? slot.dateDebut),
+    dateFin:
+      typeof slot.date_fin === 'string'
+        ? slot.date_fin
+        : (slot.date_fin?.toISOString?.() ?? slot.dateFin),
     tariffId: slot.tariff_id ?? slot.tariffId ?? null,
     prixTtcCentimes: Number(slot.prix_ttc_centimes ?? slot.prixTtcCentimes ?? 0),
     cautionCentimes: Number(slot.caution_centimes ?? slot.cautionCentimes ?? 0),
@@ -356,10 +372,16 @@ function normalizeReservation(r: any): NormalizedReservation {
     equipmentId: eq.equipment_id ?? eq.equipmentId,
     equipmentNom: eq.equipment_nom ?? eq.equipmentNom ?? 'Matériel non renseigné',
     quantite: Number(eq.quantite ?? 1),
-    dateDebut: typeof eq.date_debut === 'string' ? eq.date_debut : (eq.date_debut?.toISOString?.() ?? eq.dateDebut),
-    dateFin: typeof eq.date_fin === 'string' ? eq.date_fin : (eq.date_fin?.toISOString?.() ?? eq.dateFin),
+    dateDebut:
+      typeof eq.date_debut === 'string'
+        ? eq.date_debut
+        : (eq.date_debut?.toISOString?.() ?? eq.dateDebut),
+    dateFin:
+      typeof eq.date_fin === 'string' ? eq.date_fin : (eq.date_fin?.toISOString?.() ?? eq.dateFin),
     tariffId: eq.tariff_id ?? eq.tariffId ?? null,
-    prixUnitaireTtcCentimes: Number(eq.prix_unitaire_ttc_centimes ?? eq.prixUnitaireTtcCentimes ?? 0),
+    prixUnitaireTtcCentimes: Number(
+      eq.prix_unitaire_ttc_centimes ?? eq.prixUnitaireTtcCentimes ?? 0,
+    ),
     prixTotalTtcCentimes: Number(eq.prix_total_ttc_centimes ?? eq.prixTotalTtcCentimes ?? 0),
     statutPreparation: eq.statut_preparation ?? eq.statutPreparation ?? 'A_PREPARER',
   }));
@@ -395,8 +417,14 @@ function normalizeReservation(r: any): NormalizedReservation {
     cautionTotaleCentimes: Number(r.caution_totale_centimes ?? r.cautionTotaleCentimes ?? 0),
     statutPaiement: r.statut_paiement ?? r.statutPaiement ?? 'EN_ATTENTE',
     statutCaution: r.statut_caution ?? r.statutCaution ?? 'NON_DEPOSEE',
-    dateDemande: typeof r.date_demande === 'string' ? r.date_demande : (r.date_demande?.toISOString?.() ?? r.dateDemande),
-    dateDecision: typeof r.date_decision === 'string' ? r.date_decision : (r.date_decision?.toISOString?.() ?? r.dateDecision ?? null),
+    dateDemande:
+      typeof r.date_demande === 'string'
+        ? r.date_demande
+        : (r.date_demande?.toISOString?.() ?? r.dateDemande),
+    dateDecision:
+      typeof r.date_decision === 'string'
+        ? r.date_decision
+        : (r.date_decision?.toISOString?.() ?? r.dateDecision ?? null),
     reservationRooms,
     reservationEquipments,
     demandeur,
@@ -469,7 +497,7 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>(() =>
-    getNormalizedStatusFromParam(rawStatusParam)
+    getNormalizedStatusFromParam(rawStatusParam),
   );
   const [selectedRes, setSelectedRes] = useState<NormalizedReservation | null>(null);
 
@@ -511,7 +539,8 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
           const convMap: Record<string, any> = {};
           for (const doc of res.data) {
             const resId = doc.metadata?.reservation_id || doc.metadata?.reservationId;
-            const resRef = doc.metadata?.reservation_reference || doc.metadata?.reservationReference;
+            const resRef =
+              doc.metadata?.reservation_reference || doc.metadata?.reservationReference;
             if (resId) convMap[resId] = doc;
             if (resRef) convMap[resRef] = doc;
             if (doc.reference && doc.reference.startsWith('CONV-')) {
@@ -532,7 +561,7 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
               } catch {
                 // ignore
               }
-            })
+            }),
           );
           setSignaturesByDocId(sigMap);
         }
@@ -545,22 +574,24 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
   const getConventionStatus = useCallback(
     (res: NormalizedReservation) => {
       if (res.statut !== 'VALIDEE') return null;
-      const convention = conventionsByReservation[res.id] || conventionsByReservation[res.reference];
+      const convention =
+        conventionsByReservation[res.id] || conventionsByReservation[res.reference];
       if (!convention) {
         return { exists: false, doc: null, isAcquitted: false, signatureDate: null };
       }
       const sigs = signaturesByDocId[convention.id] || [];
       const userSig = sigs.find(
-        s => s.role_signataire === 'USAGER' || (res.userId && s.signed_by_user_id === res.userId)
+        s => s.role_signataire === 'USAGER' || (res.userId && s.signed_by_user_id === res.userId),
       );
       return {
         exists: true,
         doc: convention,
         isAcquitted: Boolean(userSig),
-        signatureDate: userSig?.date_signature || userSig?.dateSignature || userSig?.created_at || null,
+        signatureDate:
+          userSig?.date_signature || userSig?.dateSignature || userSig?.created_at || null,
       };
     },
-    [conventionsByReservation, signaturesByDocId]
+    [conventionsByReservation, signaturesByDocId],
   );
 
   const fetchReservations = useCallback(() => {
@@ -568,9 +599,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
       .get<any[]>('/api/reservations?limit=100')
       .then(res => {
         if (res.success && Array.isArray(res.data)) {
-          const list: NormalizedReservation[] = res.data.map((item: any) => normalizeReservation(item));
+          const list: NormalizedReservation[] = res.data.map((item: any) =>
+            normalizeReservation(item),
+          );
           setReservations(list);
-          setSelectedRes(prev => (prev ? list.find((r: NormalizedReservation) => r.id === prev.id) ?? prev : null));
+          setSelectedRes(prev =>
+            prev ? (list.find((r: NormalizedReservation) => r.id === prev.id) ?? prev) : null,
+          );
         } else {
           setError(res.error?.message || 'Impossible de charger les réservations.');
         }
@@ -631,7 +666,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
       let comparison = 0;
       switch (sortField) {
         case 'reference': {
-          comparison = (a.reference || '').localeCompare(b.reference || '', 'fr', { numeric: true });
+          comparison = (a.reference || '').localeCompare(b.reference || '', 'fr', {
+            numeric: true,
+          });
           if (comparison === 0) {
             comparison = (a.titreEvenement || '').localeCompare(b.titreEvenement || '', 'fr');
           }
@@ -703,14 +740,14 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                 statutCreneau: 'CONFIRME',
               })),
             };
-          })
+          }),
         );
         setSelectedRes(null);
         window.dispatchEvent(new CustomEvent('publiloc-reservations-changed'));
         fetchConventionsAndSignatures();
         toast.success(
           'Réservation validée avec succès',
-          'Le créneau est désormais validé dans le planning communal et la convention a été émise.'
+          'Le créneau est désormais validé dans le planning communal et la convention a été émise.',
         );
       } else {
         const errMsg = res.error?.message || 'Erreur lors de la validation du dossier.';
@@ -754,16 +791,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                 statutCreneau: 'ANNULE',
               })),
             };
-          })
+          }),
         );
         setIsRejectOpen(false);
         setMotifRefus('');
         setSelectedRes(null);
         window.dispatchEvent(new CustomEvent('publiloc-reservations-changed'));
-        toast.error(
-          'Demande refusée',
-          'Le créneau a été libéré dans le calendrier communal.'
-        );
+        toast.error('Demande refusée', 'Le créneau a été libéré dans le calendrier communal.');
       } else {
         const errMsg = res.error?.message || 'Erreur lors du refus de la réservation.';
         setActionError(errMsg);
@@ -835,12 +869,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
               date_echeance: inv.date_echeance || inv.dateEcheance,
               date_paiement: inv.date_paiement || inv.datePaiement || null,
               chorus_pro_statut: inv.chorus_pro_statut || inv.chorusProStatut || null,
-              chorus_pro_identifiant: inv.chorus_pro_identifiant || inv.chorusProIdentifiant || null,
+              chorus_pro_identifiant:
+                inv.chorus_pro_identifiant || inv.chorusProIdentifiant || null,
               chorus_pro_depot_at: inv.chorus_pro_depot_at || inv.chorusProDepotAt || null,
               motif_rejet: inv.motif_rejet || inv.motifRejet || null,
               payments,
             };
-          })
+          }),
         );
         setInvoices(enrichedInvoices);
       } else {
@@ -856,7 +891,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
     }
   }, []);
 
-  const [transmittingChorusInvoiceId, setTransmittingChorusInvoiceId] = useState<string | null>(null);
+  const [transmittingChorusInvoiceId, setTransmittingChorusInvoiceId] = useState<string | null>(
+    null,
+  );
   const [syncingChorusInvoiceId, setSyncingChorusInvoiceId] = useState<string | null>(null);
 
   const handleTransmitToChorus = async (invoiceId: string) => {
@@ -869,7 +906,10 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
           await fetchInvoicesForReservation(selectedRes.id);
         }
       } else {
-        toast.error('Échec de transmission Chorus Pro', res.error?.message || 'Échec de transmission Chorus Pro.');
+        toast.error(
+          'Échec de transmission Chorus Pro',
+          res.error?.message || 'Échec de transmission Chorus Pro.',
+        );
         if (selectedRes) {
           await fetchInvoicesForReservation(selectedRes.id);
         }
@@ -886,12 +926,18 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
     try {
       const res = await apiClient.post<any>(`/api/invoices/${invoiceId}/chorus-pro/sync`, {});
       if (res.success) {
-        toast.success('Actualisation Chorus Pro', `Statut actualisé : ${res.data?.statutLibelle || 'Succès'}`);
+        toast.success(
+          'Actualisation Chorus Pro',
+          `Statut actualisé : ${res.data?.statutLibelle || 'Succès'}`,
+        );
         if (selectedRes) {
           await fetchInvoicesForReservation(selectedRes.id);
         }
       } else {
-        toast.error('Échec actualisation', res.error?.message || "Échec de l'actualisation Chorus Pro.");
+        toast.error(
+          'Échec actualisation',
+          res.error?.message || "Échec de l'actualisation Chorus Pro.",
+        );
       }
     } catch {
       toast.error('Erreur technique', 'Erreur lors de la synchronisation Chorus Pro.');
@@ -908,14 +954,24 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
   // Formulaire de réalisation d'un état des lieux
   const [isCreateEtatOpen, setIsCreateEtatOpen] = useState<boolean>(false);
   const [etatType, setEtatType] = useState<'ENTREE' | 'SORTIE'>('ENTREE');
-  const [etatGeneral, setEtatGeneral] = useState<'EXCELLENT' | 'BON' | 'SATISFAISANT' | 'DEGRADE' | 'MAUVAIS'>('BON');
+  const [etatGeneral, setEtatGeneral] = useState<
+    'EXCELLENT' | 'BON' | 'SATISFAISANT' | 'DEGRADE' | 'MAUVAIS'
+  >('BON');
   const [etatCommentaires, setEtatCommentaires] = useState<string>('');
   const [etatDegradations, setEtatDegradations] = useState<
-    Array<{ id: string; element: string; description: string; gravite: 'FAIBLE' | 'MOYENNE' | 'ELEVEE' | 'CRITIQUE'; cout_estime_centimes?: number }>
+    Array<{
+      id: string;
+      element: string;
+      description: string;
+      gravite: 'FAIBLE' | 'MOYENNE' | 'ELEVEE' | 'CRITIQUE';
+      cout_estime_centimes?: number;
+    }>
   >([]);
   const [newDegElement, setNewDegElement] = useState<string>('');
   const [newDegDesc, setNewDegDesc] = useState<string>('');
-  const [newDegGravite, setNewDegGravite] = useState<'FAIBLE' | 'MOYENNE' | 'ELEVEE' | 'CRITIQUE'>('FAIBLE');
+  const [newDegGravite, setNewDegGravite] = useState<'FAIBLE' | 'MOYENNE' | 'ELEVEE' | 'CRITIQUE'>(
+    'FAIBLE',
+  );
   const [newDegCost, setNewDegCost] = useState<string>('');
   const [isSubmittingEtat, setIsSubmittingEtat] = useState<boolean>(false);
   const [etatFormError, setEtatFormError] = useState<string | null>(null);
@@ -946,7 +1002,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
     setIsEtatsDesLieuxLoading(true);
     setEtatsDesLieuxError(null);
     try {
-      const res = await apiClient.get<EtatDesLieuxDetail[]>(`/api/etats-des-lieux?reservation_id=${resId}`);
+      const res = await apiClient.get<EtatDesLieuxDetail[]>(
+        `/api/etats-des-lieux?reservation_id=${resId}`,
+      );
       if (res.success && Array.isArray(res.data)) {
         setEtatsDesLieux(res.data);
       } else {
@@ -985,7 +1043,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
 
   const handleAddDegradation = () => {
     if (!newDegElement.trim() || !newDegDesc.trim()) {
-      setEtatFormError("Veuillez renseigner au moins l'élément et la description de la dégradation.");
+      setEtatFormError(
+        "Veuillez renseigner au moins l'élément et la description de la dégradation.",
+      );
       return;
     }
     const parsedCost = newDegCost.trim() ? Math.round(parseFloat(newDegCost) * 100) : undefined;
@@ -1042,7 +1102,7 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
         for (let i = 0; i < selectedPhotos.length; i++) {
           const file = selectedPhotos[i];
           setPhotoUploadStatus(
-            `Téléversement de la photo ${i + 1}/${selectedPhotos.length} : ${file.name}...`
+            `Téléversement de la photo ${i + 1}/${selectedPhotos.length} : ${file.name}...`,
           );
 
           try {
@@ -1055,12 +1115,12 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
               JSON.stringify({
                 etat_des_lieux_id: createdEtat.id,
                 reservation_id: selectedRes.id,
-              })
+              }),
             );
 
             const uploadRes = await apiClient.upload<{ id: string; nom_fichier: string }>(
               '/api/documents/upload',
-              formData
+              formData,
             );
 
             if (uploadRes.success && uploadRes.data) {
@@ -1088,21 +1148,21 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
             : '';
         toast.success(
           'État des lieux enregistré',
-          `L'état des lieux de ${etatType === 'ENTREE' ? 'entrée' : 'sortie'} a été enregistré avec succès${photoInfo}.`
+          `L'état des lieux de ${etatType === 'ENTREE' ? 'entrée' : 'sortie'} a été enregistré avec succès${photoInfo}.`,
         );
       } else if (successfulPhotos.length > 0) {
         // Échec partiel : constat enregistré, mais certaines photos ont échoué
         const failedNames = failedPhotos.map(f => f.name).join(', ');
         toast.warning(
           'Constat enregistré (échec partiel photos)',
-          `L'état des lieux a été enregistré avec ${successfulPhotos.length} photo(s). Cependant, ${failedPhotos.length} photo(s) n'ont pas pu être téléversées : ${failedNames}.`
+          `L'état des lieux a été enregistré avec ${successfulPhotos.length} photo(s). Cependant, ${failedPhotos.length} photo(s) n'ont pas pu être téléversées : ${failedNames}.`,
         );
       } else {
         // Constat enregistré, mais toutes les photos ont échoué
         const failedNames = failedPhotos.map(f => f.name).join(', ');
         toast.warning(
           'Constat enregistré sans photos',
-          `L'état des lieux a bien été enregistré, mais aucune photo n'a pu être téléversée : ${failedNames}.`
+          `L'état des lieux a bien été enregistré, mais aucune photo n'a pu être téléversée : ${failedNames}.`,
         );
       }
 
@@ -1113,7 +1173,7 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
       setPhotoUploadStatus(null);
       fetchEtatsDesLieuxForReservation(selectedRes.id);
     } catch {
-      const msg = "Erreur réseau lors de la communication avec le serveur.";
+      const msg = 'Erreur réseau lors de la communication avec le serveur.';
       setEtatFormError(msg);
       toast.error('Erreur réseau', msg);
     } finally {
@@ -1168,7 +1228,10 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
 
     const htEuros = (selectedRes.montantTotalHtCentimes / 100).toFixed(2);
     const ttcEuros = (selectedRes.montantTotalTtcCentimes / 100).toFixed(2);
-    const tvaCentimes = Math.max(0, selectedRes.montantTotalTtcCentimes - selectedRes.montantTotalHtCentimes);
+    const tvaCentimes = Math.max(
+      0,
+      selectedRes.montantTotalTtcCentimes - selectedRes.montantTotalHtCentimes,
+    );
     const tvaEuros = (tvaCentimes / 100).toFixed(2);
 
     setInvoiceHt(htEuros);
@@ -1199,8 +1262,10 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
       return;
     }
 
-    if (Math.abs((htCents + tvaCents) - ttcCents) > 1) {
-      setInvoiceFormError("Incohérence des montants : Montant HT + TVA doit être égal au montant TTC (à 1 centime d'arrondi près).");
+    if (Math.abs(htCents + tvaCents - ttcCents) > 1) {
+      setInvoiceFormError(
+        "Incohérence des montants : Montant HT + TVA doit être égal au montant TTC (à 1 centime d'arrondi près).",
+      );
       return;
     }
 
@@ -1211,7 +1276,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
 
     const todayStr = new Date().toISOString().split('T')[0];
     if (invoiceEcheance <= todayStr) {
-      setInvoiceFormError("La date d'échéance doit être strictement postérieure à la date d'émission (date du jour).");
+      setInvoiceFormError(
+        "La date d'échéance doit être strictement postérieure à la date d'émission (date du jour).",
+      );
       return;
     }
 
@@ -1229,7 +1296,7 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
       if (res.success && res.data) {
         toast.success(
           'Facture émise avec succès',
-          `Facture ${res.data.reference} émise pour ${formatCentimesToEuros(ttcCents)} TTC.`
+          `Facture ${res.data.reference} émise pour ${formatCentimesToEuros(ttcCents)} TTC.`,
         );
         setIsCreateInvoiceOpen(false);
         fetchInvoicesForReservation(selectedRes.id);
@@ -1255,7 +1322,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
     const remainingCents = Math.max(0, inv.montant_ttc_centimes - totalPaid);
 
     setPaymentAmount((remainingCents / 100).toFixed(2));
-    setPaymentType(totalPaid > 0 ? 'SOLDE' : (remainingCents === inv.montant_ttc_centimes ? 'SOLDE' : 'ACOMPTE'));
+    setPaymentType(
+      totalPaid > 0 ? 'SOLDE' : remainingCents === inv.montant_ttc_centimes ? 'SOLDE' : 'ACOMPTE',
+    );
     setPaymentMethod('CARTE_BANCAIRE');
     setPaymentRef('');
     setPaymentDate(new Date().toISOString().split('T')[0]);
@@ -1276,7 +1345,7 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
 
     if ((paymentType === 'SOLDE' || paymentType === 'ACOMPTE') && amountCents > remainingCents) {
       setPaymentFormError(
-        `Dépassement du solde restant : Le montant saisi (${formatCentimesToEuros(amountCents)}) est supérieur au solde restant dû (${formatCentimesToEuros(remainingCents)}).`
+        `Dépassement du solde restant : Le montant saisi (${formatCentimesToEuros(amountCents)}) est supérieur au solde restant dû (${formatCentimesToEuros(remainingCents)}).`,
       );
       return;
     }
@@ -1295,7 +1364,7 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
       if (res.success && res.data) {
         toast.success(
           'Règlement enregistré avec succès',
-          `Règlement de ${formatCentimesToEuros(amountCents)} validé pour la facture ${inv.reference}.`
+          `Règlement de ${formatCentimesToEuros(amountCents)} validé pour la facture ${inv.reference}.`,
         );
         setActivePaymentInvoiceId(null);
         if (selectedRes) {
@@ -1322,7 +1391,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
       <AdminLayout title="Instruction &amp; Gestion des Réservations">
         <div className="p-16 flex flex-col items-center justify-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-[var(--theme-primary)]" />
-          <p className="text-xs text-slate-500 font-medium">Vérification des droits d’accès gestionnaire...</p>
+          <p className="text-xs text-slate-500 font-medium">
+            Vérification des droits d’accès gestionnaire...
+          </p>
         </div>
       </AdminLayout>
     );
@@ -1340,7 +1411,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
             Accès réservé aux gestionnaires municipaux
           </h2>
           <p className="text-xs text-slate-600 leading-relaxed">
-            L&apos;instruction et la validation des dossiers de réservation sont réservées aux profils <span className="font-semibold text-slate-800">GESTIONNAIRE</span> et <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
+            L&apos;instruction et la validation des dossiers de réservation sont réservées aux
+            profils <span className="font-semibold text-slate-800">GESTIONNAIRE</span> et{' '}
+            <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
           </p>
           <div className="pt-2">
             <Link href="/connexion">
@@ -1366,14 +1439,28 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
       <div className="space-y-6">
         {/* Status quick tabs & Calendar Switcher */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer par statut de réservation">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filtrer par statut de réservation"
+          >
             {[
               { id: '', label: 'Toutes les demandes', count: statusCounts.all, color: 'slate' },
-              { id: 'EN_ATTENTE_INSTRUCTION', label: 'En attente d’instruction', count: statusCounts.pending, color: 'amber' },
-              { id: 'OPTION_TEMPORAIRE', label: 'Options temporaires', count: statusCounts.option, color: 'blue' },
+              {
+                id: 'EN_ATTENTE_INSTRUCTION',
+                label: 'En attente d’instruction',
+                count: statusCounts.pending,
+                color: 'amber',
+              },
+              {
+                id: 'OPTION_TEMPORAIRE',
+                label: 'Options temporaires',
+                count: statusCounts.option,
+                color: 'blue',
+              },
               { id: 'VALIDEE', label: 'Validées', count: statusCounts.validee, color: 'emerald' },
               { id: 'REFUSEE', label: 'Refusées', count: statusCounts.refusee, color: 'rose' },
-            ].map((tab) => {
+            ].map(tab => {
               const isSelected = statusFilter === tab.id;
               return (
                 <button
@@ -1396,14 +1483,14 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                       isSelected
                         ? 'bg-white/20 text-white'
                         : tab.color === 'amber'
-                        ? 'bg-amber-100 text-amber-800'
-                        : tab.color === 'blue'
-                        ? 'bg-sky-100 text-sky-800'
-                        : tab.color === 'emerald'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : tab.color === 'rose'
-                        ? 'bg-rose-100 text-rose-800'
-                        : 'bg-slate-100 text-slate-700'
+                          ? 'bg-amber-100 text-amber-800'
+                          : tab.color === 'blue'
+                            ? 'bg-sky-100 text-sky-800'
+                            : tab.color === 'emerald'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : tab.color === 'rose'
+                                ? 'bg-rose-100 text-rose-800'
+                                : 'bg-slate-100 text-slate-700'
                     }`}
                   >
                     {tab.count}
@@ -1506,7 +1593,15 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
             <Table caption="Liste complète des dossiers de réservation">
               <TableHeader>
                 <TableRow>
-                  <TableHead aria-sort={sortField === 'reference' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'reference'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('reference')}
@@ -1526,7 +1621,15 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'rooms' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'rooms'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('rooms')}
@@ -1546,7 +1649,15 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'demandeur' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'demandeur'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('demandeur')}
@@ -1566,7 +1677,15 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'dates' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'dates'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('dates')}
@@ -1586,7 +1705,15 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'montant' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'montant'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('montant')}
@@ -1606,7 +1733,15 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'statut' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'statut'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('statut')}
@@ -1649,7 +1784,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                         <span className="font-mono text-xxs font-bold text-slate-500 block">
                           {res.reference}
                         </span>
-                        <strong className="text-xs text-slate-900 block">{res.titreEvenement}</strong>
+                        <strong className="text-xs text-slate-900 block">
+                          {res.titreEvenement}
+                        </strong>
                         <span className="text-xxs text-slate-400 block">
                           {formatEventNature(res.natureEvenement)}
                         </span>
@@ -1657,7 +1794,8 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                       <TableCell className="text-xs font-semibold text-slate-800">
                         {roomNames || 'Salle communale'}
                         <span className="text-xxs text-slate-400 block font-normal">
-                          {res.reservationRooms.length} créneau{res.reservationRooms.length > 1 ? 'x' : ''}
+                          {res.reservationRooms.length} créneau
+                          {res.reservationRooms.length > 1 ? 'x' : ''}
                         </span>
                       </TableCell>
                       <TableCell className="text-xs">
@@ -1673,7 +1811,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                       <TableCell className="text-xs">
                         <span className="text-slate-800 block">{dateDisplay}</span>
                         <span className="text-xxs text-slate-400">
-                          {firstSlot ? `${new Date(firstSlot.dateDebut).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} - ${new Date(lastSlot.dateFin).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}
+                          {firstSlot
+                            ? `${new Date(firstSlot.dateDebut).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} - ${new Date(lastSlot.dateFin).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
+                            : ''}
                         </span>
                       </TableCell>
                       <TableCell className="text-xs">
@@ -1692,42 +1832,46 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                           );
                         })()}
                         <span className="text-xxs text-slate-500">
-                          Caution : {formatCentimesToEuros(res.cautionTotaleCentimes)} ({res.statutCaution.toLowerCase()})
+                          Caution : {formatCentimesToEuros(res.cautionTotaleCentimes)} (
+                          {res.statutCaution.toLowerCase()})
                         </span>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col items-start gap-1">
                           <StatusBadge status={res.statut.toLowerCase() as any} size="sm" />
-                          {res.statut === 'VALIDEE' && (() => {
-                            const conv = getConventionStatus(res);
-                            if (!conv || !conv.exists) {
-                              return (
-                                <span className="text-xxs text-slate-400">
-                                  Sans convention
-                                </span>
-                              );
-                            }
-                            if (conv.isAcquitted) {
+                          {res.statut === 'VALIDEE' &&
+                            (() => {
+                              const conv = getConventionStatus(res);
+                              if (!conv || !conv.exists) {
+                                return (
+                                  <span className="text-xxs text-slate-400">Sans convention</span>
+                                );
+                              }
+                              if (conv.isAcquitted) {
+                                return (
+                                  <span
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xxs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap"
+                                    title={
+                                      conv.signatureDate
+                                        ? `Acquittée le ${new Date(conv.signatureDate).toLocaleDateString('fr-FR')}`
+                                        : 'Acquittée'
+                                    }
+                                  >
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                                    Convention acquittée
+                                  </span>
+                                );
+                              }
                               return (
                                 <span
-                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xxs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap"
-                                  title={conv.signatureDate ? `Acquittée le ${new Date(conv.signatureDate).toLocaleDateString('fr-FR')}` : 'Acquittée'}
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xxs font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap"
+                                  title="En attente de validation formelle / acquittement par l'usager"
                                 >
-                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                                  Convention acquittée
+                                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                                  En attente d&apos;acquittement
                                 </span>
                               );
-                            }
-                            return (
-                              <span
-                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xxs font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap"
-                                title="En attente de validation formelle / acquittement par l'usager"
-                              >
-                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-                                En attente d&apos;acquittement
-                              </span>
-                            );
-                          })()}
+                            })()}
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
@@ -1771,7 +1915,12 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                 variant="ghost"
                 size="sm"
                 className="text-rose-600 hover:bg-rose-50 cursor-pointer disabled:opacity-50"
-                disabled={isSubmitting || selectedRes.statut === 'REFUSEE' || selectedRes.statut === 'ANNULEE_USAGER' || selectedRes.statut === 'ANNULEE_ADMIN'}
+                disabled={
+                  isSubmitting ||
+                  selectedRes.statut === 'REFUSEE' ||
+                  selectedRes.statut === 'ANNULEE_USAGER' ||
+                  selectedRes.statut === 'ANNULEE_ADMIN'
+                }
                 onClick={() => {
                   setActionError(null);
                   setIsRejectOpen(true);
@@ -1802,7 +1951,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                         handleOpenCreateInvoice();
                       }
                     }}
-                    leftIcon={isCreateInvoiceOpen ? <XCircle className="w-4 h-4" /> : <Receipt className="w-4 h-4" />}
+                    leftIcon={
+                      isCreateInvoiceOpen ? (
+                        <XCircle className="w-4 h-4" />
+                      ) : (
+                        <Receipt className="w-4 h-4" />
+                      )
+                    }
                   >
                     {isCreateInvoiceOpen ? 'Fermer formulaire facture' : 'Émettre une facture'}
                   </Button>
@@ -1813,7 +1968,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                     variant="success"
                     disabled={isSubmitting}
                     onClick={() => handleValidate(selectedRes.id)}
-                    leftIcon={isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+                    leftIcon={
+                      isSubmitting ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <CheckCircle className="w-4 h-4" />
+                      )
+                    }
                   >
                     {isSubmitting ? 'Validation en cours...' : 'Valider & Émettre convention'}
                   </Button>
@@ -1848,7 +2009,8 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                   </button>
                 </div>
                 <p className="text-xxs text-rose-700">
-                  Veuillez spécifier le motif légitime justifiant le refus de cette demande (minimum 5 caractères) :
+                  Veuillez spécifier le motif légitime justifiant le refus de cette demande (minimum
+                  5 caractères) :
                 </p>
                 <textarea
                   value={motifRefus}
@@ -1866,7 +2028,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                     variant="danger"
                     disabled={isSubmitting || motifRefus.trim().length < 5}
                     onClick={handleReject}
-                    leftIcon={isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <XCircle className="w-3.5 h-3.5" />}
+                    leftIcon={
+                      isSubmitting ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <XCircle className="w-3.5 h-3.5" />
+                      )
+                    }
                   >
                     {isSubmitting ? 'Refus en cours...' : 'Confirmer le refus'}
                   </Button>
@@ -1880,7 +2048,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                 <div>
                   <span className="text-xxs font-bold text-slate-400 uppercase">Demandeur</span>
                   <p className="text-sm font-bold text-slate-900 mt-0.5">{applicant.displayName}</p>
-                  <p className="text-xxs text-slate-500">{formatProfileType(applicant.profileType)}</p>
+                  <p className="text-xxs text-slate-500">
+                    {formatProfileType(applicant.profileType)}
+                  </p>
                   {applicant.numeroSiret && (
                     <p className="text-xxs text-slate-500 font-mono mt-0.5">
                       SIRET : {applicant.numeroSiret}
@@ -1901,7 +2071,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                   {applicant.adresseLigne1 && (
                     <div className="flex items-center gap-2">
                       <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span>{applicant.adresseLigne1}, {applicant.codePostal} {applicant.ville}</span>
+                      <span>
+                        {applicant.adresseLigne1}, {applicant.codePostal} {applicant.ville}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -1912,7 +2084,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               <div>
                 <span className="text-slate-400 text-xxs block">Nature d&apos;événement</span>
-                <strong className="text-slate-900 font-bold">{formatEventNature(selectedRes.natureEvenement)}</strong>
+                <strong className="text-slate-900 font-bold">
+                  {formatEventNature(selectedRes.natureEvenement)}
+                </strong>
               </div>
               <div>
                 <span className="text-slate-400 text-xxs block">Intitulé</span>
@@ -1921,7 +2095,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
               <div>
                 <span className="text-slate-400 text-xxs block">Affluence prévue</span>
                 <strong className="text-slate-900 font-bold">
-                  {selectedRes.nombrePersonnesAttendu ? `${selectedRes.nombrePersonnesAttendu} personnes` : 'Non précisé'}
+                  {selectedRes.nombrePersonnesAttendu
+                    ? `${selectedRes.nombrePersonnesAttendu} personnes`
+                    : 'Non précisé'}
                 </strong>
               </div>
             </div>
@@ -1929,13 +2105,17 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
             {/* Motif refus/annulation existant */}
             {selectedRes.motifRefus && (
               <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl">
-                <span className="text-xxs font-bold text-rose-900 uppercase block">Motif du refus notifié</span>
+                <span className="text-xxs font-bold text-rose-900 uppercase block">
+                  Motif du refus notifié
+                </span>
                 <p className="text-xs text-rose-800 mt-0.5">{selectedRes.motifRefus}</p>
               </div>
             )}
             {selectedRes.motifAnnulation && (
               <div className="p-3 bg-slate-100 border border-slate-200 rounded-xl">
-                <span className="text-xxs font-bold text-slate-700 uppercase block">Motif d&apos;annulation</span>
+                <span className="text-xxs font-bold text-slate-700 uppercase block">
+                  Motif d&apos;annulation
+                </span>
                 <p className="text-xs text-slate-600 mt-0.5">{selectedRes.motifAnnulation}</p>
               </div>
             )}
@@ -1960,7 +2140,16 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                         <div className="flex items-center gap-2 text-xxs text-slate-500">
                           <Calendar className="w-3.5 h-3.5 text-slate-400" />
                           <span>
-                            Du {new Date(slot.dateDebut).toLocaleDateString('fr-FR')} {new Date(slot.dateDebut).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} au {new Date(slot.dateFin).toLocaleDateString('fr-FR')} {new Date(slot.dateFin).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                            Du {new Date(slot.dateDebut).toLocaleDateString('fr-FR')}{' '}
+                            {new Date(slot.dateDebut).toLocaleTimeString('fr-FR', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}{' '}
+                            au {new Date(slot.dateFin).toLocaleDateString('fr-FR')}{' '}
+                            {new Date(slot.dateFin).toLocaleTimeString('fr-FR', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
                           </span>
                         </div>
                       </div>
@@ -1990,7 +2179,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                       >
                         <div className="flex items-center gap-2">
                           <Package className="w-4 h-4 text-slate-500" />
-                          <span>{eq.quantite}x {eq.equipmentNom || 'Équipement'}</span>
+                          <span>
+                            {eq.quantite}x {eq.equipmentNom || 'Équipement'}
+                          </span>
                         </div>
                         <span className="text-xxs font-normal text-slate-500">
                           {eq.statutPreparation}
@@ -2007,86 +2198,95 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
             {/* Financial summary */}
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
               <div>
-                <span className="text-xxs text-slate-400 uppercase font-bold block">Total TTC Dossier</span>
+                <span className="text-xxs text-slate-400 uppercase font-bold block">
+                  Total TTC Dossier
+                </span>
                 <span className="text-sm font-extrabold text-slate-900">
                   {getTariffDisplay(selectedRes).label}
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-xxs text-slate-400 uppercase font-bold block">Caution exigée</span>
+                <span className="text-xxs text-slate-400 uppercase font-bold block">
+                  Caution exigée
+                </span>
                 <span className="text-sm font-bold text-slate-800">
-                  {formatCentimesToEuros(selectedRes.cautionTotaleCentimes)} ({selectedRes.statutCaution.toLowerCase()})
+                  {formatCentimesToEuros(selectedRes.cautionTotaleCentimes)} (
+                  {selectedRes.statutCaution.toLowerCase()})
                 </span>
               </div>
             </div>
 
             {/* Convention d'occupation & Acquittement du demandeur */}
-            {selectedRes.statut === 'VALIDEE' && (() => {
-              const convStatus = getConventionStatus(selectedRes);
-              return (
-                <div className="space-y-3 pt-2 border-t border-slate-200">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <FileCheck className="w-4 h-4 text-slate-700" />
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                        Convention d&apos;occupation &amp; Acquittement
-                      </span>
+            {selectedRes.statut === 'VALIDEE' &&
+              (() => {
+                const convStatus = getConventionStatus(selectedRes);
+                return (
+                  <div className="space-y-3 pt-2 border-t border-slate-200">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <FileCheck className="w-4 h-4 text-slate-700" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                          Convention d&apos;occupation &amp; Acquittement
+                        </span>
+                      </div>
+                      {convStatus?.exists && convStatus.doc && (
+                        <a
+                          href={`/api/documents/${convStatus.doc.id}/download`}
+                          download={
+                            convStatus.doc.nom_fichier || `convention-${selectedRes.reference}.pdf`
+                          }
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs self-start sm:self-auto"
+                        >
+                          <Download className="w-3.5 h-3.5 text-slate-500" />
+                          Télécharger la convention PDF
+                        </a>
+                      )}
                     </div>
-                    {convStatus?.exists && convStatus.doc && (
-                      <a
-                        href={`/api/documents/${convStatus.doc.id}/download`}
-                        download={convStatus.doc.nom_fichier || `convention-${selectedRes.reference}.pdf`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs self-start sm:self-auto"
-                      >
-                        <Download className="w-3.5 h-3.5 text-slate-500" />
-                        Télécharger la convention PDF
-                      </a>
+
+                    {convStatus && convStatus.exists ? (
+                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-bold text-slate-900 font-mono">
+                                {convStatus.doc.reference || `CONV-${selectedRes.reference}`}
+                              </span>
+                              {convStatus.isAcquitted ? (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xxs font-semibold text-emerald-800">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                                  Acquittée par le demandeur
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xxs font-semibold text-amber-900">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                                  En attente d&apos;acquittement par le demandeur
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xxs text-slate-500 mt-1">
+                              Document : {convStatus.doc.nom_fichier} (
+                              {Math.round(convStatus.doc.taille_octets / 1024)} Ko)
+                            </p>
+                          </div>
+                          {convStatus.isAcquitted && convStatus.signatureDate && (
+                            <div className="text-left sm:text-right text-xxs text-slate-600">
+                              <span className="text-slate-400 block">Horodatage acquittement</span>
+                              <span className="font-semibold text-slate-800">
+                                {new Date(convStatus.signatureDate).toLocaleString('fr-FR')}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xxs text-slate-500 flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-slate-400 shrink-0" />
+                        <span>Aucun document de convention enregistré pour ce dossier.</span>
+                      </div>
                     )}
                   </div>
-
-                  {convStatus && convStatus.exists ? (
-                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-slate-900 font-mono">
-                              {convStatus.doc.reference || `CONV-${selectedRes.reference}`}
-                            </span>
-                            {convStatus.isAcquitted ? (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xxs font-semibold text-emerald-800">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                                Acquittée par le demandeur
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xxs font-semibold text-amber-900">
-                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-                                En attente d&apos;acquittement par le demandeur
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xxs text-slate-500 mt-1">
-                            Document : {convStatus.doc.nom_fichier} ({Math.round(convStatus.doc.taille_octets / 1024)} Ko)
-                          </p>
-                        </div>
-                        {convStatus.isAcquitted && convStatus.signatureDate && (
-                          <div className="text-left sm:text-right text-xxs text-slate-600">
-                            <span className="text-slate-400 block">Horodatage acquittement</span>
-                            <span className="font-semibold text-slate-800">
-                              {new Date(convStatus.signatureDate).toLocaleString('fr-FR')}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xxs text-slate-500 flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 text-slate-400 shrink-0" />
-                      <span>Aucun document de convention enregistré pour ce dossier.</span>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
+                );
+              })()}
 
             {/* Facturation & Règlements */}
             <div className="space-y-4 pt-2 border-t border-slate-200">
@@ -2113,7 +2313,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                         handleOpenCreateInvoice();
                       }
                     }}
-                    leftIcon={isCreateInvoiceOpen ? <XCircle className="w-3.5 h-3.5" /> : <PlusCircle className="w-3.5 h-3.5" />}
+                    leftIcon={
+                      isCreateInvoiceOpen ? (
+                        <XCircle className="w-3.5 h-3.5" />
+                      ) : (
+                        <PlusCircle className="w-3.5 h-3.5" />
+                      )
+                    }
                   >
                     {isCreateInvoiceOpen ? 'Annuler l’émission' : 'Émettre une facture'}
                   </Button>
@@ -2123,7 +2329,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
               {selectedRes.statut !== 'VALIDEE' && invoices.length === 0 && (
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xxs text-slate-500 flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>La réservation doit être validée pour permettre l’émission d’une facture.</span>
+                  <span>
+                    La réservation doit être validée pour permettre l’émission d’une facture.
+                  </span>
                 </div>
               )}
 
@@ -2224,7 +2432,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                         onClick={() => {
                           const htNum = parseFloat(invoiceHt) || 0;
                           const tva = (Math.round(htNum * 20) / 100).toFixed(2);
-                          const ttc = (Math.round((htNum + parseFloat(tva)) * 100) / 100).toFixed(2);
+                          const ttc = (Math.round((htNum + parseFloat(tva)) * 100) / 100).toFixed(
+                            2,
+                          );
                           setInvoiceTva(tva);
                           setInvoiceTtc(ttc);
                         }}
@@ -2258,7 +2468,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                         variant="primary"
                         disabled={isSubmittingInvoice}
                         onClick={handleCreateInvoice}
-                        leftIcon={isSubmittingInvoice ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Receipt className="w-3.5 h-3.5" />}
+                        leftIcon={
+                          isSubmittingInvoice ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Receipt className="w-3.5 h-3.5" />
+                          )
+                        }
                       >
                         {isSubmittingInvoice ? 'Émission...' : 'Confirmer l’émission'}
                       </Button>
@@ -2271,12 +2487,18 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
               {isInvoicesLoading ? (
                 <div className="p-6 bg-slate-50 rounded-xl border border-slate-200 flex flex-col items-center justify-center space-y-2">
                   <Loader2 className="w-5 h-5 animate-spin text-[var(--theme-primary)]" />
-                  <span className="text-xxs text-slate-500">Chargement des factures et règlements...</span>
+                  <span className="text-xxs text-slate-500">
+                    Chargement des factures et règlements...
+                  </span>
                 </div>
               ) : invoicesError ? (
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xxs flex items-center justify-between">
                   <span>{invoicesError}</span>
-                  <Button size="sm" variant="outline" onClick={() => fetchInvoicesForReservation(selectedRes.id)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => fetchInvoicesForReservation(selectedRes.id)}
+                  >
                     Réessayer
                   </Button>
                 </div>
@@ -2290,8 +2512,11 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                     const validPayments = (inv.payments || []).filter(p => p.statut === 'VALIDE');
                     const totalPaid = validPayments.reduce((sum, p) => sum + p.montant_centimes, 0);
                     const soldeRestant = Math.max(0, inv.montant_ttc_centimes - totalPaid);
-                    const isFullyPaid = inv.statut === 'PAYEE' || (inv.montant_ttc_centimes > 0 && soldeRestant === 0);
-                    const canRegisterPayment = (inv.statut === 'EMISE' || inv.statut === 'EN_RETARD') && soldeRestant > 0;
+                    const isFullyPaid =
+                      inv.statut === 'PAYEE' ||
+                      (inv.montant_ttc_centimes > 0 && soldeRestant === 0);
+                    const canRegisterPayment =
+                      (inv.statut === 'EMISE' || inv.statut === 'EN_RETARD') && soldeRestant > 0;
                     const isPaymentFormOpen = activePaymentInvoiceId === inv.id;
 
                     return (
@@ -2326,7 +2551,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                                 }}
                                 leftIcon={<CreditCard className="w-3.5 h-3.5" />}
                               >
-                                {isPaymentFormOpen ? 'Fermer le règlement' : 'Enregistrer un règlement'}
+                                {isPaymentFormOpen
+                                  ? 'Fermer le règlement'
+                                  : 'Enregistrer un règlement'}
                               </Button>
                             )}
                             {isFullyPaid && (
@@ -2343,19 +2570,24 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                           <div>
                             <span className="text-slate-400 block">Date d&apos;émission</span>
                             <strong className="text-slate-800">
-                              {inv.date_emission ? new Date(inv.date_emission).toLocaleDateString('fr-FR') : '-'}
+                              {inv.date_emission
+                                ? new Date(inv.date_emission).toLocaleDateString('fr-FR')
+                                : '-'}
                             </strong>
                           </div>
                           <div>
                             <span className="text-slate-400 block">Date d&apos;échéance</span>
                             <strong className="text-slate-800">
-                              {inv.date_echeance ? new Date(inv.date_echeance).toLocaleDateString('fr-FR') : '-'}
+                              {inv.date_echeance
+                                ? new Date(inv.date_echeance).toLocaleDateString('fr-FR')
+                                : '-'}
                             </strong>
                           </div>
                           <div>
                             <span className="text-slate-400 block">Montant HT &bull; TVA</span>
                             <span className="text-slate-700 font-medium">
-                              {formatCentimesToEuros(inv.montant_ht_centimes)} + {formatCentimesToEuros(inv.montant_tva_centimes)}
+                              {formatCentimesToEuros(inv.montant_ht_centimes)} +{' '}
+                              {formatCentimesToEuros(inv.montant_tva_centimes)}
                             </span>
                           </div>
                           <div>
@@ -2369,10 +2601,20 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                         {/* Balance display */}
                         <div className="flex items-center justify-between text-xxs px-2 text-slate-600">
                           <span>
-                            Total réglé : <strong className="text-slate-900">{formatCentimesToEuros(totalPaid)}</strong>
+                            Total réglé :{' '}
+                            <strong className="text-slate-900">
+                              {formatCentimesToEuros(totalPaid)}
+                            </strong>
                           </span>
                           <span>
-                            Reste à payer : <strong className={soldeRestant > 0 ? 'text-amber-800 font-bold' : 'text-emerald-700 font-bold'}>
+                            Reste à payer :{' '}
+                            <strong
+                              className={
+                                soldeRestant > 0
+                                  ? 'text-amber-800 font-bold'
+                                  : 'text-emerald-700 font-bold'
+                              }
+                            >
                               {formatCentimesToEuros(soldeRestant)}
                             </strong>
                           </span>
@@ -2406,7 +2648,10 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                                 options={[
                                   { value: 'SOLDE', label: 'Règlement du solde' },
                                   { value: 'ACOMPTE', label: 'Règlement d’un acompte' },
-                                  { value: 'CAUTION_ENCAISSEMENT', label: 'Encaissement de caution' },
+                                  {
+                                    value: 'CAUTION_ENCAISSEMENT',
+                                    label: 'Encaissement de caution',
+                                  },
                                   { value: 'REMBOURSEMENT', label: 'Remboursement' },
                                 ]}
                                 isRequired
@@ -2471,7 +2716,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                                 variant="primary"
                                 disabled={isSubmittingPayment}
                                 onClick={() => handleCreatePayment(inv)}
-                                leftIcon={isSubmittingPayment ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />}
+                                leftIcon={
+                                  isSubmittingPayment ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  ) : (
+                                    <CheckCircle className="w-3.5 h-3.5" />
+                                  )
+                                }
                               >
                                 {isSubmittingPayment ? 'Enregistrement...' : 'Valider le règlement'}
                               </Button>
@@ -2480,7 +2731,7 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                         )}
 
                         {/* Payments history */}
-                        {(inv.payments && inv.payments.length > 0) ? (
+                        {inv.payments && inv.payments.length > 0 ? (
                           <div className="space-y-1.5 pt-2 border-t border-slate-100">
                             <span className="text-xxs font-bold text-slate-500 uppercase tracking-wider block">
                               Règlements reçus ({inv.payments.length})
@@ -2498,9 +2749,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                                     <span>&bull;</span>
                                     <span>{PAYMENT_TYPE_LABELS[p.type] || p.type}</span>
                                     <span>&bull;</span>
-                                    <span className="text-slate-500">{PAYMENT_METHOD_LABELS[p.moyen_paiement] || p.moyen_paiement}</span>
+                                    <span className="text-slate-500">
+                                      {PAYMENT_METHOD_LABELS[p.moyen_paiement] || p.moyen_paiement}
+                                    </span>
                                     {p.reference_transaction && (
-                                      <span className="font-mono text-slate-400">({p.reference_transaction})</span>
+                                      <span className="font-mono text-slate-400">
+                                        ({p.reference_transaction})
+                                      </span>
                                     )}
                                   </div>
                                   <div className="flex items-center gap-2">
@@ -2560,7 +2815,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                                     )
                                   }
                                 >
-                                  {syncingChorusInvoiceId === inv.id ? 'Vérification...' : 'Actualiser statut'}
+                                  {syncingChorusInvoiceId === inv.id
+                                    ? 'Vérification...'
+                                    : 'Actualiser statut'}
                                 </Button>
                               )}
 
@@ -2568,7 +2825,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                               {inv.statut !== 'ANNULEE' && (
                                 <Button
                                   size="sm"
-                                  variant={inv.chorus_pro_statut === 'REJETEE' ? 'primary' : 'outline'}
+                                  variant={
+                                    inv.chorus_pro_statut === 'REJETEE' ? 'primary' : 'outline'
+                                  }
                                   disabled={transmittingChorusInvoiceId === inv.id}
                                   onClick={() => handleTransmitToChorus(inv.id)}
                                   className="text-xxs h-7 px-2.5"
@@ -2583,10 +2842,10 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                                   {transmittingChorusInvoiceId === inv.id
                                     ? 'Transmission...'
                                     : inv.chorus_pro_statut === 'REJETEE'
-                                    ? 'Corriger et retransmettre'
-                                    : inv.chorus_pro_statut
-                                    ? 'Retransmettre'
-                                    : 'Transmettre à Chorus Pro'}
+                                      ? 'Corriger et retransmettre'
+                                      : inv.chorus_pro_statut
+                                        ? 'Retransmettre'
+                                        : 'Transmettre à Chorus Pro'}
                                 </Button>
                               )}
                             </div>
@@ -2597,12 +2856,18 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                             <div className="flex items-center gap-3 text-xxs text-slate-500 flex-wrap">
                               {inv.chorus_pro_identifiant && (
                                 <span>
-                                  ID Chorus : <strong className="font-mono text-slate-800">{inv.chorus_pro_identifiant}</strong>
+                                  ID Chorus :{' '}
+                                  <strong className="font-mono text-slate-800">
+                                    {inv.chorus_pro_identifiant}
+                                  </strong>
                                 </span>
                               )}
                               {inv.chorus_pro_depot_at && (
                                 <span>
-                                  Déposée le : <strong className="text-slate-800">{new Date(inv.chorus_pro_depot_at).toLocaleString('fr-FR')}</strong>
+                                  Déposée le :{' '}
+                                  <strong className="text-slate-800">
+                                    {new Date(inv.chorus_pro_depot_at).toLocaleString('fr-FR')}
+                                  </strong>
                                 </span>
                               )}
                             </div>
@@ -2639,7 +2904,7 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                   </span>
                 </div>
 
-                {(selectedRes.statut === 'VALIDEE' || selectedRes.statut === 'TERMINEE') && (
+                {(selectedRes.statut === 'VALIDEE' || selectedRes.statut === 'TERMINEE') &&
                   (() => {
                     const hasEntree = etatsDesLieux.some(e => e.type === 'ENTREE');
                     const hasSortie = etatsDesLieux.some(e => e.type === 'SORTIE');
@@ -2666,21 +2931,33 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                             handleOpenCreateEtat();
                           }
                         }}
-                        leftIcon={isCreateEtatOpen ? <XCircle className="w-3.5 h-3.5" /> : <PlusCircle className="w-3.5 h-3.5" />}
+                        leftIcon={
+                          isCreateEtatOpen ? (
+                            <XCircle className="w-3.5 h-3.5" />
+                          ) : (
+                            <PlusCircle className="w-3.5 h-3.5" />
+                          )
+                        }
                       >
-                        {isCreateEtatOpen ? "Annuler l'état des lieux" : 'Réaliser un état des lieux'}
+                        {isCreateEtatOpen
+                          ? "Annuler l'état des lieux"
+                          : 'Réaliser un état des lieux'}
                       </Button>
                     );
-                  })()
-                )}
+                  })()}
               </div>
 
-              {selectedRes.statut !== 'VALIDEE' && selectedRes.statut !== 'TERMINEE' && etatsDesLieux.length === 0 && (
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xxs text-slate-500 flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>La réservation doit être validée ou terminée pour permettre la réalisation d’un état des lieux.</span>
-                </div>
-              )}
+              {selectedRes.statut !== 'VALIDEE' &&
+                selectedRes.statut !== 'TERMINEE' &&
+                etatsDesLieux.length === 0 && (
+                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xxs text-slate-500 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span>
+                      La réservation doit être validée ou terminée pour permettre la réalisation
+                      d’un état des lieux.
+                    </span>
+                  </div>
+                )}
 
               {/* Formulaire de création d'un état des lieux */}
               {isCreateEtatOpen && (
@@ -2885,7 +3162,9 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                       </label>
                       {selectedPhotos.length > 0 && (
                         <span className="text-xxs text-slate-500">
-                          {selectedPhotos.length} photo{selectedPhotos.length > 1 ? 's' : ''} prête{selectedPhotos.length > 1 ? 's' : ''} à être téléversée{selectedPhotos.length > 1 ? 's' : ''}
+                          {selectedPhotos.length} photo{selectedPhotos.length > 1 ? 's' : ''} prête
+                          {selectedPhotos.length > 1 ? 's' : ''} à être téléversée
+                          {selectedPhotos.length > 1 ? 's' : ''}
                         </span>
                       )}
                     </div>
@@ -2899,7 +3178,10 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                           >
                             <div className="flex items-center gap-2 truncate pr-2">
                               <ImageIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                              <span className="font-medium text-slate-800 truncate" title={file.name}>
+                              <span
+                                className="font-medium text-slate-800 truncate"
+                                title={file.name}
+                              >
                                 {file.name}
                               </span>
                               <span className="text-slate-400 shrink-0 font-mono">
@@ -2942,7 +3224,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                       variant="primary"
                       disabled={isSubmittingEtat}
                       onClick={handleCreateEtatDesLieux}
-                      leftIcon={isSubmittingEtat ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ClipboardCheck className="w-3.5 h-3.5" />}
+                      leftIcon={
+                        isSubmittingEtat ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <ClipboardCheck className="w-3.5 h-3.5" />
+                        )
+                      }
                     >
                       {isSubmittingEtat ? 'Enregistrement...' : "Valider l'état des lieux"}
                     </Button>
@@ -2988,9 +3276,13 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                                   : 'bg-indigo-50 text-indigo-800 border border-indigo-200'
                               }`}
                             >
-                              {edl.type === 'ENTREE' ? "État des lieux d'entrée" : 'État des lieux de sortie'}
+                              {edl.type === 'ENTREE'
+                                ? "État des lieux d'entrée"
+                                : 'État des lieux de sortie'}
                             </span>
-                            <span className={`px-2 py-0.5 rounded text-xxs font-semibold border ${etatConfig.badgeClass}`}>
+                            <span
+                              className={`px-2 py-0.5 rounded text-xxs font-semibold border ${etatConfig.badgeClass}`}
+                            >
                               {etatConfig.label}
                             </span>
                           </div>
@@ -2998,7 +3290,8 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
                           <div className="text-xxs text-slate-500 flex items-center gap-2">
                             <Calendar className="w-3.5 h-3.5 text-slate-400" />
                             <span>
-                              Réalisé le {new Date(edl.date_realisation).toLocaleDateString('fr-FR')} à{' '}
+                              Réalisé le{' '}
+                              {new Date(edl.date_realisation).toLocaleDateString('fr-FR')} à{' '}
                               {new Date(edl.date_realisation).toLocaleTimeString('fr-FR', {
                                 hour: '2-digit',
                                 minute: '2-digit',
@@ -3009,13 +3302,19 @@ function ReservationsManagementContent({ rawStatusParam }: { rawStatusParam: str
 
                         {edl.agent && (
                           <p className="text-xxs text-slate-500">
-                            Agent assermenté : <strong className="text-slate-800">{edl.agent.prenom} {edl.agent.nom}</strong> ({edl.agent.email})
+                            Agent assermenté :{' '}
+                            <strong className="text-slate-800">
+                              {edl.agent.prenom} {edl.agent.nom}
+                            </strong>{' '}
+                            ({edl.agent.email})
                           </p>
                         )}
 
                         {edl.commentaires && (
                           <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 text-xxs text-slate-700">
-                            <span className="font-semibold text-slate-900 block mb-0.5">Commentaires de l&apos;agent :</span>
+                            <span className="font-semibold text-slate-900 block mb-0.5">
+                              Commentaires de l&apos;agent :
+                            </span>
                             <p className="whitespace-pre-wrap">{edl.commentaires}</p>
                           </div>
                         )}
@@ -3104,12 +3403,7 @@ function ReservationsManagementContentWrapper() {
     searchParams.get('filtre') ||
     searchParams.get('filter');
 
-  return (
-    <ReservationsManagementContent
-      key={rawParam ?? 'default'}
-      rawStatusParam={rawParam}
-    />
-  );
+  return <ReservationsManagementContent key={rawParam ?? 'default'} rawStatusParam={rawParam} />;
 }
 
 export default function ReservationsManagementPage() {
@@ -3125,5 +3419,3 @@ export default function ReservationsManagementPage() {
     </Suspense>
   );
 }
-
-

@@ -56,7 +56,7 @@ class FakePisteChorusClient implements IPisteChorusClient {
 
   async soumettreFacture(
     params: ChorusProSoumettreParams,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProSoumettreResponse> {
     this.soumettreCalls.push(params);
     return this.nextSoumettreResponse;
@@ -64,7 +64,7 @@ class FakePisteChorusClient implements IPisteChorusClient {
 
   async consulterFacture(
     identifiantFactureCPP: string | number,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProConsulterResponse> {
     return {
       codeRetour: 0,
@@ -156,18 +156,48 @@ describe('Chorus Pro & Factur-X Unit Tests', () => {
   it('1. Génère un document XML Factur-X / CII conforme à la norme EN 16931', () => {
     const xml = generateFacturxXml(sampleFacturxData);
 
-    assert.ok(xml.includes('<?xml version="1.0" encoding="UTF-8"?>'), 'Doit contenir la déclaration XML');
-    assert.ok(xml.includes('rsm:CrossIndustryInvoice'), 'Doit utiliser la racine CrossIndustryInvoice CII');
-    assert.ok(xml.includes('urn:cen.eu:en16931:2017'), 'Doit déclarer la conformité à la norme européenne EN 16931');
-    assert.ok(xml.includes('<ram:ID>FAC-2026-000042</ram:ID>'), 'Doit reporter la référence exacte de facture');
-    assert.ok(xml.includes('<ram:TypeCode>380</ram:TypeCode>'), 'Le code document doit être 380 pour une facture commerciale');
+    assert.ok(
+      xml.includes('<?xml version="1.0" encoding="UTF-8"?>'),
+      'Doit contenir la déclaration XML',
+    );
+    assert.ok(
+      xml.includes('rsm:CrossIndustryInvoice'),
+      'Doit utiliser la racine CrossIndustryInvoice CII',
+    );
+    assert.ok(
+      xml.includes('urn:cen.eu:en16931:2017'),
+      'Doit déclarer la conformité à la norme européenne EN 16931',
+    );
+    assert.ok(
+      xml.includes('<ram:ID>FAC-2026-000042</ram:ID>'),
+      'Doit reporter la référence exacte de facture',
+    );
+    assert.ok(
+      xml.includes('<ram:TypeCode>380</ram:TypeCode>'),
+      'Le code document doit être 380 pour une facture commerciale',
+    );
     assert.ok(xml.includes('21380193100018'), 'Le SIRET émetteur doit être inclus');
     assert.ok(xml.includes('12345678900012'), 'Le SIRET destinataire doit être inclus');
-    assert.ok(xml.includes('<ram:ChargeAmount>100.00</ram:ChargeAmount>'), 'Le montant HT unitaire doit être 100.00 €');
-    assert.ok(xml.includes('<ram:LineTotalAmount>100.00</ram:LineTotalAmount>'), 'Le montant HT total doit être 100.00 €');
-    assert.ok(xml.includes('<ram:TaxTotalAmount currencyID="EUR">20.00</ram:TaxTotalAmount>'), 'La TVA totale doit être 20.00 €');
-    assert.ok(xml.includes('<ram:GrandTotalAmount>120.00</ram:GrandTotalAmount>'), 'Le TTC total doit être 120.00 €');
-    assert.ok(xml.includes('<ram:DuePayableAmount>120.00</ram:DuePayableAmount>'), 'Le montant net à payer doit être 120.00 €');
+    assert.ok(
+      xml.includes('<ram:ChargeAmount>100.00</ram:ChargeAmount>'),
+      'Le montant HT unitaire doit être 100.00 €',
+    );
+    assert.ok(
+      xml.includes('<ram:LineTotalAmount>100.00</ram:LineTotalAmount>'),
+      'Le montant HT total doit être 100.00 €',
+    );
+    assert.ok(
+      xml.includes('<ram:TaxTotalAmount currencyID="EUR">20.00</ram:TaxTotalAmount>'),
+      'La TVA totale doit être 20.00 €',
+    );
+    assert.ok(
+      xml.includes('<ram:GrandTotalAmount>120.00</ram:GrandTotalAmount>'),
+      'Le TTC total doit être 120.00 €',
+    );
+    assert.ok(
+      xml.includes('<ram:DuePayableAmount>120.00</ram:DuePayableAmount>'),
+      'Le montant net à payer doit être 120.00 €',
+    );
   });
 
   it('2. Génère le TypeCode 381 pour une facture de type AVOIR', () => {
@@ -177,7 +207,10 @@ describe('Chorus Pro & Factur-X Unit Tests', () => {
       reference: 'AVR-2026-000001',
     });
 
-    assert.ok(xml.includes('<ram:TypeCode>381</ram:TypeCode>'), 'Le code document doit être 381 pour un avoir');
+    assert.ok(
+      xml.includes('<ram:TypeCode>381</ram:TypeCode>'),
+      'Le code document doit être 381 pour un avoir',
+    );
     assert.ok(xml.includes('<ram:ID>AVR-2026-000001</ram:ID>'));
   });
 
@@ -191,7 +224,10 @@ describe('Chorus Pro & Factur-X Unit Tests', () => {
       },
     });
 
-    assert.ok(xml.includes('Dupont &amp; Frères &lt;Cie&gt; &quot;Spéciale&quot;'), 'Les balises doivent être échappées');
+    assert.ok(
+      xml.includes('Dupont &amp; Frères &lt;Cie&gt; &quot;Spéciale&quot;'),
+      'Les balises doivent être échappées',
+    );
     assert.ok(!xml.includes('<Cie>'), 'Aucune balise brute malveillante ne doit subsister');
   });
 
@@ -209,7 +245,7 @@ describe('Chorus Pro & Factur-X Unit Tests', () => {
     const service = new ChorusProService(
       {} as IChorusProRepository,
       new FakePisteChorusClient(),
-      mockInvoicesRepo as IInvoicesRepository
+      mockInvoicesRepo as IInvoicesRepository,
     );
 
     (service as any).getActiveChorusProConfig = async () => ({
@@ -234,7 +270,7 @@ describe('Chorus Pro & Factur-X Unit Tests', () => {
         assert.strictEqual(err.statusCode, 400);
         assert.ok(err.message.includes('ANNULEE'));
         return true;
-      }
+      },
     );
   });
 
@@ -285,7 +321,7 @@ describe('Chorus Pro & Factur-X Unit Tests', () => {
               access_token: 'valid_bearer_token_123',
               expires_in: 3600,
             }),
-            { status: 200, headers: { 'Content-Type': 'application/json' } }
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
           );
         }
 
@@ -298,7 +334,7 @@ describe('Chorus Pro & Factur-X Unit Tests', () => {
               identifiantFactureCPP: 99887766,
               numeroFacture: 'FAC-2026-TEST',
             }),
-            { status: 200, headers: { 'Content-Type': 'application/json' } }
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
           );
         }
 
@@ -309,7 +345,7 @@ describe('Chorus Pro & Factur-X Unit Tests', () => {
               codeRetour: 5001,
               libelle: 'Service indisponible momentanément',
             }),
-            { status: 500, headers: { 'Content-Type': 'application/json' } }
+            { status: 500, headers: { 'Content-Type': 'application/json' } },
           );
         }
 
@@ -329,9 +365,14 @@ describe('Chorus Pro & Factur-X Unit Tests', () => {
           references: { deviseFacture: 'EUR', typeFacture: 'FACTURE', typeTva: 'TVA_SUR_DEBIT' },
           lignePoste: [],
           ligneTva: [],
-          montantTotal: { montantHtTotal: 100, montantTVA: 20, montantTtcTotal: 120, montantAPayer: 120 },
+          montantTotal: {
+            montantHtTotal: 100,
+            montantTVA: 20,
+            montantTtcTotal: 120,
+            montantAPayer: 120,
+          },
         },
-        dummyConfig
+        dummyConfig,
       );
 
       assert.strictEqual(soumissionRes.codeRetour, 0);
@@ -346,8 +387,13 @@ describe('Chorus Pro & Factur-X Unit Tests', () => {
       assert.ok(recordedRequests[0].body.includes('client_id=piste-client-id-test'));
 
       // Requête 2 : Soumission Facture
-      assert.ok(recordedRequests[1].url.includes('sandbox-api.piste.gouv.fr/cpro/factures/v1/soumettre'));
-      assert.strictEqual(recordedRequests[1].headers.get('authorization'), 'Bearer valid_bearer_token_123');
+      assert.ok(
+        recordedRequests[1].url.includes('sandbox-api.piste.gouv.fr/cpro/factures/v1/soumettre'),
+      );
+      assert.strictEqual(
+        recordedRequests[1].headers.get('authorization'),
+        'Bearer valid_bearer_token_123',
+      );
       assert.strictEqual(recordedRequests[1].headers.get('cpro-account'), expectedCproAccount);
       assert.ok(recordedRequests[1].body.includes('"idUtilisateurCourant":4455'));
       assert.ok(recordedRequests[1].body.includes('"idFournisseur":849757'));
@@ -366,7 +412,7 @@ describe('Chorus Pro & Factur-X Unit Tests', () => {
     const service = new ChorusProService(
       {} as IChorusProRepository,
       fakeClient,
-      {} as IInvoicesRepository
+      {} as IInvoicesRepository,
     );
 
     const dummyConfig: ChorusProConfig = {

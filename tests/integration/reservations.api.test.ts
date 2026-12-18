@@ -78,7 +78,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF')
        RETURNING id;`,
-      [gestEmail, USER_ROLES.GESTIONNAIRE]
+      [gestEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -94,7 +94,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF')
        RETURNING id;`,
-      [citoyen1Email, USER_ROLES.CITOYEN]
+      [citoyen1Email, USER_ROLES.CITOYEN],
     );
     citoyen1UserId = cit1Res.rows[0].id;
     createdUserIds.push(citoyen1UserId);
@@ -110,7 +110,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
          user_id, profile_type, nom, prenom, telephone,
          adresse_ligne1, code_postal, ville, justificatif_domicile_valide
        ) VALUES ($1, 'PARTICULIER_RESIDENT', 'Martin', 'Claire', '0601020304', '15 rue des Lilas', '38080', 'L''Isle-d''Abeau', TRUE);`,
-      [citoyen1UserId]
+      [citoyen1UserId],
     );
 
     // 3. Utilisateur Citoyen 2 (profil complet)
@@ -118,7 +118,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF')
        RETURNING id;`,
-      [citoyen2Email, USER_ROLES.CITOYEN]
+      [citoyen2Email, USER_ROLES.CITOYEN],
     );
     citoyen2UserId = cit2Res.rows[0].id;
     createdUserIds.push(citoyen2UserId);
@@ -134,7 +134,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
          user_id, profile_type, nom, prenom, telephone,
          adresse_ligne1, code_postal, ville, justificatif_domicile_valide
        ) VALUES ($1, 'PARTICULIER_RESIDENT', 'Dubois', 'Thomas', '0605060708', '20 avenue de la Gare', '38080', 'L''Isle-d''Abeau', TRUE);`,
-      [citoyen2UserId]
+      [citoyen2UserId],
     );
 
     // 4. Utilisateur Citoyen Incomplet (SANS profil dans user_profiles)
@@ -142,7 +142,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF')
        RETURNING id;`,
-      [citoyenIncompletEmail, USER_ROLES.CITOYEN]
+      [citoyenIncompletEmail, USER_ROLES.CITOYEN],
     );
     citoyenIncompletUserId = incRes.rows[0].id;
     createdUserIds.push(citoyenIncompletUserId);
@@ -160,7 +160,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
         capacite_debout, capacite_assise, surface_m2, actif
        ) VALUES ($1, $2, 'Salle pour tests réservations', 'Place de la Mairie', '38080', 'L''Isle-d''Abeau', 150, 100, 180, TRUE)
        RETURNING id;`,
-      [`ROOM_RES_${testRunId}`, `Salle Polyvalente ${testRunId}`]
+      [`ROOM_RES_${testRunId}`, `Salle Polyvalente ${testRunId}`],
     );
     testRoomId = roomRes.rows[0].id;
     createdRoomIds.push(testRoomId);
@@ -173,7 +173,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
         date_effet, actif
        ) VALUES ($1, 'PARTICULIER_RESIDENT', 'JOURNEE', 20000, 20.0, 24000, 80000, '2026-01-01', TRUE)
        RETURNING id;`,
-      [testRoomId]
+      [testRoomId],
     );
     testRoomTariffId = rTariffRes.rows[0].id;
     createdRoomTariffIds.push(testRoomTariffId);
@@ -184,7 +184,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
         code, nom, description, categorie, quantite_stock, caution_unitaire_centimes, actif
        ) VALUES ($1, $2, 'Matériel de projection', 'AUDIOVISUEL', 5, 15000, TRUE)
        RETURNING id;`,
-      [`EQ_RES_${testRunId}`, `Vidéoprojecteur HD ${testRunId}`]
+      [`EQ_RES_${testRunId}`, `Vidéoprojecteur HD ${testRunId}`],
     );
     testEquipmentId = equipRes.rows[0].id;
     createdEquipmentIds.push(testEquipmentId);
@@ -197,7 +197,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
         date_effet, actif
        ) VALUES ($1, 'PARTICULIER_RESIDENT', 'UNITE_JOUR', 3000, 20.0, 3600, 15000, '2026-01-01', TRUE)
        RETURNING id;`,
-      [testEquipmentId]
+      [testEquipmentId],
     );
     testEquipmentTariffId = eqTariffRes.rows[0].id;
     createdEquipmentTariffIds.push(testEquipmentTariffId);
@@ -223,18 +223,30 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       ]);
     }
     if (createdRoomIds.length > 0) {
-      await query(`DELETE FROM reservation_rooms WHERE room_id = ANY($1::uuid[]);`, [createdRoomIds]);
+      await query(`DELETE FROM reservation_rooms WHERE room_id = ANY($1::uuid[]);`, [
+        createdRoomIds,
+      ]);
       await query(`DELETE FROM rooms WHERE id = ANY($1::uuid[]);`, [createdRoomIds]);
     }
     if (createdEquipmentIds.length > 0) {
-      await query(`DELETE FROM reservation_equipments WHERE equipment_id = ANY($1::uuid[]);`, [createdEquipmentIds]);
+      await query(`DELETE FROM reservation_equipments WHERE equipment_id = ANY($1::uuid[]);`, [
+        createdEquipmentIds,
+      ]);
       await query(`DELETE FROM equipment WHERE id = ANY($1::uuid[]);`, [createdEquipmentIds]);
     }
     if (createdUserIds.length > 0) {
-      await query(`DELETE FROM reservation_equipments WHERE reservation_id IN (SELECT id FROM reservations WHERE user_id = ANY($1::uuid[]));`, [createdUserIds]);
-      await query(`DELETE FROM reservation_rooms WHERE reservation_id IN (SELECT id FROM reservations WHERE user_id = ANY($1::uuid[]));`, [createdUserIds]);
+      await query(
+        `DELETE FROM reservation_equipments WHERE reservation_id IN (SELECT id FROM reservations WHERE user_id = ANY($1::uuid[]));`,
+        [createdUserIds],
+      );
+      await query(
+        `DELETE FROM reservation_rooms WHERE reservation_id IN (SELECT id FROM reservations WHERE user_id = ANY($1::uuid[]));`,
+        [createdUserIds],
+      );
       await query(`DELETE FROM reservations WHERE user_id = ANY($1::uuid[]);`, [createdUserIds]);
-      await query(`DELETE FROM reservation_series WHERE user_id = ANY($1::uuid[]);`, [createdUserIds]);
+      await query(`DELETE FROM reservation_series WHERE user_id = ANY($1::uuid[]);`, [
+        createdUserIds,
+      ]);
       await query(`DELETE FROM user_profiles WHERE user_id = ANY($1::uuid[]);`, [createdUserIds]);
       await query(`DELETE FROM users WHERE id = ANY($1::uuid[]);`, [createdUserIds]);
     }
@@ -290,7 +302,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.strictEqual(json.success, false);
       assert.ok(
         json.error.message.includes('incomplet') || json.error.message.includes('compléter'),
-        `Message attendu sur profil incomplet, obtenu : ${json.error.message}`
+        `Message attendu sur profil incomplet, obtenu : ${json.error.message}`,
       );
     });
 
@@ -356,7 +368,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
           montant_total_ht_centimes, montant_total_ttc_centimes, caution_totale_centimes
          ) VALUES ($1, $2, 'Événement Officiel Déjà Validé', 'REUNION', 'VALIDEE', 10000, 12000, 50000)
          RETURNING id;`,
-        [`RES-CONF-${testRunId}`, gestionnaireUserId]
+        [`RES-CONF-${testRunId}`, gestionnaireUserId],
       );
       createdReservationIds.push(confirmedRes.rows[0].id);
 
@@ -364,7 +376,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
         `INSERT INTO reservation_rooms (
           reservation_id, room_id, date_debut, date_fin, statut_creneau, prix_ttc_centimes
          ) VALUES ($1, $2, '2026-12-01 10:00:00+00', '2026-12-01 18:00:00+00', 'CONFIRME', 12000);`,
-        [confirmedRes.rows[0].id, testRoomId]
+        [confirmedRes.rows[0].id, testRoomId],
       );
 
       // 2. On tente de créer une nouvelle réservation chevauchant ce créneau confirmé (ex: 14:00 à 20:00)
@@ -391,14 +403,14 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.strictEqual(
         res.status,
         409,
-        `Statut attendu 409 pour chevauchement, obtenu : ${res.status}`
+        `Statut attendu 409 pour chevauchement, obtenu : ${res.status}`,
       );
 
       const json = await res.json();
       assert.strictEqual(json.success, false);
       assert.ok(
         json.error.message.includes('déjà réservé') || json.error.message.includes('créneau'),
-        `Message d'erreur attendu sur conflit de créneau, obtenu : ${json.error.message}`
+        `Message d'erreur attendu sur conflit de créneau, obtenu : ${json.error.message}`,
       );
     });
   });
@@ -474,7 +486,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
         assert.strictEqual(
           item.user_id,
           citoyen1UserId,
-          `La réservation ${item.id} n'appartient pas à Citoyen 1`
+          `La réservation ${item.id} n'appartient pas à Citoyen 1`,
         );
       }
 
@@ -482,7 +494,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.strictEqual(
         hasCitoyen2Res,
         false,
-        "Citoyen 1 ne doit pas voir la réservation de Citoyen 2"
+        'Citoyen 1 ne doit pas voir la réservation de Citoyen 2',
       );
     });
 
@@ -501,8 +513,16 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       const hasCitoyen1 = json.data.some((item: any) => item.id === citoyen1ResId);
       const hasCitoyen2 = json.data.some((item: any) => item.id === citoyen2ResId);
 
-      assert.strictEqual(hasCitoyen1, true, 'Le gestionnaire doit voir la réservation de Citoyen 1');
-      assert.strictEqual(hasCitoyen2, true, 'Le gestionnaire doit voir la réservation de Citoyen 2');
+      assert.strictEqual(
+        hasCitoyen1,
+        true,
+        'Le gestionnaire doit voir la réservation de Citoyen 1',
+      );
+      assert.strictEqual(
+        hasCitoyen2,
+        true,
+        'Le gestionnaire doit voir la réservation de Citoyen 2',
+      );
     });
 
     it('GET /api/reservations/:id : le citoyen accède à sa propre réservation (200 OK)', async () => {
@@ -532,14 +552,14 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.strictEqual(
         res.status,
         403,
-        `Statut attendu 403 pour accès non autorisé, obtenu : ${res.status}`
+        `Statut attendu 403 pour accès non autorisé, obtenu : ${res.status}`,
       );
 
       const json = await res.json();
       assert.strictEqual(json.success, false);
       assert.ok(
         json.error.message.includes('autorisé') || json.error.message.includes('interdit'),
-        `Message d'erreur attendu sur interdiction, obtenu : ${json.error.message}`
+        `Message d'erreur attendu sur interdiction, obtenu : ${json.error.message}`,
       );
     });
 
@@ -589,8 +609,8 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
                 },
               ],
             }),
-          })
-        )
+          }),
+        ),
       );
 
       const responses = await Promise.all(createRequests);
@@ -607,14 +627,20 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
       // Unicité absolue
       const uniqueRefs = new Set(references);
-      assert.strictEqual(uniqueRefs.size, references.length, 'Toutes les références doivent être uniques');
+      assert.strictEqual(
+        uniqueRefs.size,
+        references.length,
+        'Toutes les références doivent être uniques',
+      );
 
       // Extraction des numéros de séquence (triés car Promise.all peut résoudre hors ordre) et vérification de la stricte croissance
-      const sequenceNumbers = references.map(ref => parseInt(ref.split('-')[2], 10)).sort((a, b) => a - b);
+      const sequenceNumbers = references
+        .map(ref => parseInt(ref.split('-')[2], 10))
+        .sort((a, b) => a - b);
       for (let i = 1; i < sequenceNumbers.length; i++) {
         assert.ok(
           sequenceNumbers[i] > sequenceNumbers[i - 1],
-          `Les numéros de séquence doivent être strictement croissants: ${sequenceNumbers[i - 1]} -> ${sequenceNumbers[i]}`
+          `Les numéros de séquence doivent être strictement croissants: ${sequenceNumbers[i - 1]} -> ${sequenceNumbers[i]}`,
         );
       }
     });
@@ -706,7 +732,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
       it('rejette sans authentification (401 Unauthorized)', async () => {
         const req = new NextRequest(
           `http://localhost:3000/api/reservations/${reservationToValidateId}/valider`,
-          { method: 'PATCH' }
+          { method: 'PATCH' },
         );
         const res = await patchValiderRoute(req, {
           params: Promise.resolve({ id: reservationToValidateId }),
@@ -720,7 +746,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
           {
             method: 'PATCH',
             headers: { authorization: `Bearer ${citoyen1Token}` },
-          }
+          },
         );
         const res = await patchValiderRoute(req, {
           params: Promise.resolve({ id: reservationToValidateId }),
@@ -734,7 +760,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
           {
             method: 'PATCH',
             headers: { authorization: `Bearer ${gestionnaireToken}` },
-          }
+          },
         );
         const res = await patchValiderRoute(req, {
           params: Promise.resolve({ id: reservationToValidateId }),
@@ -755,7 +781,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
           {
             method: 'PATCH',
             headers: { authorization: `Bearer ${gestionnaireToken}` },
-          }
+          },
         );
         const res = await patchValiderRoute(req, {
           params: Promise.resolve({ id: reservationToValidateId }),
@@ -773,7 +799,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
           {
             method: 'PATCH',
             headers: { authorization: `Bearer ${gestionnaireToken}` },
-          }
+          },
         );
         const res = await patchValiderRoute(req, {
           params: Promise.resolve({ id: overlappingPendingResId }),
@@ -781,14 +807,14 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
         assert.strictEqual(
           res.status,
           409,
-          `Statut attendu 409 pour conflit de créneau confirmé, obtenu: ${res.status}`
+          `Statut attendu 409 pour conflit de créneau confirmé, obtenu: ${res.status}`,
         );
 
         const json = await res.json();
         assert.strictEqual(json.success, false);
         assert.ok(
           json.error.message.includes('conflit') || json.error.message.includes('chevauche'),
-          `Message d'erreur attendu sur conflit de créneau, obtenu: ${json.error.message}`
+          `Message d'erreur attendu sur conflit de créneau, obtenu: ${json.error.message}`,
         );
       });
     });
@@ -801,7 +827,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
             method: 'PATCH',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ motifRefus: 'Refus' }),
-          }
+          },
         );
         const res = await patchRefuserRoute(req, {
           params: Promise.resolve({ id: reservationToRefuseId }),
@@ -819,7 +845,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
               authorization: `Bearer ${citoyen1Token}`,
             },
             body: JSON.stringify({ motifRefus: 'Refus' }),
-          }
+          },
         );
         const res = await patchRefuserRoute(req, {
           params: Promise.resolve({ id: reservationToRefuseId }),
@@ -837,14 +863,14 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
               authorization: `Bearer ${gestionnaireToken}`,
             },
             body: JSON.stringify({}),
-          }
+          },
         );
         const resWithoutMotif = await patchRefuserRoute(reqWithoutMotif, {
           params: Promise.resolve({ id: reservationToRefuseId }),
         });
         assert.ok(
           resWithoutMotif.status === 400 || resWithoutMotif.status === 422,
-          `Statut attendu 400 ou 422, obtenu: ${resWithoutMotif.status}`
+          `Statut attendu 400 ou 422, obtenu: ${resWithoutMotif.status}`,
         );
 
         const reqEmptyMotif = new NextRequest(
@@ -856,19 +882,20 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
               authorization: `Bearer ${gestionnaireToken}`,
             },
             body: JSON.stringify({ motifRefus: '   ' }),
-          }
+          },
         );
         const resEmptyMotif = await patchRefuserRoute(reqEmptyMotif, {
           params: Promise.resolve({ id: reservationToRefuseId }),
         });
         assert.ok(
           resEmptyMotif.status === 400 || resEmptyMotif.status === 422,
-          `Statut attendu 400 ou 422, obtenu: ${resEmptyMotif.status}`
+          `Statut attendu 400 ou 422, obtenu: ${resEmptyMotif.status}`,
         );
       });
 
       it('refuse avec succès la réservation avec motif (200 OK, statut REFUSEE, créneau ANNULE)', async () => {
-        const motif = 'La capacité de sécurité de la salle ne permet pas d’accueillir cet événement.';
+        const motif =
+          'La capacité de sécurité de la salle ne permet pas d’accueillir cet événement.';
         const req = new NextRequest(
           `http://localhost:3000/api/reservations/${reservationToRefuseId}/refuser`,
           {
@@ -878,7 +905,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
               authorization: `Bearer ${gestionnaireToken}`,
             },
             body: JSON.stringify({ motifRefus: motif }),
-          }
+          },
         );
         const res = await patchRefuserRoute(req, {
           params: Promise.resolve({ id: reservationToRefuseId }),
@@ -904,7 +931,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
               authorization: `Bearer ${gestionnaireToken}`,
             },
             body: JSON.stringify({ motifRefus: 'Autre motif' }),
-          }
+          },
         );
         const res = await patchRefuserRoute(req, {
           params: Promise.resolve({ id: reservationToRefuseId }),
@@ -1008,7 +1035,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
           headers: {
             authorization: `Bearer ${gestionnaireToken}`,
           },
-        }
+        },
       );
       await patchValiderRoute(reqVal2, {
         params: Promise.resolve({ id: resValideeCitoyen1Id }),
@@ -1048,7 +1075,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
             authorization: `Bearer ${gestionnaireToken}`,
           },
           body: JSON.stringify({ motifRefus: 'Salle non adaptée à cette festivité' }),
-        }
+        },
       );
       await patchRefuserRoute(reqRefAction, {
         params: Promise.resolve({ id: resRefuseeCitoyen1Id }),
@@ -1061,7 +1088,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
           `http://localhost:3000/api/reservations/${resEnAttenteCitoyen1Id}/annuler`,
           {
             method: 'PATCH',
-          }
+          },
         );
         const res = await patchAnnulerRoute(req, {
           params: Promise.resolve({ id: resEnAttenteCitoyen1Id }),
@@ -1081,7 +1108,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
               authorization: `Bearer ${citoyen2Token}`,
             },
             body: JSON.stringify({ motifAnnulation: 'Tentative illégitime' }),
-          }
+          },
         );
         const res = await patchAnnulerRoute(req, {
           params: Promise.resolve({ id: resEnAttenteCitoyen1Id }),
@@ -1102,7 +1129,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
               authorization: `Bearer ${gestionnaireToken}`,
             },
             body: JSON.stringify({ motifAnnulation: 'Annulation gestionnaire non autorisée ici' }),
-          }
+          },
         );
         const res = await patchAnnulerRoute(req, {
           params: Promise.resolve({ id: resEnAttenteCitoyen1Id }),
@@ -1126,7 +1153,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
               authorization: `Bearer ${citoyen1Token}`,
             },
             body: JSON.stringify({ motifAnnulation: motif }),
-          }
+          },
         );
         const res = await patchAnnulerRoute(req, {
           params: Promise.resolve({ id: resEnAttenteCitoyen1Id }),
@@ -1151,7 +1178,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
               authorization: `Bearer ${citoyen1Token}`,
             },
             body: JSON.stringify({}),
-          }
+          },
         );
         const res = await patchAnnulerRoute(req, {
           params: Promise.resolve({ id: resValideeCitoyen1Id }),
@@ -1174,7 +1201,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
             headers: {
               authorization: `Bearer ${gestionnaireToken}`,
             },
-          }
+          },
         );
         const resValOverlap = await patchValiderRoute(reqValOverlap, {
           params: Promise.resolve({ id: resOverlappingCitoyen2Id }),
@@ -1196,7 +1223,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
               authorization: `Bearer ${citoyen1Token}`,
             },
             body: JSON.stringify({ motifAnnulation: 'Deuxième annulation' }),
-          }
+          },
         );
         const res = await patchAnnulerRoute(req, {
           params: Promise.resolve({ id: resEnAttenteCitoyen1Id }),
@@ -1217,7 +1244,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
               authorization: `Bearer ${citoyen1Token}`,
             },
             body: JSON.stringify({ motifAnnulation: 'Tentative sur refusée' }),
-          }
+          },
         );
         const res = await patchAnnulerRoute(req, {
           params: Promise.resolve({ id: resRefuseeCitoyen1Id }),
@@ -1277,9 +1304,10 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
           reference: string;
           occurrences_creees: number;
           frequence: string;
-        }>('SELECT id, reference, occurrences_creees, frequence FROM reservation_series WHERE id = $1;', [
-          json.data.serie.id,
-        ]);
+        }>(
+          'SELECT id, reference, occurrences_creees, frequence FROM reservation_series WHERE id = $1;',
+          [json.data.serie.id],
+        );
         assert.strictEqual(serieDb.rows.length, 1);
         assert.strictEqual(serieDb.rows[0].occurrences_creees, 3);
         assert.strictEqual(serieDb.rows[0].frequence, 'HEBDOMADAIRE');
@@ -1294,7 +1322,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
             statut_paiement, statut_caution, date_demande
           ) VALUES ('RES-CONFLICT-SER', $1, 'Événement bloquant', 'REUNION', 'VALIDEE', 1000, 1200, 5000, 'EN_ATTENTE', 'NON_DEPOSEE', CURRENT_TIMESTAMP)
           RETURNING id;`,
-          [citoyen2UserId]
+          [citoyen2UserId],
         );
         createdReservationIds.push(conflictRes.rows[0].id);
 
@@ -1302,7 +1330,7 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
           `INSERT INTO reservation_rooms (
             reservation_id, room_id, date_debut, date_fin, statut_creneau
           ) VALUES ($1, $2, '2026-11-10T17:00:00Z', '2026-11-10T21:00:00Z', 'CONFIRME');`,
-          [conflictRes.rows[0].id, testRoomId]
+          [conflictRes.rows[0].id, testRoomId],
         );
 
         const req = new NextRequest('http://localhost:3000/api/reservations', {
@@ -1425,22 +1453,32 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
         }
 
         // 2. Consultation du détail de la série GET /api/reservations/series/:id
-        const getReq = new NextRequest(`http://localhost:3000/api/reservations/series/${seriesId}`, {
-          method: 'GET',
-          headers: { authorization: `Bearer ${citoyen1Token}` },
+        const getReq = new NextRequest(
+          `http://localhost:3000/api/reservations/series/${seriesId}`,
+          {
+            method: 'GET',
+            headers: { authorization: `Bearer ${citoyen1Token}` },
+          },
+        );
+        const getRes = await getSeriesByIdRoute(getReq, {
+          params: Promise.resolve({ id: seriesId }),
         });
-        const getRes = await getSeriesByIdRoute(getReq, { params: Promise.resolve({ id: seriesId }) });
         assert.strictEqual(getRes.status, 200);
         const getJson = await getRes.json();
         assert.strictEqual(getJson.data.id, seriesId);
         assert.strictEqual(getJson.data.occurrences.length, 3);
 
         // 3. Validation de la série entière par le gestionnaire POST /api/reservations/series/:id/valider
-        const validerReq = new NextRequest(`http://localhost:3000/api/reservations/series/${seriesId}/valider`, {
-          method: 'POST',
-          headers: { authorization: `Bearer ${gestionnaireToken}` },
+        const validerReq = new NextRequest(
+          `http://localhost:3000/api/reservations/series/${seriesId}/valider`,
+          {
+            method: 'POST',
+            headers: { authorization: `Bearer ${gestionnaireToken}` },
+          },
+        );
+        const validerRes = await postValiderSerieRoute(validerReq, {
+          params: Promise.resolve({ id: seriesId }),
         });
-        const validerRes = await postValiderSerieRoute(validerReq, { params: Promise.resolve({ id: seriesId }) });
         assert.strictEqual(validerRes.status, 200);
         const validerJson = await validerRes.json();
         assert.strictEqual(validerJson.data.statutSerie, 'VALIDEE');
@@ -1448,35 +1486,46 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
         // 4. Annulation d'une occurrence isolée POST /api/reservations/:id/annuler
         const occToCancel = createJson.data.occurrencesCreees[0].id;
-        const annulerOccReq = new NextRequest(`http://localhost:3000/api/reservations/${occToCancel}/annuler`, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            authorization: `Bearer ${citoyen1Token}`,
+        const annulerOccReq = new NextRequest(
+          `http://localhost:3000/api/reservations/${occToCancel}/annuler`,
+          {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              authorization: `Bearer ${citoyen1Token}`,
+            },
+            body: JSON.stringify({ motifAnnulation: 'Séance 1 annulée exceptionnellement' }),
           },
-          body: JSON.stringify({ motifAnnulation: 'Séance 1 annulée exceptionnellement' }),
+        );
+        const annulerOccRes = await postAnnulerRoute(annulerOccReq, {
+          params: Promise.resolve({ id: occToCancel }),
         });
-        const annulerOccRes = await postAnnulerRoute(annulerOccReq, { params: Promise.resolve({ id: occToCancel }) });
         assert.strictEqual(annulerOccRes.status, 200);
         const annulerOccJson = await annulerOccRes.json();
         assert.strictEqual(annulerOccJson.data.statut, 'ANNULEE_USAGER');
 
         // Les deux autres occurrences restent intactes
-        const occ2Db = await query<{ statut: string }>('SELECT statut FROM reservations WHERE id = $1;', [
-          createJson.data.occurrencesCreees[1].id,
-        ]);
+        const occ2Db = await query<{ statut: string }>(
+          'SELECT statut FROM reservations WHERE id = $1;',
+          [createJson.data.occurrencesCreees[1].id],
+        );
         assert.strictEqual(occ2Db.rows[0].statut, 'VALIDEE');
 
         // 5. Annulation de la série complète POST /api/reservations/series/:id/annuler
-        const annulerSerieReq = new NextRequest(`http://localhost:3000/api/reservations/series/${seriesId}/annuler`, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            authorization: `Bearer ${citoyen1Token}`,
+        const annulerSerieReq = new NextRequest(
+          `http://localhost:3000/api/reservations/series/${seriesId}/annuler`,
+          {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              authorization: `Bearer ${citoyen1Token}`,
+            },
+            body: JSON.stringify({ motifAnnulation: 'Interruption du cycle complet' }),
           },
-          body: JSON.stringify({ motifAnnulation: 'Interruption du cycle complet' }),
+        );
+        const annulerSerieRes = await postAnnulerSerieRoute(annulerSerieReq, {
+          params: Promise.resolve({ id: seriesId }),
         });
-        const annulerSerieRes = await postAnnulerSerieRoute(annulerSerieReq, { params: Promise.resolve({ id: seriesId }) });
         assert.strictEqual(annulerSerieRes.status, 200);
         const annulerSerieJson = await annulerSerieRes.json();
         assert.strictEqual(annulerSerieJson.data.statutSerie, 'ANNULEE');
@@ -1521,15 +1570,20 @@ describe('Reservations API Integration Tests (PostgreSQL Cloud SQL)', () => {
         }
 
         // Refus par le gestionnaire
-        const refuseReq = new NextRequest(`http://localhost:3000/api/reservations/series/${seriesId}/refuser`, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            authorization: `Bearer ${gestionnaireToken}`,
+        const refuseReq = new NextRequest(
+          `http://localhost:3000/api/reservations/series/${seriesId}/refuser`,
+          {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              authorization: `Bearer ${gestionnaireToken}`,
+            },
+            body: JSON.stringify({ motifRefus: 'Travaux de rénovation programmés dans la salle' }),
           },
-          body: JSON.stringify({ motifRefus: 'Travaux de rénovation programmés dans la salle' }),
+        );
+        const refuseRes = await postRefuserSerieRoute(refuseReq, {
+          params: Promise.resolve({ id: seriesId }),
         });
-        const refuseRes = await postRefuserSerieRoute(refuseReq, { params: Promise.resolve({ id: seriesId }) });
         assert.strictEqual(refuseRes.status, 200);
         const refuseJson = await refuseRes.json();
         assert.strictEqual(refuseJson.data.statutSerie, 'REFUSEE');

@@ -31,54 +31,70 @@ export const invoiceStatusSchema = z.enum([
  * Schéma de création d'une facture
  */
 export const createInvoiceSchema = z
-  .preprocess((val: any) => {
-    if (!val || typeof val !== 'object') return val;
-    return {
-      reservationId: val.reservationId ?? val.reservation_id,
-      typeFacture: val.typeFacture ?? val.type_facture,
-      montantHtCentimes: val.montantHtCentimes ?? val.montant_ht_centimes,
-      montantTvaCentimes: val.montantTvaCentimes ?? val.montant_tva_centimes,
-      montantTtcCentimes: val.montantTtcCentimes ?? val.montant_ttc_centimes,
-      dateEmission: val.dateEmission ?? val.date_emission,
-      dateEcheance: val.dateEcheance ?? val.date_echeance,
-      documentId: val.documentId ?? val.document_id ?? null,
-    };
-  }, z.object({
-    reservationId: z.string().uuid("L'identifiant de réservation doit être un UUID valide"),
-    typeFacture: invoiceTypeSchema,
-    montantHtCentimes: z.coerce.number()
-      .int('Le montant HT doit être un entier en centimes')
-      .min(0, 'Le montant HT ne peut pas être négatif'),
-    montantTvaCentimes: z.coerce.number()
-      .int('Le montant de TVA doit être un entier en centimes')
-      .min(0, 'Le montant de TVA ne peut pas être négatif'),
-    montantTtcCentimes: z.coerce.number()
-      .int('Le montant TTC doit être un entier en centimes')
-      .min(0, 'Le montant TTC ne peut pas être négatif'),
-    dateEmission: z.string().optional().refine(
-      (val) => !val || !isNaN(Date.parse(val)),
-      { message: "La date d'émission doit être une date valide" }
-    ),
-    dateEcheance: z.string().refine(
-      (val) => !isNaN(Date.parse(val)),
-      { message: "La date d'échéance doit être une date valide" }
-    ),
-    documentId: z.string().uuid("L'identifiant du document doit être un UUID valide").nullable().optional(),
-  }))
-  .refine(
-    (data) => {
-      // Vérification de la cohérence comptable HT + TVA = TTC à un centime près
-      return Math.abs((data.montantHtCentimes + data.montantTvaCentimes) - data.montantTtcCentimes) <= 1;
+  .preprocess(
+    (val: any) => {
+      if (!val || typeof val !== 'object') return val;
+      return {
+        reservationId: val.reservationId ?? val.reservation_id,
+        typeFacture: val.typeFacture ?? val.type_facture,
+        montantHtCentimes: val.montantHtCentimes ?? val.montant_ht_centimes,
+        montantTvaCentimes: val.montantTvaCentimes ?? val.montant_tva_centimes,
+        montantTtcCentimes: val.montantTtcCentimes ?? val.montant_ttc_centimes,
+        dateEmission: val.dateEmission ?? val.date_emission,
+        dateEcheance: val.dateEcheance ?? val.date_echeance,
+        documentId: val.documentId ?? val.document_id ?? null,
+      };
     },
-    {
-      message: "Incohérence des montants : le montant TTC doit être égal à la somme du montant HT et de la TVA (à 1 centime d'arrondi près).",
-      path: ['montantTtcCentimes'],
-    }
+    z.object({
+      reservationId: z.string().uuid("L'identifiant de réservation doit être un UUID valide"),
+      typeFacture: invoiceTypeSchema,
+      montantHtCentimes: z.coerce
+        .number()
+        .int('Le montant HT doit être un entier en centimes')
+        .min(0, 'Le montant HT ne peut pas être négatif'),
+      montantTvaCentimes: z.coerce
+        .number()
+        .int('Le montant de TVA doit être un entier en centimes')
+        .min(0, 'Le montant de TVA ne peut pas être négatif'),
+      montantTtcCentimes: z.coerce
+        .number()
+        .int('Le montant TTC doit être un entier en centimes')
+        .min(0, 'Le montant TTC ne peut pas être négatif'),
+      dateEmission: z
+        .string()
+        .optional()
+        .refine(val => !val || !isNaN(Date.parse(val)), {
+          message: "La date d'émission doit être une date valide",
+        }),
+      dateEcheance: z.string().refine(val => !isNaN(Date.parse(val)), {
+        message: "La date d'échéance doit être une date valide",
+      }),
+      documentId: z
+        .string()
+        .uuid("L'identifiant du document doit être un UUID valide")
+        .nullable()
+        .optional(),
+    }),
   )
   .refine(
-    (data) => {
+    data => {
+      // Vérification de la cohérence comptable HT + TVA = TTC à un centime près
+      return (
+        Math.abs(data.montantHtCentimes + data.montantTvaCentimes - data.montantTtcCentimes) <= 1
+      );
+    },
+    {
+      message:
+        "Incohérence des montants : le montant TTC doit être égal à la somme du montant HT et de la TVA (à 1 centime d'arrondi près).",
+      path: ['montantTtcCentimes'],
+    },
+  )
+  .refine(
+    data => {
       const emissionStr = data.dateEmission
-        ? (data.dateEmission.includes('T') ? data.dateEmission.split('T')[0] : data.dateEmission)
+        ? data.dateEmission.includes('T')
+          ? data.dateEmission.split('T')[0]
+          : data.dateEmission
         : new Date().toISOString().split('T')[0];
       const echeanceStr = data.dateEcheance.includes('T')
         ? data.dateEcheance.split('T')[0]
@@ -90,20 +106,23 @@ export const createInvoiceSchema = z
     {
       message: "La date d'échéance doit être strictement postérieure à la date d'émission.",
       path: ['dateEcheance'],
-    }
+    },
   );
 
 /**
  * Schéma de mise à jour du statut d'une facture (seule l'annulation est autorisée dans cette phase)
  */
-export const updateInvoiceStatusSchema = z.preprocess((val: any) => {
-  if (!val || typeof val !== 'object') return val;
-  return {
-    statut: val.statut,
-  };
-}, z.object({
-  statut: z.literal('ANNULEE'),
-}));
+export const updateInvoiceStatusSchema = z.preprocess(
+  (val: any) => {
+    if (!val || typeof val !== 'object') return val;
+    return {
+      statut: val.statut,
+    };
+  },
+  z.object({
+    statut: z.literal('ANNULEE'),
+  }),
+);
 
 /**
  * Schéma pour les filtres de recherche de factures

@@ -6,7 +6,14 @@ import { AdminLayout } from '@/src/ui/layout/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/ui/components/Card';
 import { Button } from '@/src/ui/components/Button';
 import { StatusBadge } from '@/src/ui/components/StatusBadge';
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/src/ui/components/Table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from '@/src/ui/components/Table';
 import {
   formatProfileType,
   formatEventNature,
@@ -128,8 +135,14 @@ function normalizeReservation(r: any): NormalizedReservation {
     reservationId: slot.reservation_id ?? slot.reservationId ?? r.id,
     roomId: slot.room_id ?? slot.roomId,
     roomNom: slot.room_nom ?? slot.roomNom ?? 'Salle non renseignée',
-    dateDebut: typeof slot.date_debut === 'string' ? slot.date_debut : (slot.date_debut?.toISOString?.() ?? slot.dateDebut),
-    dateFin: typeof slot.date_fin === 'string' ? slot.date_fin : (slot.date_fin?.toISOString?.() ?? slot.dateFin),
+    dateDebut:
+      typeof slot.date_debut === 'string'
+        ? slot.date_debut
+        : (slot.date_debut?.toISOString?.() ?? slot.dateDebut),
+    dateFin:
+      typeof slot.date_fin === 'string'
+        ? slot.date_fin
+        : (slot.date_fin?.toISOString?.() ?? slot.dateFin),
     prixTtcCentimes: Number(slot.prix_ttc_centimes ?? slot.prixTtcCentimes ?? 0),
     statutCreneau: slot.statut_creneau ?? slot.statutCreneau ?? 'EN_ATTENTE',
   }));
@@ -165,8 +178,14 @@ function normalizeReservation(r: any): NormalizedReservation {
     cautionTotaleCentimes: Number(r.caution_totale_centimes ?? r.cautionTotaleCentimes ?? 0),
     statutPaiement: r.statut_paiement ?? r.statutPaiement ?? 'EN_ATTENTE',
     statutCaution: r.statut_caution ?? r.statutCaution ?? 'NON_DEPOSEE',
-    dateDemande: typeof r.date_demande === 'string' ? r.date_demande : (r.date_demande?.toISOString?.() ?? r.dateDemande),
-    dateDecision: typeof r.date_decision === 'string' ? r.date_decision : (r.date_decision?.toISOString?.() ?? r.dateDecision ?? null),
+    dateDemande:
+      typeof r.date_demande === 'string'
+        ? r.date_demande
+        : (r.date_demande?.toISOString?.() ?? r.dateDemande),
+    dateDecision:
+      typeof r.date_decision === 'string'
+        ? r.date_decision
+        : (r.date_decision?.toISOString?.() ?? r.dateDecision ?? null),
     reservationRooms,
     reservationEquipments,
     demandeur,
@@ -277,47 +296,42 @@ export default function ManagerDashboardPage() {
   }, [fetchDashboardData, userRole]);
 
   // Recalcul des indicateurs réels
-  const pendingReservations = reservations.filter(
-    r => r.statut === 'EN_ATTENTE_INSTRUCTION'
-  );
+  const pendingReservations = reservations.filter(r => r.statut === 'EN_ATTENTE_INSTRUCTION');
 
-  const confirmedReservations = reservations.filter(
-    r => r.statut === 'VALIDEE'
-  );
+  const confirmedReservations = reservations.filter(r => r.statut === 'VALIDEE');
 
   // Nombre de créneaux confirmés au total
   const confirmedSlotsCount = reservations.reduce((acc, r) => {
     return (
       acc +
-      r.reservationRooms.filter(
-        slot => slot.statutCreneau === 'CONFIRME' || r.statut === 'VALIDEE'
-      ).length
+      r.reservationRooms.filter(slot => slot.statutCreneau === 'CONFIRME' || r.statut === 'VALIDEE')
+        .length
     );
   }, 0);
 
   // Recettes totales TTC des réservations validées
   const totalRevenueCentimes = confirmedReservations.reduce(
     (acc, r) => acc + r.montantTotalTtcCentimes,
-    0
+    0,
   );
 
   // Matériels déployés / réservés sur dossiers validés
   const deployedEquipmentsCount = confirmedReservations.reduce((acc, r) => {
-    return (
-      acc +
-      r.reservationEquipments.reduce((sum, eq) => sum + (eq.quantite || 1), 0)
-    );
+    return acc + r.reservationEquipments.reduce((sum, eq) => sum + (eq.quantite || 1), 0);
   }, 0);
 
   // Demandes en attente affichées en priorité
-  const displayedReservations = pendingReservations.length > 0 ? pendingReservations : reservations.slice(0, 5);
+  const displayedReservations =
+    pendingReservations.length > 0 ? pendingReservations : reservations.slice(0, 5);
 
   if (isAuthLoading) {
     return (
       <AdminLayout title="Tableau de Bord Gestionnaire">
         <div className="p-16 flex flex-col items-center justify-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-[var(--theme-primary)]" />
-          <p className="text-xs text-slate-500 font-medium">Vérification des droits d’accès gestionnaire...</p>
+          <p className="text-xs text-slate-500 font-medium">
+            Vérification des droits d’accès gestionnaire...
+          </p>
         </div>
       </AdminLayout>
     );
@@ -335,7 +349,9 @@ export default function ManagerDashboardPage() {
             Accès réservé aux gestionnaires municipaux
           </h2>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Le tableau de bord et les outils d&apos;instruction sont réservés aux profils <span className="font-semibold text-slate-800">GESTIONNAIRE</span> et <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
+            Le tableau de bord et les outils d&apos;instruction sont réservés aux profils{' '}
+            <span className="font-semibold text-slate-800">GESTIONNAIRE</span> et{' '}
+            <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
           </p>
           <div className="pt-2">
             <Link href="/connexion">
@@ -400,9 +416,7 @@ export default function ManagerDashboardPage() {
                 <p className="text-2xl font-extrabold text-slate-900 mt-1">
                   {isLoading ? '...' : pendingReservations.length}
                 </p>
-                <p className="text-xxs text-amber-700 font-semibold mt-0.5">
-                  Délai moyen : 48h
-                </p>
+                <p className="text-xxs text-amber-700 font-semibold mt-0.5">Délai moyen : 48h</p>
               </div>
               <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                 <Clock className="w-5 h-5" />
@@ -438,9 +452,7 @@ export default function ManagerDashboardPage() {
                 <p className="text-2xl font-extrabold text-slate-900 mt-1">
                   {isLoading ? '...' : formatCentimesToEuros(totalRevenueCentimes)}
                 </p>
-                <p className="text-xxs text-blue-700 font-semibold mt-0.5">
-                  Dossiers validés
-                </p>
+                <p className="text-xxs text-blue-700 font-semibold mt-0.5">Dossiers validés</p>
               </div>
               <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <TrendingUp className="w-5 h-5" />
@@ -477,14 +489,17 @@ export default function ManagerDashboardPage() {
                 Taux d&apos;occupation des salles communales
               </h2>
               <p className="text-xxs text-slate-500">
-                Période courante — Ratio des heures réellement occupées sur la capacité temporelle totale
+                Période courante — Ratio des heures réellement occupées sur la capacité temporelle
+                totale
               </p>
             </div>
             {occupationData && (
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/80 border border-slate-200 text-slate-700 text-xs font-semibold">
                 <Percent className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
                 <span>Moyenne communale :</span>
-                <span className="font-extrabold text-slate-900">{occupationData.tauxOccupationMoyen}%</span>
+                <span className="font-extrabold text-slate-900">
+                  {occupationData.tauxOccupationMoyen}%
+                </span>
               </div>
             )}
           </div>
@@ -500,32 +515,42 @@ export default function ManagerDashboardPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {occupationData.salles.map((salle) => {
+              {occupationData.salles.map(salle => {
                 const rateColor =
                   salle.tauxOccupation >= 70
                     ? 'bg-rose-500 text-white'
                     : salle.tauxOccupation >= 30
-                    ? 'bg-amber-500 text-white'
-                    : 'bg-emerald-500 text-white';
+                      ? 'bg-amber-500 text-white'
+                      : 'bg-emerald-500 text-white';
 
                 const progressBg =
                   salle.tauxOccupation >= 70
                     ? 'bg-rose-500'
                     : salle.tauxOccupation >= 30
-                    ? 'bg-amber-500'
-                    : 'bg-emerald-500';
+                      ? 'bg-amber-500'
+                      : 'bg-emerald-500';
 
                 return (
-                  <Card key={salle.roomId} className="overflow-hidden border border-slate-200/80 shadow-xs hover:border-slate-300 transition-colors">
+                  <Card
+                    key={salle.roomId}
+                    className="overflow-hidden border border-slate-200/80 shadow-xs hover:border-slate-300 transition-colors"
+                  >
                     <CardContent className="p-4 space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-900 truncate" title={salle.roomNom}>
+                          <p
+                            className="text-xs font-bold text-slate-900 truncate"
+                            title={salle.roomNom}
+                          >
                             {salle.roomNom}
                           </p>
-                          <span className="text-xxs text-slate-400 font-mono">{salle.roomCode}</span>
+                          <span className="text-xxs text-slate-400 font-mono">
+                            {salle.roomCode}
+                          </span>
                         </div>
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-extrabold shrink-0 ${rateColor}`}>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-xs font-extrabold shrink-0 ${rateColor}`}
+                        >
                           {salle.tauxOccupation}%
                         </span>
                       </div>
@@ -540,10 +565,12 @@ export default function ManagerDashboardPage() {
 
                       <div className="flex items-center justify-between text-xxs text-slate-500 pt-1 border-t border-slate-100">
                         <span>
-                          <strong className="text-slate-800">{salle.heuresOccupees}h</strong> / {salle.heuresDisponibles}h
+                          <strong className="text-slate-800">{salle.heuresOccupees}h</strong> /{' '}
+                          {salle.heuresDisponibles}h
                         </span>
                         <span>
-                          <strong className="text-slate-800">{salle.creneauxOccupesCount}</strong> créneau{salle.creneauxOccupesCount > 1 ? 'x' : ''}
+                          <strong className="text-slate-800">{salle.creneauxOccupesCount}</strong>{' '}
+                          créneau{salle.creneauxOccupesCount > 1 ? 'x' : ''}
                         </span>
                       </div>
                     </CardContent>
@@ -609,7 +636,7 @@ export default function ManagerDashboardPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {revenusData.repartitionParSalle.map((salle) => (
+              {revenusData.repartitionParSalle.map(salle => (
                 <Card
                   key={salle.roomId}
                   className="overflow-hidden border border-slate-200/80 shadow-xs hover:border-slate-300 transition-colors"
@@ -617,7 +644,10 @@ export default function ManagerDashboardPage() {
                   <CardContent className="p-4 space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-900 truncate" title={salle.roomNom}>
+                        <p
+                          className="text-xs font-bold text-slate-900 truncate"
+                          title={salle.roomNom}
+                        >
                           {salle.roomNom}
                         </p>
                         <span className="text-xxs text-slate-400 font-mono">{salle.roomCode}</span>
@@ -642,8 +672,10 @@ export default function ManagerDashboardPage() {
 
                     <div className="flex items-center justify-between text-xxs text-slate-500 pt-1 border-t border-slate-100">
                       <span>
-                        <strong className="text-slate-800">{salle.reservationsPayeesCount}</strong> réservation
-                        {salle.reservationsPayeesCount > 1 ? 's' : ''} réglée{salle.reservationsPayeesCount > 1 ? 's' : ''}
+                        <strong className="text-slate-800">{salle.reservationsPayeesCount}</strong>{' '}
+                        réservation
+                        {salle.reservationsPayeesCount > 1 ? 's' : ''} réglée
+                        {salle.reservationsPayeesCount > 1 ? 's' : ''}
                       </span>
                       <span className="text-slate-400">Recettes TTC</span>
                     </div>
@@ -718,13 +750,19 @@ export default function ManagerDashboardPage() {
                         <span className="font-mono text-xxs font-bold text-slate-500 block">
                           {res.reference}
                         </span>
-                        <strong className="text-xs text-slate-900 block">{res.titreEvenement}</strong>
-                        <span className="text-xxs text-slate-400 block">{formatEventNature(res.natureEvenement)}</span>
+                        <strong className="text-xs text-slate-900 block">
+                          {res.titreEvenement}
+                        </strong>
+                        <span className="text-xxs text-slate-400 block">
+                          {formatEventNature(res.natureEvenement)}
+                        </span>
                       </TableCell>
                       <TableCell className="text-xs font-medium text-slate-800">
                         {roomsNames || 'Salle communale'}
                         {res.reservationRooms.length > 1 && (
-                          <span className="text-xxs text-slate-400 block">({res.reservationRooms.length} créneaux)</span>
+                          <span className="text-xxs text-slate-400 block">
+                            ({res.reservationRooms.length} créneaux)
+                          </span>
                         )}
                       </TableCell>
                       <TableCell className="text-xs">
@@ -808,7 +846,8 @@ export default function ManagerDashboardPage() {
                 <div>
                   <strong className="text-rose-900 block">Espace Rural du Côteau de Chasse</strong>
                   <span className="text-xxs text-rose-800">
-                    Travaux d’étanchéité toiture en cours jusqu&apos;au 30/09 &bull; Réservations bloquées.
+                    Travaux d’étanchéité toiture en cours jusqu&apos;au 30/09 &bull; Réservations
+                    bloquées.
                   </span>
                 </div>
               </div>
@@ -829,4 +868,3 @@ export default function ManagerDashboardPage() {
     </AdminLayout>
   );
 }
-

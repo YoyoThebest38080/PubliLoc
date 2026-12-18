@@ -44,7 +44,7 @@ export class NotificationConfigRepository implements INotificationConfigReposito
          updated_by_user_id
        FROM commune_config 
        WHERE id = 1 
-       LIMIT 1;`
+       LIMIT 1;`,
     );
     return res.rows[0] || null;
   }
@@ -117,7 +117,7 @@ export class NotificationConfigRepository implements INotificationConfigReposito
         JSON.stringify(params.details),
         params.ipAddress || '127.0.0.1',
         params.userAgent || 'PubliLoc API',
-      ]
+      ],
     );
   }
 }

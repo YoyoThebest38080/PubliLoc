@@ -26,15 +26,15 @@ import {
   testNotificationSchema,
   SUPPORTED_NOTIFICATION_PROVIDERS,
 } from './notification-config.validation';
-import {
-  BadRequestError,
-  NotFoundError,
-  ValidationError,
-} from '../../errors/app-error';
+import { BadRequestError, NotFoundError, ValidationError } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 import { encryptSecret, isEncrypted } from '../../utils/encryption';
 import { JwtUserPayload } from '../auth/auth.types';
-import { getNotificationSender, NotificationResult, INotificationSender } from '../../services/notifications';
+import {
+  getNotificationSender,
+  NotificationResult,
+  INotificationSender,
+} from '../../services/notifications';
 
 export interface NotificationConfigContext {
   adminUser?: JwtUserPayload;
@@ -46,7 +46,7 @@ export interface NotificationConfigContext {
 export class NotificationConfigService {
   constructor(
     private repository: INotificationConfigRepository = notificationConfigRepository,
-    private getSender: () => Promise<INotificationSender> = () => getNotificationSender()
+    private getSender: () => Promise<INotificationSender> = () => getNotificationSender(),
   ) {}
 
   /**
@@ -61,14 +61,11 @@ export class NotificationConfigService {
     const config = await this.repository.getConfig();
     if (!config) {
       throw new NotFoundError(
-        'Configuration communale introuvable. La ligne de configuration doit être initialisée (id = 1).'
+        'Configuration communale introuvable. La ligne de configuration doit être initialisée (id = 1).',
       );
     }
 
-    return mapEntityToNotificationConfigDto(
-      config,
-      [...SUPPORTED_NOTIFICATION_PROVIDERS]
-    );
+    return mapEntityToNotificationConfigDto(config, [...SUPPORTED_NOTIFICATION_PROVIDERS]);
   }
 
   /**
@@ -76,18 +73,18 @@ export class NotificationConfigService {
    */
   async updateConfig(
     rawInput: UpdateNotificationConfigInput,
-    context?: NotificationConfigContext
+    context?: NotificationConfigContext,
   ): Promise<NotificationConfigDto> {
     // 1. Validation syntaxique Zod
     const parseResult = updateNotificationConfigSchema.safeParse(rawInput);
     if (!parseResult.success) {
-      const errorDetails = parseResult.error.issues.map((issue) => ({
+      const errorDetails = parseResult.error.issues.map(issue => ({
         path: issue.path.join('.'),
         message: issue.message,
       }));
       throw new ValidationError(
         'Erreur de validation lors de la mise à jour de la configuration des notifications',
-        errorDetails
+        errorDetails,
       );
     }
 
@@ -96,11 +93,11 @@ export class NotificationConfigService {
     // 2. Contrôle de support du fournisseur
     if (normalized.provider !== undefined) {
       const isSupported = (SUPPORTED_NOTIFICATION_PROVIDERS as readonly string[]).includes(
-        normalized.provider
+        normalized.provider,
       );
       if (!isSupported) {
         throw new BadRequestError(
-          `Fournisseur de notification non supporté : "${normalized.provider}". Fournisseurs supportés : ${SUPPORTED_NOTIFICATION_PROVIDERS.join(', ')}.`
+          `Fournisseur de notification non supporté : "${normalized.provider}". Fournisseurs supportés : ${SUPPORTED_NOTIFICATION_PROVIDERS.join(', ')}.`,
         );
       }
     }
@@ -109,7 +106,7 @@ export class NotificationConfigService {
     const existing = await this.repository.getConfig();
     if (!existing) {
       throw new NotFoundError(
-        'Configuration communale introuvable. La ligne de configuration doit être initialisée (id = 1).'
+        'Configuration communale introuvable. La ligne de configuration doit être initialisée (id = 1).',
       );
     }
 
@@ -127,12 +124,13 @@ export class NotificationConfigService {
         typeof finalConfig.password === 'string'
           ? finalConfig.password.trim()
           : typeof finalConfig.pass === 'string'
-          ? finalConfig.pass.trim()
-          : undefined;
+            ? finalConfig.pass.trim()
+            : undefined;
 
       if (!newPassword) {
         // Conserver le mot de passe existant s'il était déjà renseigné
-        const existingPassword = (existingConfig.password || existingConfig.pass) as string | undefined;
+        const existingPassword = (existingConfig.password || existingConfig.pass) as
+          string | undefined;
         if (existingPassword) {
           // Si le mot de passe était déjà chiffré, le conserver ; s'il était encore en clair, le chiffrer à cette occasion
           const encryptedExistingPassword = isEncrypted(existingPassword)
@@ -164,15 +162,11 @@ export class NotificationConfigService {
       notification_provider: normalized.provider,
       notification_config: finalConfig,
       updated_by_user_id:
-        context?.adminUser?.sub ||
-        (context?.adminUser as unknown as { id?: string })?.id ||
-        null,
+        context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null,
     });
 
     if (!updated) {
-      throw new NotFoundError(
-        'Échec de la mise à jour de la configuration des notifications'
-      );
+      throw new NotFoundError('Échec de la mise à jour de la configuration des notifications');
     }
 
     // Fonction d'obfuscation pour les journaux d'audit
@@ -195,9 +189,7 @@ export class NotificationConfigService {
         entiteType: 'CONFIGURATION',
         entiteId: '1',
         userId:
-          context?.adminUser?.sub ||
-          (context?.adminUser as unknown as { id?: string })?.id ||
-          null,
+          context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null,
         details: {
           action: 'UPDATE_NOTIFICATION_CONFIG',
           updatedFields: Object.keys(normalized),
@@ -220,7 +212,7 @@ export class NotificationConfigService {
         {
           context: 'NotificationConfigService.updateConfig',
           error: auditErr instanceof Error ? auditErr : new Error(String(auditErr)),
-        }
+        },
       );
     }
 
@@ -233,10 +225,7 @@ export class NotificationConfigService {
       },
     });
 
-    return mapEntityToNotificationConfigDto(
-      updated,
-      [...SUPPORTED_NOTIFICATION_PROVIDERS]
-    );
+    return mapEntityToNotificationConfigDto(updated, [...SUPPORTED_NOTIFICATION_PROVIDERS]);
   }
 
   /**
@@ -244,37 +233,33 @@ export class NotificationConfigService {
    */
   async sendTestNotification(
     rawInput: TestNotificationInput,
-    context?: NotificationConfigContext
+    context?: NotificationConfigContext,
   ): Promise<NotificationResult> {
     const parseResult = testNotificationSchema.safeParse(rawInput);
     if (!parseResult.success) {
-      const errorDetails = parseResult.error.issues.map((issue) => ({
+      const errorDetails = parseResult.error.issues.map(issue => ({
         path: issue.path.join('.'),
         message: issue.message,
       }));
       throw new ValidationError(
         'Erreur de validation lors du test d’envoi de notification',
-        errorDetails
+        errorDetails,
       );
     }
 
     const { to, subject, text } = parseResult.data;
 
-    const recipient =
-      to ||
-      context?.adminUser?.email ||
-      'admin@publiloc.local';
+    const recipient = to || context?.adminUser?.email || 'admin@publiloc.local';
 
     const testSubject =
-      subject ||
-      `[PubliLoc] Test de notification - ${new Date().toLocaleDateString('fr-FR')}`;
+      subject || `[PubliLoc] Test de notification - ${new Date().toLocaleDateString('fr-FR')}`;
 
     const testBody =
       text ||
       `Ceci est un message de test généré depuis la console d'administration PubliLoc.\n` +
-      `Date et heure : ${new Date().toLocaleString('fr-FR')}\n` +
-      `Opérateur : ${context?.adminUser?.email || 'Administrateur Système'}\n` +
-      `Ce message confirme que la passerelle de notifications est opérationnelle.`;
+        `Date et heure : ${new Date().toLocaleString('fr-FR')}\n` +
+        `Opérateur : ${context?.adminUser?.email || 'Administrateur Système'}\n` +
+        `Ce message confirme que la passerelle de notifications est opérationnelle.`;
 
     const sender = await this.getSender();
 

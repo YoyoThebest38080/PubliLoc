@@ -30,7 +30,7 @@ export class TilesController {
    */
   async getTile(
     req: NextRequest,
-    params: { z: string; x: string; y: string }
+    params: { z: string; x: string; y: string },
   ): Promise<NextResponse> {
     const correlationId = getOrCreateCorrelationId(req);
 
@@ -44,7 +44,9 @@ export class TilesController {
       const y = Number(rawY);
 
       if (isNaN(z) || isNaN(x) || isNaN(y)) {
-        throw new BadRequestError('Les paramètres de tuile (z, x, y) doivent être des nombres entiers.');
+        throw new BadRequestError(
+          'Les paramètres de tuile (z, x, y) doivent être des nombres entiers.',
+        );
       }
 
       const result = await this.service.getTile(z, x, y, correlationId);

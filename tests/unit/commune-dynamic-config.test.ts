@@ -128,7 +128,7 @@ describe('Paramétrage communal dynamique (commune_config)', () => {
         nomCommune: 'Clairmont',
         codePostal: '63000',
       }),
-      'Salle des Fêtes, 63000 Clairmont'
+      'Salle des Fêtes, 63000 Clairmont',
     );
   });
 
@@ -190,7 +190,7 @@ describe('Paramétrage communal dynamique (commune_config)', () => {
     assert.deepStrictEqual(
       violations,
       [],
-      `Références communales codées en dur détectées :\n${violations.join('\n')}`
+      `Références communales codées en dur détectées :\n${violations.join('\n')}`,
     );
   });
 });

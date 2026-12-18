@@ -22,15 +22,13 @@ export interface AuditLogParams {
 
 export interface IBillingConfigRepository {
   getConfig(): Promise<BillingConfigEntity | null>;
-  update(
-    fields: {
-      paiement_en_ligne_actif?: boolean;
-      suivi_paiements_actif?: boolean;
-      facturation_electronique_active?: boolean;
-      pdp_configuration?: Record<string, unknown>;
-      updated_by_user_id?: string | null;
-    }
-  ): Promise<BillingConfigEntity | null>;
+  update(fields: {
+    paiement_en_ligne_actif?: boolean;
+    suivi_paiements_actif?: boolean;
+    facturation_electronique_active?: boolean;
+    pdp_configuration?: Record<string, unknown>;
+    updated_by_user_id?: string | null;
+  }): Promise<BillingConfigEntity | null>;
   recordAuditLog(params: AuditLogParams): Promise<void>;
 }
 
@@ -50,7 +48,7 @@ export class BillingConfigRepository implements IBillingConfigRepository {
          updated_by_user_id
        FROM commune_config 
        WHERE id = 1 
-       LIMIT 1;`
+       LIMIT 1;`,
     );
     return res.rows[0] || null;
   }
@@ -139,7 +137,7 @@ export class BillingConfigRepository implements IBillingConfigRepository {
         JSON.stringify(params.details),
         params.ipAddress || '127.0.0.1',
         params.userAgent || 'PubliLoc API',
-      ]
+      ],
     );
   }
 }

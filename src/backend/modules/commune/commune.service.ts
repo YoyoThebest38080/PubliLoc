@@ -10,10 +10,7 @@
  * =============================================================================
  */
 
-import {
-  communeRepository,
-  CommuneRepository,
-} from './commune.repository';
+import { communeRepository, CommuneRepository } from './commune.repository';
 import {
   AdminCommuneConfigDto,
   CommuneConfigEntity,
@@ -86,7 +83,7 @@ export class CommuneService {
    */
   async updateConfig(
     input: UpdateCommuneConfigInput,
-    auditContext: AuditContext
+    auditContext: AuditContext,
   ): Promise<AdminCommuneConfigDto> {
     // 1. Validation de base
     if (input.emailContact !== undefined) {
@@ -103,7 +100,7 @@ export class CommuneService {
       for (const slot of input.horairesAccueil) {
         if (!slot || typeof slot.jours !== 'string' || typeof slot.heures !== 'string') {
           throw new ValidationError(
-            "Chaque créneau d'accueil doit comporter des libellés valides pour 'jours' et 'heures'."
+            "Chaque créneau d'accueil doit comporter des libellés valides pour 'jours' et 'heures'.",
           );
         }
       }

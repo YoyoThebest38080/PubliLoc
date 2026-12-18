@@ -36,10 +36,7 @@ import { HttpStatus } from '../../errors/http-status';
 import { ValidationError, AppError, NotFoundError } from '../../errors/app-error';
 import { IDocumentStorage, getDocumentStorage } from '../../services/storage';
 import { logger } from '../../utils/logger';
-import {
-  ImageCompressionService,
-  imageCompressionService,
-} from './image-compression.service';
+import { ImageCompressionService, imageCompressionService } from './image-compression.service';
 import {
   IAntiVirusScanner,
   getAntiVirusScanner,
@@ -59,7 +56,7 @@ export class DocumentsController {
     private service: DocumentsService = documentsService,
     storage?: IDocumentStorage | (() => IDocumentStorage),
     imageCompressor?: ImageCompressionService,
-    antivirusScanner?: IAntiVirusScanner
+    antivirusScanner?: IAntiVirusScanner,
   ) {
     if (!storage) {
       this.getStorage = () => getDocumentStorage();
@@ -124,7 +121,7 @@ export class DocumentsController {
           success: true,
           data: document,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -165,7 +162,7 @@ export class DocumentsController {
    */
   async updateDocumentVerificationStatus(
     req: NextRequest,
-    context: RouteContext
+    context: RouteContext,
   ): Promise<NextResponse> {
     const correlationId = getOrCreateCorrelationId(req);
 
@@ -190,7 +187,7 @@ export class DocumentsController {
       return handleControllerError(
         error,
         correlationId,
-        'DocumentsController.updateDocumentVerificationStatus'
+        'DocumentsController.updateDocumentVerificationStatus',
       );
     }
   }
@@ -211,7 +208,7 @@ export class DocumentsController {
 
       if (!fileEntry || !(fileEntry instanceof File)) {
         throw new ValidationError(
-          'Fichier manquant dans le formulaire (champ "file" ou "document" attendu).'
+          'Fichier manquant dans le formulaire (champ "file" ou "document" attendu).',
         );
       }
 
@@ -225,7 +222,7 @@ export class DocumentsController {
       // Plafond global pour tout fichier (PDF notamment, 10 Mo)
       if (buffer.length > MAX_DOCUMENT_FILE_SIZE_BYTES) {
         throw new ValidationError(
-          `La taille du fichier (${(buffer.length / (1024 * 1024)).toFixed(2)} Mo) dépasse le plafond maximal autorisé de 10 Mo.`
+          `La taille du fichier (${(buffer.length / (1024 * 1024)).toFixed(2)} Mo) dépasse le plafond maximal autorisé de 10 Mo.`,
         );
       }
 
@@ -239,14 +236,14 @@ export class DocumentsController {
         buffer,
         mimeType,
         String(nomFichier),
-        { correlationId }
+        { correlationId },
       );
       buffer = compressionResult.buffer;
       mimeType = compressionResult.mimeType;
 
       if (buffer.length > MAX_DOCUMENT_FILE_SIZE_BYTES) {
         throw new ValidationError(
-          `La taille du fichier après traitement (${(buffer.length / (1024 * 1024)).toFixed(2)} Mo) dépasse le plafond maximal autorisé de 10 Mo.`
+          `La taille du fichier après traitement (${(buffer.length / (1024 * 1024)).toFixed(2)} Mo) dépasse le plafond maximal autorisé de 10 Mo.`,
         );
       }
 
@@ -312,11 +309,14 @@ export class DocumentsController {
         // Nettoyage immédiat du fichier orphelin en cas d'échec d'enregistrement des métadonnées
         try {
           await storage.deleteFile(uploadResult.storageUri);
-          logger.info('Nettoyage du fichier physique orphelin effectué suite à un échec d’enregistrement', {
-            context: 'DocumentsController.uploadDocument',
-            correlationId,
-            meta: { storageUri: uploadResult.storageUri },
-          });
+          logger.info(
+            'Nettoyage du fichier physique orphelin effectué suite à un échec d’enregistrement',
+            {
+              context: 'DocumentsController.uploadDocument',
+              correlationId,
+              meta: { storageUri: uploadResult.storageUri },
+            },
+          );
         } catch (cleanupError: unknown) {
           logger.warn(
             'Échec du nettoyage du fichier physique orphelin après échec de createDocument',
@@ -324,7 +324,7 @@ export class DocumentsController {
               context: 'DocumentsController.uploadDocument',
               correlationId,
               meta: { storageUri: uploadResult.storageUri, error: cleanupError },
-            }
+            },
           );
         }
         throw serviceError;
@@ -335,7 +335,7 @@ export class DocumentsController {
           success: true,
           data: document,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -362,7 +362,7 @@ export class DocumentsController {
 
       if (document.statut_verification === 'PURGE' || !document.storage_uri) {
         throw new NotFoundError(
-          'Le fichier associé à ce document a été purgé conformément au RGPD.'
+          'Le fichier associé à ce document a été purgé conformément au RGPD.',
         );
       }
 
@@ -372,9 +372,10 @@ export class DocumentsController {
 
       // Si le fournisseur supporte des URLs externes signées (redirection directe)
       if (downloadInfo.mode === 'redirect') {
-        const destination = downloadInfo.url.startsWith('http://') || downloadInfo.url.startsWith('https://')
-          ? new URL(downloadInfo.url)
-          : new URL(downloadInfo.url, req.url);
+        const destination =
+          downloadInfo.url.startsWith('http://') || downloadInfo.url.startsWith('https://')
+            ? new URL(downloadInfo.url)
+            : new URL(downloadInfo.url, req.url);
 
         return NextResponse.redirect(destination, 307);
       }
@@ -391,7 +392,7 @@ export class DocumentsController {
           throw new AppError(
             'Impossible de récupérer le document via le mandataire interne.',
             HttpStatus.INTERNAL_SERVER_ERROR,
-            'PROXY_FETCH_FAILED'
+            'PROXY_FETCH_FAILED',
           );
         }
         const ab = await res.arrayBuffer();
@@ -405,7 +406,7 @@ export class DocumentsController {
       headers.set('Content-Length', String(fileBuffer.length));
       headers.set(
         'Content-Disposition',
-        `inline; filename="${filename.replace(/"/g, '_')}"; filename*=UTF-8''${encodedFilename}`
+        `inline; filename="${filename.replace(/"/g, '_')}"; filename*=UTF-8''${encodedFilename}`,
       );
       headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
 
@@ -444,7 +445,7 @@ export class DocumentsController {
 
       if (document.statut_verification === 'PURGE' || !document.storage_uri) {
         throw new NotFoundError(
-          'Le fichier associé à ce document a été purgé conformément au RGPD.'
+          'Le fichier associé à ce document a été purgé conformément au RGPD.',
         );
       }
 
@@ -458,7 +459,7 @@ export class DocumentsController {
         throw new AppError(
           'Le fournisseur de stockage actif ne permet pas la lecture binaire directe.',
           HttpStatus.NOT_IMPLEMENTED,
-          'STORAGE_READ_NOT_SUPPORTED'
+          'STORAGE_READ_NOT_SUPPORTED',
         );
       }
 
@@ -469,7 +470,7 @@ export class DocumentsController {
       headers.set('Content-Length', String(fileBuffer.length));
       headers.set(
         'Content-Disposition',
-        `inline; filename="${filename.replace(/"/g, '_')}"; filename*=UTF-8''${encodedFilename}`
+        `inline; filename="${filename.replace(/"/g, '_')}"; filename*=UTF-8''${encodedFilename}`,
       );
       headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
 

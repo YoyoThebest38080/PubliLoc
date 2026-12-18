@@ -36,10 +36,7 @@ export function Breadcrumb({
 
           return (
             <li key={`bc-${index}`} className="flex items-center gap-1.5">
-              <ChevronRight
-                className="w-3.5 h-3.5 text-slate-300 shrink-0"
-                aria-hidden="true"
-              />
+              <ChevronRight className="w-3.5 h-3.5 text-slate-300 shrink-0" aria-hidden="true" />
               {isLast || !item.href ? (
                 <span
                   aria-current="page"

@@ -37,7 +37,7 @@ describe('Admin Users API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [adminEmail, USER_ROLES.ADMINISTRATEUR]
+      [adminEmail, USER_ROLES.ADMINISTRATEUR],
     );
     adminUserId = adminRes.rows[0].id;
     createdUserIds.push(adminUserId);
@@ -53,7 +53,7 @@ describe('Admin Users API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [gestionnaireEmail, USER_ROLES.GESTIONNAIRE]
+      [gestionnaireEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -69,7 +69,7 @@ describe('Admin Users API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citoyenRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -243,7 +243,7 @@ describe('Admin Users API Integration Tests (PostgreSQL Cloud SQL)', () => {
     }>(
       `SELECT id, email, password_hash, role_id, statut, must_change_password
        FROM users WHERE id = $1;`,
-      [body.data.user.id]
+      [body.data.user.id],
     );
 
     assert.strictEqual(dbUserRes.rows.length, 1);
@@ -255,7 +255,11 @@ describe('Admin Users API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
     // Le mot de passe haché en base doit concorder avec le mot de passe temporaire en clair retourné
     const passwordMatches = await bcrypt.compare(body.data.temporaryPassword, dbUser.password_hash);
-    assert.strictEqual(passwordMatches, true, 'Le hash bcrypt en base doit valider le mot de passe temporaire');
+    assert.strictEqual(
+      passwordMatches,
+      true,
+      'Le hash bcrypt en base doit valider le mot de passe temporaire',
+    );
 
     // 3. Vérification de l'entrée dans la table audit_logs
     const auditRes = await query<{
@@ -280,19 +284,30 @@ describe('Admin Users API Integration Tests (PostgreSQL Cloud SQL)', () => {
        WHERE entite_id = $1
        ORDER BY created_at DESC
        LIMIT 1;`,
-      [body.data.user.id]
+      [body.data.user.id],
     );
 
     assert.strictEqual(auditRes.rows.length, 1, 'Une entrée doit être créée dans audit_logs');
     const auditLog = auditRes.rows[0];
 
-    assert.strictEqual(auditLog.user_id, adminUserId, "L'administrateur émetteur doit être journalisé");
+    assert.strictEqual(
+      auditLog.user_id,
+      adminUserId,
+      "L'administrateur émetteur doit être journalisé",
+    );
     assert.strictEqual(auditLog.action, 'ACTION_ADMIN');
     assert.strictEqual(auditLog.entite_type, 'UTILISATEUR');
-    assert.strictEqual(auditLog.entite_id, body.data.user.id, "L'identifiant du compte créé doit correspondre");
+    assert.strictEqual(
+      auditLog.entite_id,
+      body.data.user.id,
+      "L'identifiant du compte créé doit correspondre",
+    );
     assert.strictEqual(auditLog.details.roleAttribué, 'GESTIONNAIRE');
     assert.strictEqual(auditLog.details.compteCreeId, body.data.user.id);
-    assert.strictEqual(auditLog.details.agent.service, 'Service des Salles Polyvalentes et des Fêtes');
+    assert.strictEqual(
+      auditLog.details.agent.service,
+      'Service des Salles Polyvalentes et des Fêtes',
+    );
     assert.strictEqual(auditLog.details.mustChangePassword, true);
     assert.ok(auditLog.created_at instanceof Date || typeof auditLog.created_at === 'string');
   });

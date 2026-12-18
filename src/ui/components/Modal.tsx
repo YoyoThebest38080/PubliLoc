@@ -36,7 +36,7 @@ export function Modal({
       const timer = setTimeout(() => {
         if (dialogRef.current) {
           const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
           );
           if (focusables.length > 0) {
             focusables[0].focus();
@@ -56,8 +56,8 @@ export function Modal({
         if (event.key === 'Tab' && dialogRef.current) {
           const focusables = Array.from(
             dialogRef.current.querySelectorAll<HTMLElement>(
-              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-            )
+              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
           ).filter(el => el.offsetParent !== null); // only visible elements
 
           if (focusables.length === 0) {
@@ -69,12 +69,18 @@ export function Modal({
           const lastElement = focusables[focusables.length - 1];
 
           if (event.shiftKey) {
-            if (document.activeElement === firstElement || !dialogRef.current.contains(document.activeElement)) {
+            if (
+              document.activeElement === firstElement ||
+              !dialogRef.current.contains(document.activeElement)
+            ) {
               event.preventDefault();
               lastElement.focus();
             }
           } else {
-            if (document.activeElement === lastElement || !dialogRef.current.contains(document.activeElement)) {
+            if (
+              document.activeElement === lastElement ||
+              !dialogRef.current.contains(document.activeElement)
+            ) {
               event.preventDefault();
               firstElement.focus();
             }
@@ -88,7 +94,10 @@ export function Modal({
         clearTimeout(timer);
         document.body.style.overflow = '';
         window.removeEventListener('keydown', handleKeyDown);
-        if (previouslyFocusedElementRef.current && typeof previouslyFocusedElementRef.current.focus === 'function') {
+        if (
+          previouslyFocusedElementRef.current &&
+          typeof previouslyFocusedElementRef.current.focus === 'function'
+        ) {
           previouslyFocusedElementRef.current.focus();
         }
       };

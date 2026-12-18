@@ -32,29 +32,29 @@ export interface IEquipmentRepository {
 
   getMaintenancesByEquipmentId(
     equipmentId: string,
-    statut?: EquipmentMaintenanceStatus
+    statut?: EquipmentMaintenanceStatus,
   ): Promise<EquipmentMaintenanceEntity[]>;
   getMaintenanceById(
     equipmentId: string,
-    maintenanceId: string
+    maintenanceId: string,
   ): Promise<EquipmentMaintenanceEntity | null>;
   createMaintenance(
     equipmentId: string,
-    data: CreateMaintenanceInput
+    data: CreateMaintenanceInput,
   ): Promise<EquipmentMaintenanceEntity>;
   updateMaintenance(
     equipmentId: string,
     maintenanceId: string,
-    data: UpdateMaintenanceInput
+    data: UpdateMaintenanceInput,
   ): Promise<EquipmentMaintenanceEntity | null>;
   closeMaintenance(
     equipmentId: string,
     maintenanceId: string,
-    data: CloseMaintenanceInput
+    data: CloseMaintenanceInput,
   ): Promise<EquipmentMaintenanceEntity | null>;
   getActiveMaintenancesQuantity(
     equipmentId: string,
-    excludeMaintenanceId?: string
+    excludeMaintenanceId?: string,
   ): Promise<number>;
 }
 
@@ -85,7 +85,9 @@ export class EquipmentRepository implements IEquipmentRepository {
     }
 
     if (filters?.search && filters.search.trim().length > 0) {
-      conditions.push(`(e.nom ILIKE $${paramIndex} OR e.code ILIKE $${paramIndex} OR e.description ILIKE $${paramIndex})`);
+      conditions.push(
+        `(e.nom ILIKE $${paramIndex} OR e.code ILIKE $${paramIndex} OR e.description ILIKE $${paramIndex})`,
+      );
       values.push(`%${filters.search.trim()}%`);
       paramIndex++;
     }
@@ -308,7 +310,7 @@ export class EquipmentRepository implements IEquipmentRepository {
    */
   async getMaintenancesByEquipmentId(
     equipmentId: string,
-    statut?: EquipmentMaintenanceStatus
+    statut?: EquipmentMaintenanceStatus,
   ): Promise<EquipmentMaintenanceEntity[]> {
     const conditions = ['em.equipment_id = $1'];
     const values: unknown[] = [equipmentId];
@@ -346,7 +348,7 @@ export class EquipmentRepository implements IEquipmentRepository {
    */
   async getMaintenanceById(
     equipmentId: string,
-    maintenanceId: string
+    maintenanceId: string,
   ): Promise<EquipmentMaintenanceEntity | null> {
     const sql = `
       SELECT
@@ -376,7 +378,7 @@ export class EquipmentRepository implements IEquipmentRepository {
    */
   async createMaintenance(
     equipmentId: string,
-    data: CreateMaintenanceInput
+    data: CreateMaintenanceInput,
   ): Promise<EquipmentMaintenanceEntity> {
     const sql = `
       INSERT INTO equipment_maintenances (
@@ -423,7 +425,7 @@ export class EquipmentRepository implements IEquipmentRepository {
   async updateMaintenance(
     equipmentId: string,
     maintenanceId: string,
-    data: UpdateMaintenanceInput
+    data: UpdateMaintenanceInput,
   ): Promise<EquipmentMaintenanceEntity | null> {
     const fields: string[] = [];
     const values: unknown[] = [];
@@ -476,7 +478,7 @@ export class EquipmentRepository implements IEquipmentRepository {
   async closeMaintenance(
     equipmentId: string,
     maintenanceId: string,
-    data: CloseMaintenanceInput
+    data: CloseMaintenanceInput,
   ): Promise<EquipmentMaintenanceEntity | null> {
     const sql = `
       UPDATE equipment_maintenances
@@ -514,9 +516,9 @@ export class EquipmentRepository implements IEquipmentRepository {
    */
   async getActiveMaintenancesQuantity(
     equipmentId: string,
-    excludeMaintenanceId?: string
+    excludeMaintenanceId?: string,
   ): Promise<number> {
-    const conditions = ["equipment_id = $1", "statut = 'EN_COURS'"];
+    const conditions = ['equipment_id = $1', "statut = 'EN_COURS'"];
     const values: unknown[] = [equipmentId];
 
     if (excludeMaintenanceId) {

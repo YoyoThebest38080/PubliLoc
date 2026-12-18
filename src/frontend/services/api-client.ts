@@ -64,7 +64,10 @@ export class ApiClient {
   }
 
   private getHeaders(customHeaders: Record<string, string> = {}): Record<string, string> {
-    const correlationId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2);
+    const correlationId =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : Math.random().toString(36).substring(2);
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       'x-correlation-id': correlationId,
@@ -80,10 +83,11 @@ export class ApiClient {
   async get<T>(
     path: string,
     customHeaders: Record<string, string> = {},
-    options?: { cache?: RequestCache }
+    options?: { cache?: RequestCache },
   ): Promise<ApiResponse<T>> {
     // Étanchéité absolue : Les routes privées ou liées à l'authentification forcent toujours 'no-store'
-    const isPrivate = path.startsWith('/api/auth') || path.startsWith('/api/users') || path.includes('/me');
+    const isPrivate =
+      path.startsWith('/api/auth') || path.startsWith('/api/users') || path.includes('/me');
     const cacheMode: RequestCache = options?.cache ?? (isPrivate ? 'no-store' : 'default');
 
     const response = await fetch(`${this.baseUrl}${path}`, {

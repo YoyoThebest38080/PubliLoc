@@ -26,11 +26,7 @@ import {
   RoomTariffUnit,
   EquipmentTariffUnit,
 } from '../../src/backend/modules/tariffs/tariffs.types';
-import {
-  NotFoundError,
-  ConflictError,
-  ValidationError,
-} from '../../src/backend/errors/app-error';
+import { NotFoundError, ConflictError, ValidationError } from '../../src/backend/errors/app-error';
 
 describe('TariffsService Unit Tests', () => {
   const sampleSeason: TariffSeasonEntity = {
@@ -86,13 +82,20 @@ describe('TariffsService Unit Tests', () => {
   const createMockRepo = (overrides?: Partial<ITariffsRepository>): ITariffsRepository => ({
     findAllSeasons: async () => [sampleSeason],
     findSeasonById: async (id: string) => (id === sampleSeason.id ? sampleSeason : null),
-    findSeasonByCode: async (code: string) => (code.toUpperCase() === sampleSeason.code ? sampleSeason : null),
+    findSeasonByCode: async (code: string) =>
+      code.toUpperCase() === sampleSeason.code ? sampleSeason : null,
     createSeason: async data => ({ id: 'new-season-id', ...data, actif: data.actif ?? true }),
-    updateSeason: async (id, data) => ({ ...sampleSeason, id, ...data, actif: data.actif ?? sampleSeason.actif }),
+    updateSeason: async (id, data) => ({
+      ...sampleSeason,
+      id,
+      ...data,
+      actif: data.actif ?? sampleSeason.actif,
+    }),
     deactivateSeason: async id => ({ ...sampleSeason, id, actif: false }),
 
     findAllRoomTariffs: async () => [sampleRoomTariff],
-    findRoomTariffById: async (id: string) => (id === sampleRoomTariff.id ? sampleRoomTariff : null),
+    findRoomTariffById: async (id: string) =>
+      id === sampleRoomTariff.id ? sampleRoomTariff : null,
     findConflictingRoomTariff: async () => null,
     createRoomTariff: async data => ({
       id: 'new-rt-id',
@@ -118,7 +121,8 @@ describe('TariffsService Unit Tests', () => {
     resolveApplicableRoomTariffsBatch: async () => [sampleRoomTariff],
 
     findAllEquipmentTariffs: async () => [sampleEquipmentTariff],
-    findEquipmentTariffById: async (id: string) => (id === sampleEquipmentTariff.id ? sampleEquipmentTariff : null),
+    findEquipmentTariffById: async (id: string) =>
+      id === sampleEquipmentTariff.id ? sampleEquipmentTariff : null,
     findConflictingEquipmentTariff: async () => null,
     createEquipmentTariff: async data => ({
       id: 'new-et-id',
@@ -180,7 +184,7 @@ describe('TariffsService Unit Tests', () => {
         assert.ok(err instanceof ValidationError);
         assert.match(err.message, /postérieure ou égale/);
         return true;
-      }
+      },
     );
   });
 
@@ -203,7 +207,7 @@ describe('TariffsService Unit Tests', () => {
         assert.ok(err instanceof ConflictError);
         assert.match(err.message, /existe déjà/);
         return true;
-      }
+      },
     );
   });
 
@@ -242,7 +246,8 @@ describe('TariffsService Unit Tests', () => {
     const service = new TariffsService(repo);
 
     // Mock query pour bypass ensureRoomExists
-    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists = async () => {};
+    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists =
+      async () => {};
 
     await service.createRoomTariff({
       room_id: 'room-1',
@@ -258,7 +263,8 @@ describe('TariffsService Unit Tests', () => {
 
   it('should reject tariff creation when prix_ttc is inconsistent with prix_ht and taux_tva', async () => {
     const service = new TariffsService(createMockRepo());
-    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists = async () => {};
+    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists =
+      async () => {};
 
     await assert.rejects(
       async () => {
@@ -275,13 +281,14 @@ describe('TariffsService Unit Tests', () => {
         assert.ok(err instanceof ValidationError);
         assert.match(err.message, /Incohérence tarifaire/);
         return true;
-      }
+      },
     );
   });
 
   it('should reject negative prix_ht_centimes or negative caution', async () => {
     const service = new TariffsService(createMockRepo());
-    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists = async () => {};
+    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists =
+      async () => {};
 
     await assert.rejects(
       async () => {
@@ -297,13 +304,14 @@ describe('TariffsService Unit Tests', () => {
         assert.ok(err instanceof ValidationError);
         assert.match(err.message, /ne peut pas être négatif/);
         return true;
-      }
+      },
     );
   });
 
   it('should reject TVA rate outside 0-100%', async () => {
     const service = new TariffsService(createMockRepo());
-    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists = async () => {};
+    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists =
+      async () => {};
 
     await assert.rejects(
       async () => {
@@ -319,13 +327,14 @@ describe('TariffsService Unit Tests', () => {
         assert.ok(err instanceof ValidationError);
         assert.match(err.message, /taux de TVA/);
         return true;
-      }
+      },
     );
   });
 
   it('should reject tariff creation when date_expiration is prior to date_effet', async () => {
     const service = new TariffsService(createMockRepo());
-    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists = async () => {};
+    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists =
+      async () => {};
 
     await assert.rejects(
       async () => {
@@ -343,7 +352,7 @@ describe('TariffsService Unit Tests', () => {
         assert.ok(err instanceof ValidationError);
         assert.match(err.message, /date d'expiration/);
         return true;
-      }
+      },
     );
   });
 
@@ -356,7 +365,8 @@ describe('TariffsService Unit Tests', () => {
       findConflictingRoomTariff: async () => sampleRoomTariff,
     });
     const service = new TariffsService(repo);
-    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists = async () => {};
+    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists =
+      async () => {};
 
     await assert.rejects(
       async () => {
@@ -372,7 +382,7 @@ describe('TariffsService Unit Tests', () => {
         assert.ok(err instanceof ConflictError);
         assert.match(err.message, /Un tarif actif existe déjà/);
         return true;
-      }
+      },
     );
   });
 
@@ -391,13 +401,14 @@ describe('TariffsService Unit Tests', () => {
       },
     });
     const service = new TariffsService(repo);
-    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists = async () => {};
+    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists =
+      async () => {};
 
     const resolved = await service.resolveRoomTariff(
       'room-uuid-1',
       'PARTICULIER_RESIDENT',
       '2026-07-14',
-      'JOURNEE'
+      'JOURNEE',
     );
 
     assert.ok(resolved);
@@ -410,13 +421,14 @@ describe('TariffsService Unit Tests', () => {
       resolveApplicableRoomTariff: async () => null,
     });
     const service = new TariffsService(repo);
-    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists = async () => {};
+    (service as unknown as { ensureRoomExists: (id: string) => Promise<void> }).ensureRoomExists =
+      async () => {};
 
     const resolved = await service.resolveRoomTariff(
       'room-uuid-1',
       'PARTICULIER_EXTERIEUR',
       '2025-01-01',
-      'HEURE'
+      'HEURE',
     );
 
     assert.strictEqual(resolved, null);
@@ -431,13 +443,15 @@ describe('TariffsService Unit Tests', () => {
       resolveApplicableEquipmentTariff: async () => sampleEquipmentTariff,
     });
     const service = new TariffsService(repo);
-    (service as unknown as { ensureEquipmentExists: (id: string) => Promise<void> }).ensureEquipmentExists = async () => {};
+    (
+      service as unknown as { ensureEquipmentExists: (id: string) => Promise<void> }
+    ).ensureEquipmentExists = async () => {};
 
     const resolved = await service.resolveEquipmentTariff(
       'equip-uuid-1',
       'ASSOCIATION_COMMUNALE',
       '2026-07-14',
-      'UNITE_JOUR'
+      'UNITE_JOUR',
     );
 
     assert.ok(resolved);

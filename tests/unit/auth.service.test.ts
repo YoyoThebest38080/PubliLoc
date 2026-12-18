@@ -11,8 +11,16 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import bcrypt from 'bcryptjs';
 import { AuthService } from '../../src/backend/modules/auth/auth.service';
-import { IAuthRepository, CreateUserData, UserWithProfile } from '../../src/backend/modules/auth/auth.repository';
-import { ConflictError, ForbiddenError, UnauthorizedError } from '../../src/backend/errors/app-error';
+import {
+  IAuthRepository,
+  CreateUserData,
+  UserWithProfile,
+} from '../../src/backend/modules/auth/auth.repository';
+import {
+  ConflictError,
+  ForbiddenError,
+  UnauthorizedError,
+} from '../../src/backend/errors/app-error';
 import { UserRole } from '../../src/backend/modules/auth/auth.types';
 
 describe('AuthService Unit Tests', () => {
@@ -134,7 +142,7 @@ describe('AuthService Unit Tests', () => {
         assert.ok(err instanceof ConflictError);
         assert.strictEqual(err.statusCode, 409);
         return true;
-      }
+      },
     );
   });
 
@@ -185,7 +193,7 @@ describe('AuthService Unit Tests', () => {
         assert.ok(err instanceof UnauthorizedError);
         assert.strictEqual(err.statusCode, 401);
         return true;
-      }
+      },
     );
   });
 
@@ -204,7 +212,7 @@ describe('AuthService Unit Tests', () => {
         assert.ok(err instanceof UnauthorizedError);
         assert.strictEqual(err.statusCode, 401);
         return true;
-      }
+      },
     );
   });
 
@@ -243,7 +251,7 @@ describe('AuthService Unit Tests', () => {
         assert.ok(err instanceof ForbiddenError);
         assert.strictEqual(err.statusCode, 403);
         return true;
-      }
+      },
     );
   });
 
@@ -258,7 +266,7 @@ describe('AuthService Unit Tests', () => {
       (err: unknown) => {
         assert.ok(err instanceof UnauthorizedError);
         return true;
-      }
+      },
     );
   });
 
@@ -377,7 +385,7 @@ describe('AuthService Unit Tests', () => {
         assert.ok(err instanceof UnauthorizedError);
         assert.strictEqual((err as UnauthorizedError).statusCode, 401);
         return true;
-      }
+      },
     );
   });
 });

@@ -3,7 +3,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { AdminLayout } from '@/src/ui/layout/AdminLayout';
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/src/ui/components/Table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from '@/src/ui/components/Table';
 import { Button } from '@/src/ui/components/Button';
 import { Input } from '@/src/ui/components/Input';
 import { Textarea } from '@/src/ui/components/Textarea';
@@ -189,10 +196,10 @@ export default function RoomsManagementPage() {
     roomList.forEach(r => {
       Promise.all([
         apiClient.get<any[]>(
-          `/api/tariffs/rooms/${r.id}?userProfileType=PARTICULIER_RESIDENT&uniteTarification=JOURNEE&date=${today}`
+          `/api/tariffs/rooms/${r.id}?userProfileType=PARTICULIER_RESIDENT&uniteTarification=JOURNEE&date=${today}`,
         ),
         apiClient.get<any[]>(
-          `/api/tariffs/rooms/${r.id}?userProfileType=PARTICULIER_EXTERIEUR&uniteTarification=JOURNEE&date=${today}`
+          `/api/tariffs/rooms/${r.id}?userProfileType=PARTICULIER_EXTERIEUR&uniteTarification=JOURNEE&date=${today}`,
         ),
       ])
         .then(([resRes, extRes]) => {
@@ -314,7 +321,9 @@ export default function RoomsManagementPage() {
   };
 
   // Validate Form data according to backend Zod rules
-  const validateForm = (data: RoomFormData): { errors: Record<string, string>; isValid: boolean } => {
+  const validateForm = (
+    data: RoomFormData,
+  ): { errors: Record<string, string>; isValid: boolean } => {
     const errors: Record<string, string> = {};
 
     if (!data.code.trim()) {
@@ -407,7 +416,7 @@ export default function RoomsManagementPage() {
         setRoomModalView('details');
         toast.success(
           'Salle mise à jour',
-          `Les modifications de la salle « ${updated.nom} » ont été enregistrées avec succès.`
+          `Les modifications de la salle « ${updated.nom} » ont été enregistrées avec succès.`,
         );
       } else {
         const msg = res.error?.message || 'Erreur lors de la mise à jour de la salle';
@@ -433,7 +442,7 @@ export default function RoomsManagementPage() {
         setSelectedRoom(updated);
         toast.success(
           'Statut opérationnel mis à jour',
-          `La salle « ${updated.nom} » est désormais ${newActif ? 'active et ouverte' : 'désactivée (travaux / révision)'}.`
+          `La salle « ${updated.nom} » est désormais ${newActif ? 'active et ouverte' : 'désactivée (travaux / révision)'}.`,
         );
       } else {
         toast.error('Erreur', res.error?.message || 'Impossible de modifier le statut');
@@ -497,7 +506,7 @@ export default function RoomsManagementPage() {
         setIsCreateOpen(false);
         toast.success(
           'Salle communale créée',
-          `La salle « ${created.nom} » (code : ${created.code}) a été ajoutée au patrimoine communal.`
+          `La salle « ${created.nom} » (code : ${created.code}) a été ajoutée au patrimoine communal.`,
         );
         loadRooms();
       } else {
@@ -518,12 +527,16 @@ export default function RoomsManagementPage() {
   const inactiveCount = rooms.filter(r => !r.actif).length;
 
   // Tri et pagination
-  const [sortField, setSortField] = useState<'nom' | 'adresse' | 'capacite' | 'tarif' | 'equipements' | 'statut'>('nom');
+  const [sortField, setSortField] = useState<
+    'nom' | 'adresse' | 'capacite' | 'tarif' | 'equipements' | 'statut'
+  >('nom');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const pageSize = 10;
 
-  const handleSort = (field: 'nom' | 'adresse' | 'capacite' | 'tarif' | 'equipements' | 'statut') => {
+  const handleSort = (
+    field: 'nom' | 'adresse' | 'capacite' | 'tarif' | 'equipements' | 'statut',
+  ) => {
     if (sortField === field) {
       setSortDirection(prev => (prev === 'asc' ? 'desc' : 'asc'));
     } else {
@@ -586,7 +599,7 @@ export default function RoomsManagementPage() {
           break;
         }
         case 'statut': {
-          comparison = (a.actif === b.actif ? 0 : a.actif ? -1 : 1);
+          comparison = a.actif === b.actif ? 0 : a.actif ? -1 : 1;
           break;
         }
       }
@@ -607,7 +620,9 @@ export default function RoomsManagementPage() {
       <AdminLayout title="Parc des Salles &amp; Équipements">
         <div className="p-16 flex flex-col items-center justify-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-[var(--theme-primary)]" />
-          <p className="text-xs text-slate-500 font-medium">Vérification des droits d’accès gestionnaire...</p>
+          <p className="text-xs text-slate-500 font-medium">
+            Vérification des droits d’accès gestionnaire...
+          </p>
         </div>
       </AdminLayout>
     );
@@ -625,7 +640,9 @@ export default function RoomsManagementPage() {
             Accès réservé aux gestionnaires municipaux
           </h2>
           <p className="text-xs text-slate-600 leading-relaxed">
-            La gestion du parc des salles et des équipements municipaux est réservée aux profils <span className="font-semibold text-slate-800">GESTIONNAIRE</span> et <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
+            La gestion du parc des salles et des équipements municipaux est réservée aux profils{' '}
+            <span className="font-semibold text-slate-800">GESTIONNAIRE</span> et{' '}
+            <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
           </p>
           <div className="pt-2">
             <Link href="/connexion">
@@ -648,11 +665,7 @@ export default function RoomsManagementPage() {
       title="Parc des Salles &amp; Équipements Municipaux"
       subtitle="Gestion des fiches techniques, tarifications, capacités d'accueil et états opérationnels (schéma SQL)."
       actions={
-        <Button
-          size="sm"
-          leftIcon={<Plus className="w-4 h-4" />}
-          onClick={handleOpenCreateModal}
-        >
+        <Button size="sm" leftIcon={<Plus className="w-4 h-4" />} onClick={handleOpenCreateModal}>
           Ajouter une nouvelle salle
         </Button>
       }
@@ -683,7 +696,11 @@ export default function RoomsManagementPage() {
                   <Filter className="w-3.5 h-3.5 text-slate-400" />
                   État opérationnel :
                 </span>
-                <div className="inline-flex rounded-xl p-1 bg-slate-100 border border-slate-200 text-xs" role="group" aria-label="Filtrer par état opérationnel">
+                <div
+                  className="inline-flex rounded-xl p-1 bg-slate-100 border border-slate-200 text-xs"
+                  role="group"
+                  aria-label="Filtrer par état opérationnel"
+                >
                   <button
                     type="button"
                     id="filter-status-all"
@@ -809,14 +826,19 @@ export default function RoomsManagementPage() {
         ) : rooms.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 space-y-2">
             <p className="font-medium text-slate-800">Aucune salle municipale répertoriée</p>
-            <p className="text-xs text-slate-400">Cliquez sur « Ajouter une nouvelle salle » pour initialiser le parc.</p>
+            <p className="text-xs text-slate-400">
+              Cliquez sur « Ajouter une nouvelle salle » pour initialiser le parc.
+            </p>
           </div>
         ) : filteredRooms.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 space-y-3">
             <Filter className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="font-medium text-slate-800">Aucune salle ne correspond aux filtres sélectionnés</p>
+            <p className="font-medium text-slate-800">
+              Aucune salle ne correspond aux filtres sélectionnés
+            </p>
             <p className="text-xs text-slate-400">
-              {statusFilter !== 'TOUS' && `État : ${statusFilter === 'ACTIF' ? 'Opérationnelles' : 'Hors service / Travaux'}. `}
+              {statusFilter !== 'TOUS' &&
+                `État : ${statusFilter === 'ACTIF' ? 'Opérationnelles' : 'Hors service / Travaux'}. `}
               {searchQuery && `Recherche : « ${searchQuery} ».`}
             </p>
             <Button
@@ -837,7 +859,15 @@ export default function RoomsManagementPage() {
             <Table caption="Inventaire des salles municipales">
               <TableHeader>
                 <TableRow>
-                  <TableHead aria-sort={sortField === 'nom' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'nom'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('nom')}
@@ -857,7 +887,15 @@ export default function RoomsManagementPage() {
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'adresse' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'adresse'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('adresse')}
@@ -877,7 +915,15 @@ export default function RoomsManagementPage() {
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'capacite' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'capacite'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('capacite')}
@@ -897,7 +943,15 @@ export default function RoomsManagementPage() {
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'tarif' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'tarif'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('tarif')}
@@ -917,7 +971,15 @@ export default function RoomsManagementPage() {
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'equipements' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'equipements'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('equipements')}
@@ -937,7 +999,15 @@ export default function RoomsManagementPage() {
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'statut' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'statut'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('statut')}
@@ -967,8 +1037,12 @@ export default function RoomsManagementPage() {
                   return (
                     <TableRow key={room.id}>
                       <TableCell>
-                        <strong className="text-xs font-bold text-slate-900 block">{room.nom}</strong>
-                        <span className="text-xxs text-slate-400 font-mono">code : {room.code}</span>
+                        <strong className="text-xs font-bold text-slate-900 block">
+                          {room.nom}
+                        </strong>
+                        <span className="text-xxs text-slate-400 font-mono">
+                          code : {room.code}
+                        </span>
                       </TableCell>
                       <TableCell className="text-xs">
                         <span className="text-slate-700 block">{room.adresse}</span>
@@ -977,8 +1051,12 @@ export default function RoomsManagementPage() {
                         </span>
                       </TableCell>
                       <TableCell className="text-xs">
-                        <span className="font-semibold text-slate-800">{room.capaciteAssise} places</span>
-                        <span className="text-xxs text-slate-400 block">({room.capaciteDebout} debout)</span>
+                        <span className="font-semibold text-slate-800">
+                          {room.capaciteAssise} places
+                        </span>
+                        <span className="text-xxs text-slate-400 block">
+                          ({room.capaciteDebout} debout)
+                        </span>
                       </TableCell>
                       <TableCell className="text-xs">
                         {tariffState?.loading ? (
@@ -987,7 +1065,8 @@ export default function RoomsManagementPage() {
                           <span className="text-xxs text-amber-700 italic block">Erreur tarif</span>
                         ) : (
                           <>
-                            {tariffState?.resPrice !== null && tariffState?.resPrice !== undefined ? (
+                            {tariffState?.resPrice !== null &&
+                            tariffState?.resPrice !== undefined ? (
                               <span className="font-bold text-[var(--theme-primary)] block">
                                 {tariffState.resPrice} €
                               </span>
@@ -996,7 +1075,8 @@ export default function RoomsManagementPage() {
                                 tarif non disponible
                               </span>
                             )}
-                            {tariffState?.extPrice !== null && tariffState?.extPrice !== undefined ? (
+                            {tariffState?.extPrice !== null &&
+                            tariffState?.extPrice !== undefined ? (
                               <span className="text-xxs text-slate-400 font-normal block">
                                 Extérieur : {tariffState.extPrice} €
                               </span>
@@ -1016,10 +1096,14 @@ export default function RoomsManagementPage() {
                             </span>
                           )}
                           {room.cuisineEquipee && (
-                            <span className="text-blue-700 font-medium text-xxs">&bull; Cuisine</span>
+                            <span className="text-blue-700 font-medium text-xxs">
+                              &bull; Cuisine
+                            </span>
                           )}
                           {room.sonoVideo && (
-                            <span className="text-purple-700 font-medium text-xxs">&bull; Sono</span>
+                            <span className="text-purple-700 font-medium text-xxs">
+                              &bull; Sono
+                            </span>
                           )}
                         </div>
                       </TableCell>
@@ -1077,17 +1161,21 @@ export default function RoomsManagementPage() {
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-3 h-3 rounded-full ${
-                      selectedRoom.actif ? 'bg-emerald-500 ring-4 ring-emerald-100' : 'bg-rose-500 ring-4 ring-rose-100'
+                      selectedRoom.actif
+                        ? 'bg-emerald-500 ring-4 ring-emerald-100'
+                        : 'bg-rose-500 ring-4 ring-rose-100'
                     }`}
                   />
                   <div>
                     <p className="font-bold text-slate-800 text-sm">
-                      {selectedRoom.actif ? 'Salle active et ouverte' : 'Salle désactivée / hors service'}
+                      {selectedRoom.actif
+                        ? 'Salle active et ouverte'
+                        : 'Salle désactivée / hors service'}
                     </p>
                     <p className="text-slate-500 text-xxs">
                       {selectedRoom.actif
                         ? 'Visible au grand public et éligible aux réservations citoyennes.'
-                        : 'Masquée pour le public, réservations bloquées (maintenance / travaux).' }
+                        : 'Masquée pour le public, réservations bloquées (maintenance / travaux).'}
                     </p>
                   </div>
                 </div>
@@ -1112,11 +1200,15 @@ export default function RoomsManagementPage() {
               {/* Description */}
               {selectedRoom.description ? (
                 <div className="p-3 bg-white border border-slate-200 rounded-xl">
-                  <span className="font-semibold text-slate-700 block mb-1">Description &amp; Vocation</span>
+                  <span className="font-semibold text-slate-700 block mb-1">
+                    Description &amp; Vocation
+                  </span>
                   <p className="text-slate-600 leading-relaxed">{selectedRoom.description}</p>
                 </div>
               ) : (
-                <p className="text-slate-400 italic">Aucune description enregistrée pour cet équipement.</p>
+                <p className="text-slate-400 italic">
+                  Aucune description enregistrée pour cet équipement.
+                </p>
               )}
 
               {/* Grille des caractéristiques réelles */}
@@ -1128,11 +1220,20 @@ export default function RoomsManagementPage() {
                     <span>Localisation &amp; Dimensions</span>
                   </div>
                   <div className="space-y-1 text-slate-700">
-                    <p><span className="text-slate-400 font-medium">Adresse :</span> {selectedRoom.adresse}</p>
-                    <p><span className="text-slate-400 font-medium">Commune :</span> {selectedRoom.codePostal} {selectedRoom.ville}</p>
+                    <p>
+                      <span className="text-slate-400 font-medium">Adresse :</span>{' '}
+                      {selectedRoom.adresse}
+                    </p>
+                    <p>
+                      <span className="text-slate-400 font-medium">Commune :</span>{' '}
+                      {selectedRoom.codePostal} {selectedRoom.ville}
+                    </p>
                     <p className="flex items-center gap-1.5">
                       <Maximize2 className="w-3.5 h-3.5 text-slate-400" />
-                      <span className="font-semibold text-slate-900">{selectedRoom.surfaceM2} m²</span> de superficie utile
+                      <span className="font-semibold text-slate-900">
+                        {selectedRoom.surfaceM2} m²
+                      </span>{' '}
+                      de superficie utile
                     </p>
                   </div>
                 </div>
@@ -1146,11 +1247,15 @@ export default function RoomsManagementPage() {
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <span className="text-slate-600">Configuration assise :</span>
-                      <span className="font-bold text-slate-900">{selectedRoom.capaciteAssise} personnes</span>
+                      <span className="font-bold text-slate-900">
+                        {selectedRoom.capaciteAssise} personnes
+                      </span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-slate-600">Configuration debout :</span>
-                      <span className="font-bold text-slate-900">{selectedRoom.capaciteDebout} personnes</span>
+                      <span className="font-bold text-slate-900">
+                        {selectedRoom.capaciteDebout} personnes
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1323,7 +1428,9 @@ export default function RoomsManagementPage() {
                   type="number"
                   min="0"
                   value={editFormData.capaciteAssise}
-                  onChange={e => setEditFormData({ ...editFormData, capaciteAssise: e.target.value })}
+                  onChange={e =>
+                    setEditFormData({ ...editFormData, capaciteAssise: e.target.value })
+                  }
                   error={editFormErrors.capaciteAssise}
                 />
                 <Input
@@ -1331,20 +1438,26 @@ export default function RoomsManagementPage() {
                   type="number"
                   min="0"
                   value={editFormData.capaciteDebout}
-                  onChange={e => setEditFormData({ ...editFormData, capaciteDebout: e.target.value })}
+                  onChange={e =>
+                    setEditFormData({ ...editFormData, capaciteDebout: e.target.value })
+                  }
                   error={editFormErrors.capaciteDebout}
                 />
               </div>
 
               {/* Équipements inclus */}
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                <span className="font-semibold text-slate-800 block">Équipements et accessibilité</span>
+                <span className="font-semibold text-slate-800 block">
+                  Équipements et accessibilité
+                </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={editFormData.accesPmr}
-                      onChange={e => setEditFormData({ ...editFormData, accesPmr: e.target.checked })}
+                      onChange={e =>
+                        setEditFormData({ ...editFormData, accesPmr: e.target.checked })
+                      }
                       className="rounded text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]"
                     />
                     <span>Accès PMR</span>
@@ -1354,7 +1467,9 @@ export default function RoomsManagementPage() {
                     <input
                       type="checkbox"
                       checked={editFormData.cuisineEquipee}
-                      onChange={e => setEditFormData({ ...editFormData, cuisineEquipee: e.target.checked })}
+                      onChange={e =>
+                        setEditFormData({ ...editFormData, cuisineEquipee: e.target.checked })
+                      }
                       className="rounded text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]"
                     />
                     <span>Cuisine équipée</span>
@@ -1364,7 +1479,9 @@ export default function RoomsManagementPage() {
                     <input
                       type="checkbox"
                       checked={editFormData.climatisation}
-                      onChange={e => setEditFormData({ ...editFormData, climatisation: e.target.checked })}
+                      onChange={e =>
+                        setEditFormData({ ...editFormData, climatisation: e.target.checked })
+                      }
                       className="rounded text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]"
                     />
                     <span>Climatisation</span>
@@ -1374,7 +1491,9 @@ export default function RoomsManagementPage() {
                     <input
                       type="checkbox"
                       checked={editFormData.parking}
-                      onChange={e => setEditFormData({ ...editFormData, parking: e.target.checked })}
+                      onChange={e =>
+                        setEditFormData({ ...editFormData, parking: e.target.checked })
+                      }
                       className="rounded text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]"
                     />
                     <span>Parking</span>
@@ -1384,7 +1503,9 @@ export default function RoomsManagementPage() {
                     <input
                       type="checkbox"
                       checked={editFormData.sonoVideo}
-                      onChange={e => setEditFormData({ ...editFormData, sonoVideo: e.target.checked })}
+                      onChange={e =>
+                        setEditFormData({ ...editFormData, sonoVideo: e.target.checked })
+                      }
                       className="rounded text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]"
                     />
                     <span>Sono / Vidéo</span>
@@ -1531,7 +1652,9 @@ export default function RoomsManagementPage() {
                 type="number"
                 min="0"
                 value={createFormData.capaciteAssise}
-                onChange={e => setCreateFormData({ ...createFormData, capaciteAssise: e.target.value })}
+                onChange={e =>
+                  setCreateFormData({ ...createFormData, capaciteAssise: e.target.value })
+                }
                 error={createFormErrors.capaciteAssise}
               />
               <Input
@@ -1539,20 +1662,26 @@ export default function RoomsManagementPage() {
                 type="number"
                 min="0"
                 value={createFormData.capaciteDebout}
-                onChange={e => setCreateFormData({ ...createFormData, capaciteDebout: e.target.value })}
+                onChange={e =>
+                  setCreateFormData({ ...createFormData, capaciteDebout: e.target.value })
+                }
                 error={createFormErrors.capaciteDebout}
               />
             </div>
 
             {/* Équipements inclus */}
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-              <span className="font-semibold text-slate-800 block">Équipements &amp; accessibilité</span>
+              <span className="font-semibold text-slate-800 block">
+                Équipements &amp; accessibilité
+              </span>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <label className="flex items-center gap-2 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={createFormData.accesPmr}
-                    onChange={e => setCreateFormData({ ...createFormData, accesPmr: e.target.checked })}
+                    onChange={e =>
+                      setCreateFormData({ ...createFormData, accesPmr: e.target.checked })
+                    }
                     className="rounded text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]"
                   />
                   <span>Accès PMR</span>
@@ -1562,7 +1691,9 @@ export default function RoomsManagementPage() {
                   <input
                     type="checkbox"
                     checked={createFormData.cuisineEquipee}
-                    onChange={e => setCreateFormData({ ...createFormData, cuisineEquipee: e.target.checked })}
+                    onChange={e =>
+                      setCreateFormData({ ...createFormData, cuisineEquipee: e.target.checked })
+                    }
                     className="rounded text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]"
                   />
                   <span>Cuisine équipée</span>
@@ -1572,7 +1703,9 @@ export default function RoomsManagementPage() {
                   <input
                     type="checkbox"
                     checked={createFormData.climatisation}
-                    onChange={e => setCreateFormData({ ...createFormData, climatisation: e.target.checked })}
+                    onChange={e =>
+                      setCreateFormData({ ...createFormData, climatisation: e.target.checked })
+                    }
                     className="rounded text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]"
                   />
                   <span>Climatisation</span>
@@ -1582,7 +1715,9 @@ export default function RoomsManagementPage() {
                   <input
                     type="checkbox"
                     checked={createFormData.parking}
-                    onChange={e => setCreateFormData({ ...createFormData, parking: e.target.checked })}
+                    onChange={e =>
+                      setCreateFormData({ ...createFormData, parking: e.target.checked })
+                    }
                     className="rounded text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]"
                   />
                   <span>Parking</span>
@@ -1592,7 +1727,9 @@ export default function RoomsManagementPage() {
                   <input
                     type="checkbox"
                     checked={createFormData.sonoVideo}
-                    onChange={e => setCreateFormData({ ...createFormData, sonoVideo: e.target.checked })}
+                    onChange={e =>
+                      setCreateFormData({ ...createFormData, sonoVideo: e.target.checked })
+                    }
                     className="rounded text-[var(--theme-primary)] focus:ring-[var(--theme-primary)]"
                   />
                   <span>Sono / Vidéo</span>
@@ -1602,7 +1739,9 @@ export default function RoomsManagementPage() {
                   <input
                     type="checkbox"
                     checked={createFormData.actif}
-                    onChange={e => setCreateFormData({ ...createFormData, actif: e.target.checked })}
+                    onChange={e =>
+                      setCreateFormData({ ...createFormData, actif: e.target.checked })
+                    }
                     className="rounded text-emerald-600 focus:ring-emerald-500"
                   />
                   <span>Activer immédiatement</span>

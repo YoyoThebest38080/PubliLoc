@@ -11,10 +11,7 @@
 export type RoleSignataire = 'USAGER' | 'ELU_MAIRE' | 'GESTIONNAIRE';
 
 export type MethodeSignature =
-  | 'VALIDATION_FORMELLE'
-  | 'ELECTRONIQUE_OTP'
-  | 'TRACE_MANUSCRIT'
-  | 'CERTIFICAT';
+  'VALIDATION_FORMELLE' | 'ELECTRONIQUE_OTP' | 'TRACE_MANUSCRIT' | 'CERTIFICAT';
 
 export interface SignatureEntity {
   id: string; // UUID

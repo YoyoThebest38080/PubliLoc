@@ -56,10 +56,13 @@ export function isReservationEligibleForIcal(statut: string): boolean {
 /**
  * Valide le contrôle d'accès : la réservation doit appartenir à l'usager authentifié.
  */
-export function validateReservationOwnership(reservation: IcalReservation, currentUserId: string): void {
+export function validateReservationOwnership(
+  reservation: IcalReservation,
+  currentUserId: string,
+): void {
   if (!currentUserId || !reservation.userId || reservation.userId !== currentUserId) {
     throw new Error(
-      `Accès refusé : la réservation ${reservation.reference || reservation.id} n'appartient pas à l'usager authentifié.`
+      `Accès refusé : la réservation ${reservation.reference || reservation.id} n'appartient pas à l'usager authentifié.`,
     );
   }
 }
@@ -131,10 +134,7 @@ export function foldIcalLine(line: string): string {
 /**
  * Construit la chaîne de lieu complète (Nom de salle + Adresse).
  */
-export function buildLocationString(
-  slot: IcalRoomSlot,
-  commune?: IcalCommuneConfig
-): string {
+export function buildLocationString(slot: IcalRoomSlot, commune?: IcalCommuneConfig): string {
   const nom = slot.roomNom || 'Salle municipale';
   const parts: string[] = [nom];
 
@@ -162,7 +162,7 @@ function generateVEvent(
   slot: IcalRoomSlot,
   slotIndex: number,
   nowUtcStr: string,
-  commune?: IcalCommuneConfig
+  commune?: IcalCommuneConfig,
 ): string[] {
   const uid = `publiloc-${reservation.reference}-${slot.id || slotIndex}@publiloc.fr`;
   const dtStart = formatIcalDateTime(slot.dateDebut);
@@ -206,7 +206,7 @@ function generateVEvent(
 export function generateReservationIcal(
   reservation: IcalReservation,
   currentUserId: string,
-  commune?: IcalCommuneConfig
+  commune?: IcalCommuneConfig,
 ): string {
   // 1. Contrôle d'accès RBAC usager
   validateReservationOwnership(reservation, currentUserId);
@@ -214,7 +214,7 @@ export function generateReservationIcal(
   // 2. Contrôle d'éligibilité du statut
   if (!isReservationEligibleForIcal(reservation.statut)) {
     throw new Error(
-      `La réservation ${reservation.reference} au statut "${reservation.statut}" n'est pas éligible à l'export calendrier. Seules les réservations validées ou terminées peuvent être exportées.`
+      `La réservation ${reservation.reference} au statut "${reservation.statut}" n'est pas éligible à l'export calendrier. Seules les réservations validées ou terminées peuvent être exportées.`,
     );
   }
 
@@ -222,7 +222,7 @@ export function generateReservationIcal(
   const slots = reservation.reservationRooms || [];
   if (slots.length === 0) {
     throw new Error(
-      `La réservation ${reservation.reference} ne comporte aucun créneau de salle à exporter.`
+      `La réservation ${reservation.reference} ne comporte aucun créneau de salle à exporter.`,
     );
   }
 
@@ -258,7 +258,7 @@ export function generateReservationIcal(
 export function generateAllEligibleReservationsIcal(
   reservations: IcalReservation[],
   currentUserId: string,
-  commune?: IcalCommuneConfig
+  commune?: IcalCommuneConfig,
 ): string {
   if (!currentUserId) {
     throw new Error('Authentification requise pour exporter le calendrier des réservations.');
@@ -266,12 +266,12 @@ export function generateAllEligibleReservationsIcal(
 
   // Filtrage strict : usager connecté + statuts VALIDEE ou TERMINEE
   const eligibleReservations = reservations.filter(
-    (r) => r.userId === currentUserId && isReservationEligibleForIcal(r.statut)
+    r => r.userId === currentUserId && isReservationEligibleForIcal(r.statut),
   );
 
   if (eligibleReservations.length === 0) {
     throw new Error(
-      'Aucune réservation validée ou terminée éligible à l\'export calendrier n\'a été trouvée.'
+      "Aucune réservation validée ou terminée éligible à l'export calendrier n'a été trouvée.",
     );
   }
 
@@ -302,9 +302,7 @@ export function generateAllEligibleReservationsIcal(
   }
 
   if (totalSlotsExported === 0) {
-    throw new Error(
-      'Aucun créneau de salle trouvé parmi vos réservations validées ou terminées.'
-    );
+    throw new Error('Aucun créneau de salle trouvé parmi vos réservations validées ou terminées.');
   }
 
   lines.push('END:VCALENDAR');

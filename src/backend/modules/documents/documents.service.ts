@@ -34,7 +34,7 @@ import { MAX_DOCUMENT_FILE_SIZE_BYTES } from './documents.schemas';
 export class DocumentsService {
   constructor(
     private repo: IDocumentsRepository = documentsRepository,
-    private getStorage: () => IDocumentStorage = () => getDocumentStorage()
+    private getStorage: () => IDocumentStorage = () => getDocumentStorage(),
   ) {}
 
   /**
@@ -43,7 +43,7 @@ export class DocumentsService {
   async createDocument(
     input: CreateDocumentInput,
     user?: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<DocumentEntity> {
     logger.info("Enregistrement des métadonnées d'un nouveau document", {
       context: 'DocumentsService.createDocument',
@@ -58,7 +58,7 @@ export class DocumentsService {
 
     if (input.taille_octets > MAX_DOCUMENT_FILE_SIZE_BYTES) {
       throw new ValidationError(
-        `La taille du document (${(input.taille_octets / (1024 * 1024)).toFixed(2)} Mo) dépasse le plafond maximal autorisé de 10 Mo.`
+        `La taille du document (${(input.taille_octets / (1024 * 1024)).toFixed(2)} Mo) dépasse le plafond maximal autorisé de 10 Mo.`,
       );
     }
 
@@ -93,7 +93,7 @@ export class DocumentsService {
   async listDocuments(
     filters: DocumentFilterOptions,
     user?: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<DocumentEntity[]> {
     if (!user) {
       throw new UnauthorizedError('Authentification requise pour consulter les documents.');
@@ -108,7 +108,7 @@ export class DocumentsService {
       // Un usager régulier ne peut consulter que ses propres documents
       if (filters.uploader_user_id && filters.uploader_user_id !== user.sub) {
         throw new ForbiddenError(
-          "Vous n'êtes pas autorisé à consulter les documents d'un autre utilisateur."
+          "Vous n'êtes pas autorisé à consulter les documents d'un autre utilisateur.",
         );
       }
       effectiveFilters.uploader_user_id = user.sub;
@@ -133,7 +133,7 @@ export class DocumentsService {
   async getDocumentById(
     id: string,
     user?: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<DocumentEntity> {
     const document = await this.repo.findById(id);
     if (!document) {
@@ -159,12 +159,12 @@ export class DocumentsService {
   async getDocumentByStorageUri(
     storageUri: string,
     user?: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<DocumentEntity> {
     const document =
       typeof this.repo.findByStorageUri === 'function'
         ? await this.repo.findByStorageUri(storageUri)
-        : (await this.repo.findAll()).find((d) => d.storage_uri === storageUri) ?? null;
+        : ((await this.repo.findAll()).find(d => d.storage_uri === storageUri) ?? null);
 
     if (!document) {
       throw new NotFoundError(`Document introuvable pour l'URI de stockage fournie.`);
@@ -193,13 +193,13 @@ export class DocumentsService {
     id: string,
     input: UpdateDocumentVerificationStatusInput,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<DocumentEntity> {
     // 1. Contrôle d'accès RBAC selon l'opération
     if (input.statut_verification === 'PURGE') {
       if (user.role !== USER_ROLES.ADMINISTRATEUR) {
         throw new ForbiddenError(
-          "Seuls les administrateurs peuvent procéder à la purge RGPD d'un document."
+          "Seuls les administrateurs peuvent procéder à la purge RGPD d'un document.",
         );
       }
     } else {
@@ -208,7 +208,7 @@ export class DocumentsService {
 
       if (!isManager) {
         throw new ForbiddenError(
-          'Seuls les gestionnaires et administrateurs peuvent modifier le statut de vérification des documents.'
+          'Seuls les gestionnaires et administrateurs peuvent modifier le statut de vérification des documents.',
         );
       }
     }
@@ -231,16 +231,14 @@ export class DocumentsService {
       input.statut_verification !== 'PURGE'
     ) {
       throw new ValidationError(
-        'Le statut de vérification doit être soit "VALIDE", "REJETE" ou "PURGE".'
+        'Le statut de vérification doit être soit "VALIDE", "REJETE" ou "PURGE".',
       );
     }
 
     // 5. Contrôle du motif obligatoire pour la purge RGPD
     const motifEffectif = (input.motif_purge ?? input.motif_rejet)?.trim();
     if (input.statut_verification === 'PURGE' && !motifEffectif) {
-      throw new ValidationError(
-        "Un motif est obligatoire pour procéder à la purge d'un document."
-      );
+      throw new ValidationError("Un motif est obligatoire pour procéder à la purge d'un document.");
     }
 
     // 6. Purge effective du fichier physique sous-jacent avant mise à jour en base
@@ -260,7 +258,8 @@ export class DocumentsService {
           }
           if (typeof storageError === 'object' && storageError !== null) {
             const err = storageError as { code?: unknown; status?: unknown; message?: unknown };
-            const code = typeof err.code === 'string' || typeof err.code === 'number' ? err.code : undefined;
+            const code =
+              typeof err.code === 'string' || typeof err.code === 'number' ? err.code : undefined;
             const status = typeof err.status === 'number' ? err.status : undefined;
             const message = typeof err.message === 'string' ? err.message : undefined;
 
@@ -289,7 +288,7 @@ export class DocumentsService {
                 documentId: id,
                 storageUri: document.storage_uri,
               },
-            }
+            },
           );
           throw storageError;
         }
@@ -300,7 +299,7 @@ export class DocumentsService {
             context: 'DocumentsService.updateVerificationStatus',
             correlationId: options?.correlationId,
             meta: { documentId: id, storageUri: document.storage_uri },
-          }
+          },
         );
       }
     }
@@ -309,7 +308,7 @@ export class DocumentsService {
     const updated = await this.repo.updateVerificationStatus(
       id,
       input.statut_verification,
-      motifEffectif ?? null
+      motifEffectif ?? null,
     );
 
     if (!updated) {
@@ -329,7 +328,7 @@ export class DocumentsService {
           modifiePar: user.sub,
           estPurge: input.statut_verification === 'PURGE',
         },
-      }
+      },
     );
 
     return updated;

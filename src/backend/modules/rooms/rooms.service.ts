@@ -129,7 +129,7 @@ export class RoomsService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<RoomEntity> {
     // 1. Validations de cohérence métier
     this.validateRoomConsistency(data);
@@ -170,7 +170,7 @@ export class RoomsService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<RoomEntity> {
     // 1. Vérification de l'existence de la salle
     const existing = await this.repo.findById(id);
@@ -224,7 +224,7 @@ export class RoomsService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<RoomEntity> {
     const existing = await this.repo.findById(id);
     if (!existing) {
@@ -254,7 +254,7 @@ export class RoomsService {
    */
   async getPhotos(
     roomId: string,
-    options?: { isManager?: boolean; correlationId?: string }
+    options?: { isManager?: boolean; correlationId?: string },
   ): Promise<RoomPhotoEntity[]> {
     const room = await this.repo.findById(roomId);
     if (!room) {
@@ -277,7 +277,7 @@ export class RoomsService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<RoomPhotoEntity> {
     const room = await this.repo.findById(roomId);
     if (!room) {
@@ -312,7 +312,7 @@ export class RoomsService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<void> {
     const room = await this.repo.findById(roomId);
     if (!room) {
@@ -349,7 +349,7 @@ export class RoomsService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<RoomPhotoEntity> {
     const room = await this.repo.findById(roomId);
     if (!room) {
@@ -384,7 +384,7 @@ export class RoomsService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<RoomPhotoEntity> {
     const room = await this.repo.findById(roomId);
     if (!room) {
@@ -408,7 +408,7 @@ export class RoomsService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<void> {
     const room = await this.repo.findById(roomId);
     if (!room) {
@@ -444,7 +444,9 @@ export class RoomsService {
     }
 
     if (assise === 0 && debout === 0) {
-      throw new ValidationError('Au moins une capacité (assise ou debout) doit être strictement supérieure à 0.');
+      throw new ValidationError(
+        'Au moins une capacité (assise ou debout) doit être strictement supérieure à 0.',
+      );
     }
   }
 
@@ -453,7 +455,7 @@ export class RoomsService {
    */
   async getRoomAvailability(
     roomIdOrCode: string,
-    params?: { dateDebut?: string; dateFin?: string; correlationId?: string }
+    params?: { dateDebut?: string; dateFin?: string; correlationId?: string },
   ): Promise<{
     roomId: string;
     roomNom: string;
@@ -466,9 +468,10 @@ export class RoomsService {
     }[];
     unavailableDates: string[];
   }> {
-    const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
-      roomIdOrCode
-    );
+    const isUuid =
+      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+        roomIdOrCode,
+      );
     const room = isUuid
       ? await this.repo.findById(roomIdOrCode)
       : await this.repo.findByCode(roomIdOrCode);
@@ -480,7 +483,7 @@ export class RoomsService {
     const occupiedSlots = await this.repo.getRoomOccupiedSlots(
       room.id,
       params?.dateDebut,
-      params?.dateFin
+      params?.dateFin,
     );
 
     const unavailableSet = new Set<string>();
@@ -551,7 +554,9 @@ export class RoomsService {
     if (params?.dateDebut) {
       start = new Date(params.dateDebut);
       if (isNaN(start.getTime())) {
-        throw new ValidationError('Format de dateDebut invalide. Utilisez le format ISO (ex: 2026-09-01)');
+        throw new ValidationError(
+          'Format de dateDebut invalide. Utilisez le format ISO (ex: 2026-09-01)',
+        );
       }
     } else {
       start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
@@ -561,14 +566,18 @@ export class RoomsService {
     if (params?.dateFin) {
       end = new Date(params.dateFin);
       if (isNaN(end.getTime())) {
-        throw new ValidationError('Format de dateFin invalide. Utilisez le format ISO (ex: 2026-09-30)');
+        throw new ValidationError(
+          'Format de dateFin invalide. Utilisez le format ISO (ex: 2026-09-30)',
+        );
       }
     } else {
       end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
     }
 
     if (end.getTime() <= start.getTime()) {
-      throw new ValidationError('La date de fin doit être strictement postérieure à la date de début.');
+      throw new ValidationError(
+        'La date de fin doit être strictement postérieure à la date de début.',
+      );
     }
 
     const startMs = start.getTime();
@@ -621,10 +630,13 @@ export class RoomsService {
     }
 
     // Tri par taux d'occupation décroissant
-    statsList.sort((a, b) => b.tauxOccupation - a.tauxOccupation || a.roomNom.localeCompare(b.roomNom));
+    statsList.sort(
+      (a, b) => b.tauxOccupation - a.tauxOccupation || a.roomNom.localeCompare(b.roomNom),
+    );
 
     const totalRates = statsList.reduce((acc, s) => acc + s.tauxOccupation, 0);
-    const tauxMoyen = statsList.length > 0 ? Math.round((totalRates / statsList.length) * 100) / 100 : 0;
+    const tauxMoyen =
+      statsList.length > 0 ? Math.round((totalRates / statsList.length) * 100) / 100 : 0;
 
     logger.info('Calcul du taux d’occupation des salles réalisé avec succès', {
       context: 'RoomsService.getRoomsOccupation',
@@ -673,7 +685,9 @@ export class RoomsService {
     if (params?.dateDebut) {
       start = new Date(params.dateDebut);
       if (isNaN(start.getTime())) {
-        throw new ValidationError('Format de dateDebut invalide. Utilisez le format ISO (ex: 2026-09-01)');
+        throw new ValidationError(
+          'Format de dateDebut invalide. Utilisez le format ISO (ex: 2026-09-01)',
+        );
       }
     } else {
       start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
@@ -683,14 +697,18 @@ export class RoomsService {
     if (params?.dateFin) {
       end = new Date(params.dateFin);
       if (isNaN(end.getTime())) {
-        throw new ValidationError('Format de dateFin invalide. Utilisez le format ISO (ex: 2026-09-30)');
+        throw new ValidationError(
+          'Format de dateFin invalide. Utilisez le format ISO (ex: 2026-09-30)',
+        );
       }
     } else {
       end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
     }
 
     if (end.getTime() <= start.getTime()) {
-      throw new ValidationError('La date de fin doit être strictement postérieure à la date de début.');
+      throw new ValidationError(
+        'La date de fin doit être strictement postérieure à la date de début.',
+      );
     }
 
     const startIso = start.toISOString();
@@ -698,9 +716,9 @@ export class RoomsService {
 
     const activeRooms = await this.repo.findAll({ actifOnly: true });
     const counts = await this.repo.getRoomsReservationCounts(startIso, endIso);
-    const countMap = new Map(counts.map((c) => [c.roomId, c]));
+    const countMap = new Map(counts.map(c => [c.roomId, c]));
 
-    const rankedRooms: TopReservedRoomItem[] = activeRooms.map((room) => {
+    const rankedRooms: TopReservedRoomItem[] = activeRooms.map(room => {
       const c = countMap.get(room.id);
       return {
         roomId: room.id,
@@ -716,7 +734,7 @@ export class RoomsService {
 
     // Tri par nombre de réservations décroissant, puis nom alphabétique en cas d'égalité
     rankedRooms.sort(
-      (a, b) => b.reservationsCount - a.reservationsCount || a.roomNom.localeCompare(b.roomNom)
+      (a, b) => b.reservationsCount - a.reservationsCount || a.roomNom.localeCompare(b.roomNom),
     );
 
     const limit = Math.max(1, params?.limit ?? 5);

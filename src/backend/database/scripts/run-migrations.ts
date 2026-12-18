@@ -27,16 +27,22 @@ async function main() {
       console.error(`Migration ${r.version} (${r.name}) failed: ${r.error}`);
       process.exit(1);
     }
-    console.log(`  ✓ Migration ${r.version} (${r.name}): OK (Already executed: ${r.alreadyExecuted}, duration: ${r.durationMs}ms)`);
+    console.log(
+      `  ✓ Migration ${r.version} (${r.name}): OK (Already executed: ${r.alreadyExecuted}, duration: ${r.durationMs}ms)`,
+    );
   }
 
   // 3. Verify state
   console.log('\n[3/4] Verifying created database state...');
   const state = await verifyDatabaseState();
-  console.log(`Business tables created: ${state.tablesCount} (Expected: >= 28, currently: 30 with billing & payment config)`);
+  console.log(
+    `Business tables created: ${state.tablesCount} (Expected: >= 28, currently: 30 with billing & payment config)`,
+  );
   console.log(`Roles: ${state.rolesCount} (Expected: 3)`);
   console.log(`Themes: ${state.themesCount} (Expected: 8)`);
-  console.log(`Commune config initialized: ${state.hasCommuneConfig} (Active theme: ${state.activeThemeId})`);
+  console.log(
+    `Commune config initialized: ${state.hasCommuneConfig} (Active theme: ${state.activeThemeId})`,
+  );
 
   // 4. Run integrity tests
   console.log('\n[4/4] Running isolated integrity tests (transactional with rollback)...');
@@ -59,7 +65,7 @@ async function main() {
   }
 }
 
-main().catch(async (err) => {
+main().catch(async err => {
   console.error('Unhandled migration error:', err);
   await closePool();
   process.exit(1);

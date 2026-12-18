@@ -42,18 +42,15 @@ export class SmtpNotificationSender implements INotificationSender {
   private host: string;
   private port: number;
 
-  constructor(
-    config?: Record<string, unknown> | SmtpConfig,
-    transporterOverride?: Transporter
-  ) {
+  constructor(config?: Record<string, unknown> | SmtpConfig, transporterOverride?: Transporter) {
     const raw = (config || {}) as SmtpConfig;
     const isSecure = raw.secure === true || String(raw.secure) === 'true';
     const rawPort =
       raw.port !== undefined && raw.port !== null && raw.port !== ''
         ? Number(raw.port)
         : isSecure
-        ? 465
-        : 587;
+          ? 465
+          : 587;
 
     this.port = isNaN(rawPort) || rawPort <= 0 ? (isSecure ? 465 : 587) : rawPort;
     this.host = (raw.host || 'localhost').toString().trim();
@@ -123,7 +120,7 @@ export class SmtpNotificationSender implements INotificationSender {
             port: this.port,
             timestamp,
           },
-        }
+        },
       );
 
       return {
@@ -133,8 +130,7 @@ export class SmtpNotificationSender implements INotificationSender {
         provider: this.providerName,
       };
     } catch (err: unknown) {
-      const errorMessage =
-        err instanceof Error ? err.message : String(err);
+      const errorMessage = err instanceof Error ? err.message : String(err);
 
       logger.warn(
         `[NOTIFICATION - SMTP ERROR] Échec de transmission SMTP vers ${message.to} : ${errorMessage}`,
@@ -148,7 +144,7 @@ export class SmtpNotificationSender implements INotificationSender {
             error: errorMessage,
             timestamp,
           },
-        }
+        },
       );
 
       return {

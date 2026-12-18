@@ -75,7 +75,7 @@ export class AdminService {
    */
   async createUser(
     input: AdminCreateUserInput,
-    context: ProvisionContext
+    context: ProvisionContext,
   ): Promise<AdminCreateUserResult> {
     const normalizedEmail = input.email.toLowerCase().trim();
 
@@ -253,7 +253,7 @@ export class AdminService {
    */
   async forceLogoutUser(
     targetUserId: string,
-    context: ProvisionContext
+    context: ProvisionContext,
   ): Promise<{ success: boolean; message: string; targetUserId: string }> {
     // 1. Vérification de l'existence de l'utilisateur
     const user = await this.authRepo.findById(targetUserId);
@@ -265,7 +265,7 @@ export class AdminService {
     await sessionRevocationService.revokeAllUserSessions(
       targetUserId,
       'ADMIN_FORCE_LOGOUT',
-      context.correlationId
+      context.correlationId,
     );
 
     // 3. Traçabilité dans audit_logs

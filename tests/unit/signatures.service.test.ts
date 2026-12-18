@@ -90,7 +90,9 @@ describe('SignaturesService Unit Tests', () => {
     created_at: new Date('2026-01-02'),
   };
 
-  const createMockDocsRepo = (doc: DocumentEntity | null = dummyDocument): IDocumentsRepository => ({
+  const createMockDocsRepo = (
+    doc: DocumentEntity | null = dummyDocument,
+  ): IDocumentsRepository => ({
     create: async () => dummyDocument,
     findById: async (id: string) => (id === doc?.id ? doc : null),
     findByReference: async () => null,
@@ -99,7 +101,9 @@ describe('SignaturesService Unit Tests', () => {
     updateVerificationStatus: async () => doc,
   });
 
-  const createMockSignaturesRepo = (overrides?: Partial<ISignaturesRepository>): ISignaturesRepository => ({
+  const createMockSignaturesRepo = (
+    overrides?: Partial<ISignaturesRepository>,
+  ): ISignaturesRepository => ({
     create: async (data: CreateFormalSignatureInput) => ({
       ...dummySignature,
       document_id: data.document_id,
@@ -142,19 +146,22 @@ describe('SignaturesService Unit Tests', () => {
           ip: '10.0.0.1',
           userAgent: 'TestBrowser',
         },
-        dummyCitoyen
+        dummyCitoyen,
       );
 
       assert.strictEqual(result.role_signataire, 'USAGER');
       assert.strictEqual(result.signed_by_user_id, dummyCitoyen.sub);
       assert.strictEqual(result.methode_signature, 'VALIDATION_FORMELLE');
-      assert.strictEqual((createdData as CreateFormalSignatureInput | null)?.role_signataire, 'USAGER');
+      assert.strictEqual(
+        (createdData as CreateFormalSignatureInput | null)?.role_signataire,
+        'USAGER',
+      );
     });
 
     it('should map GESTIONNAIRE to GESTIONNAIRE role_signataire', async () => {
       let createdRole: string | null = null;
       const sigRepo = createMockSignaturesRepo({
-        create: async (data) => {
+        create: async data => {
           createdRole = data.role_signataire;
           return {
             ...dummySignature,
@@ -174,7 +181,7 @@ describe('SignaturesService Unit Tests', () => {
           documentId: 'doc-uuid-1',
           ip: '10.0.0.2',
         },
-        dummyManager
+        dummyManager,
       );
 
       assert.strictEqual(result.role_signataire, 'GESTIONNAIRE');
@@ -184,7 +191,7 @@ describe('SignaturesService Unit Tests', () => {
     it('should default ADMINISTRATEUR to ELU_MAIRE role_signataire', async () => {
       let createdRole: string | null = null;
       const sigRepo = createMockSignaturesRepo({
-        create: async (data) => {
+        create: async data => {
           createdRole = data.role_signataire;
           return {
             ...dummySignature,
@@ -204,7 +211,7 @@ describe('SignaturesService Unit Tests', () => {
           documentId: 'doc-uuid-1',
           ip: '10.0.0.3',
         },
-        dummyAdmin
+        dummyAdmin,
       );
 
       assert.strictEqual(result.role_signataire, 'ELU_MAIRE');
@@ -220,7 +227,7 @@ describe('SignaturesService Unit Tests', () => {
           ip: '10.0.0.3',
           roleSignataireRequested: 'GESTIONNAIRE',
         },
-        dummyAdmin
+        dummyAdmin,
       );
 
       assert.strictEqual(result.role_signataire, 'GESTIONNAIRE');
@@ -238,14 +245,14 @@ describe('SignaturesService Unit Tests', () => {
               ip: '10.0.0.3',
               roleSignataireRequested: 'USAGER',
             },
-            dummyAdmin
+            dummyAdmin,
           );
         },
         (err: Error) => {
           assert(err instanceof ValidationError);
           assert(err.message.includes("qualité 'USAGER'"));
           return true;
-        }
+        },
       );
     });
 
@@ -261,14 +268,14 @@ describe('SignaturesService Unit Tests', () => {
               ip: '10.0.0.1',
               roleSignataireRequested: 'GESTIONNAIRE',
             },
-            dummyCitoyen
+            dummyCitoyen,
           );
         },
         (err: Error) => {
           assert(err instanceof ForbiddenError);
           assert(err.message.includes('CITOYEN'));
           return true;
-        }
+        },
       );
     });
 
@@ -283,13 +290,13 @@ describe('SignaturesService Unit Tests', () => {
               documentId: 'unknown-doc',
               ip: '10.0.0.1',
             },
-            dummyCitoyen
+            dummyCitoyen,
           );
         },
         (err: Error) => {
           assert(err instanceof NotFoundError);
           return true;
-        }
+        },
       );
     });
 
@@ -305,14 +312,14 @@ describe('SignaturesService Unit Tests', () => {
               ip: '10.0.0.1',
               signedByUserIdRequested: 'other-user-uuid',
             },
-            dummyCitoyen
+            dummyCitoyen,
           );
         },
         (err: Error) => {
           assert(err instanceof ForbiddenError);
           assert(err.message.includes('votre propre compte'));
           return true;
-        }
+        },
       );
     });
 
@@ -327,14 +334,14 @@ describe('SignaturesService Unit Tests', () => {
               documentId: 'doc-uuid-1',
               ip: '10.0.0.1',
             },
-            otherCitoyen
+            otherCitoyen,
           );
         },
         (err: Error) => {
           assert(err instanceof ForbiddenError);
           assert(err.message.includes('propriétaire'));
           return true;
-        }
+        },
       );
     });
 
@@ -351,14 +358,14 @@ describe('SignaturesService Unit Tests', () => {
               documentId: 'doc-uuid-1',
               ip: '10.0.0.1',
             },
-            dummyCitoyen
+            dummyCitoyen,
           );
         },
         (err: Error) => {
           assert(err instanceof ConflictError);
           assert(err.message.includes('déjà été acquitté'));
           return true;
-        }
+        },
       );
     });
 
@@ -373,13 +380,13 @@ describe('SignaturesService Unit Tests', () => {
               documentId: 'doc-uuid-1',
               ip: '10.0.0.1',
             },
-            null as any
+            null as any,
           );
         },
         (err: Error) => {
           assert(err instanceof UnauthorizedError);
           return true;
-        }
+        },
       );
     });
   });
@@ -421,7 +428,7 @@ describe('SignaturesService Unit Tests', () => {
         (err: Error) => {
           assert(err instanceof ForbiddenError);
           return true;
-        }
+        },
       );
     });
 
@@ -436,7 +443,7 @@ describe('SignaturesService Unit Tests', () => {
         (err: Error) => {
           assert(err instanceof NotFoundError);
           return true;
-        }
+        },
       );
     });
   });

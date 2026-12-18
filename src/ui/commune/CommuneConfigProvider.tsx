@@ -201,14 +201,10 @@ export function CommuneConfigProvider({ children }: { children: React.ReactNode 
       isLoading,
       refreshCommuneConfig: fetchConfig,
     }),
-    [commune, isLoaded, isLoading, fetchConfig]
+    [commune, isLoaded, isLoading, fetchConfig],
   );
 
-  return (
-    <CommuneConfigContext.Provider value={value}>
-      {children}
-    </CommuneConfigContext.Provider>
-  );
+  return <CommuneConfigContext.Provider value={value}>{children}</CommuneConfigContext.Provider>;
 }
 
 export function useCommuneConfig(): CommuneConfigContextType {

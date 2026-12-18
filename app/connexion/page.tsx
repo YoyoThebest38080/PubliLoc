@@ -11,9 +11,7 @@ export default function LoginPage() {
   return (
     <LoginClient
       quickLoginSlot={
-        quickLoginProfiles.length > 0 ? (
-          <QuickLoginPanel profiles={quickLoginProfiles} />
-        ) : null
+        quickLoginProfiles.length > 0 ? <QuickLoginPanel profiles={quickLoginProfiles} /> : null
       }
     />
   );

@@ -3,14 +3,30 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { AdminLayout } from '@/src/ui/layout/AdminLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/src/ui/components/Card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/src/ui/components/Card';
 import { Button } from '@/src/ui/components/Button';
 import { Input } from '@/src/ui/components/Input';
 import { Textarea } from '@/src/ui/components/Textarea';
 import { Select } from '@/src/ui/components/Select';
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/src/ui/components/Table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from '@/src/ui/components/Table';
 import { useTheme } from '@/src/ui/theme/ThemeProvider';
-import { useCommuneConfig, notifyCommuneConfigUpdated } from '@/src/ui/commune/CommuneConfigProvider';
+import {
+  useCommuneConfig,
+  notifyCommuneConfigUpdated,
+} from '@/src/ui/commune/CommuneConfigProvider';
 import { useToast } from '@/src/ui/components/Toast';
 import { apiClient } from '@/src/frontend/services/api-client';
 import {
@@ -161,12 +177,12 @@ export default function AdminSettingsPage() {
     try {
       const res = await apiClient.post<{ success: boolean; message: string }>(
         `/api/admin/users/${target.id}/revoke-sessions`,
-        {}
+        {},
       );
       if (res.success) {
         toast.success(
           'Déconnexion forcée effectuée',
-          res.data?.message || `Toutes les sessions actives de ${target.email} ont été invalidées.`
+          res.data?.message || `Toutes les sessions actives de ${target.email} ont été invalidées.`,
         );
         setSelectedUserToRevoke(null);
         await fetchUsers();
@@ -174,7 +190,10 @@ export default function AdminSettingsPage() {
         toast.error('Erreur', res.error?.message || 'Échec de la révocation des sessions.');
       }
     } catch (err: unknown) {
-      toast.error('Erreur', err instanceof Error ? err.message : 'Échec lors de la déconnexion forcée.');
+      toast.error(
+        'Erreur',
+        err instanceof Error ? err.message : 'Échec lors de la déconnexion forcée.',
+      );
     } finally {
       setRevokingUserId(null);
     }
@@ -224,11 +243,14 @@ export default function AdminSettingsPage() {
       if (res.success) {
         toast.success(
           'Politique RGPD mise à jour',
-          `Durée de conservation fixée à ${years} an(s).`
+          `Durée de conservation fixée à ${years} an(s).`,
         );
         await fetchRgpdStats();
       } else {
-        toast.error('Erreur', res.error?.message || 'Impossible de mettre à jour la politique RGPD.');
+        toast.error(
+          'Erreur',
+          res.error?.message || 'Impossible de mettre à jour la politique RGPD.',
+        );
       }
     } catch (err: unknown) {
       toast.error('Erreur', err instanceof Error ? err.message : 'Échec de la sauvegarde.');
@@ -249,7 +271,7 @@ export default function AdminSettingsPage() {
         const data = res.data;
         toast.success(
           'Anonymisation RGPD exécutée',
-          `${data?.totalAnonymises ?? 0} compte(s) anonymisé(s) avec succès sur ${data?.totalEligibles ?? 0} éligible(s).`
+          `${data?.totalAnonymises ?? 0} compte(s) anonymisé(s) avec succès sur ${data?.totalEligibles ?? 0} éligible(s).`,
         );
         setShowAnonymizeConfirm(false);
         await fetchRgpdStats();
@@ -266,13 +288,16 @@ export default function AdminSettingsPage() {
   const handlePurgeTileCache = async () => {
     setIsPurgingTiles(true);
     try {
-      const res = await apiClient.post<{ purgedCount: number; freedBytes: number }>('/api/tiles/purge', {});
+      const res = await apiClient.post<{ purgedCount: number; freedBytes: number }>(
+        '/api/tiles/purge',
+        {},
+      );
       if (res.success) {
         const count = res.data?.purgedCount ?? 0;
         const freedKb = Math.round((res.data?.freedBytes ?? 0) / 1024);
         toast.success(
           'Cache des tuiles purgé',
-          `${count} tuile(s) supprimée(s), ${freedKb} Ko d'espace disque libéré.`
+          `${count} tuile(s) supprimée(s), ${freedKb} Ko d'espace disque libéré.`,
         );
         setShowPurgeConfirm(false);
         await fetchTileStats();
@@ -322,7 +347,7 @@ export default function AdminSettingsPage() {
       if (res.success) {
         toast.success(
           'Configuration communale enregistrée',
-          'Les coordonnées, horaires et textes légaux ont été mis à jour dans le système.'
+          'Les coordonnées, horaires et textes légaux ont été mis à jour dans le système.',
         );
         notifyCommuneConfigUpdated();
         await fetchCommuneConfig();
@@ -339,7 +364,10 @@ export default function AdminSettingsPage() {
   const handleAddHourSlot = () => {
     setCommuneForm(prev => ({
       ...prev,
-      horairesAccueil: [...prev.horairesAccueil, { jours: 'Nouveau créneau', heures: '9h00 - 12h00' }],
+      horairesAccueil: [
+        ...prev.horairesAccueil,
+        { jours: 'Nouveau créneau', heures: '9h00 - 12h00' },
+      ],
     }));
   };
 
@@ -394,14 +422,16 @@ export default function AdminSettingsPage() {
 
   const [municipalityName, setMunicipalityName] = useState(commune.nomCommune);
   const [department, setDepartment] = useState(currentTheme.municipalEntity.department);
-  const [serviceEmail, setServiceEmail] = useState(commune.emailContact || 'contact@collectivite.fr');
+  const [serviceEmail, setServiceEmail] = useState(
+    commune.emailContact || 'contact@collectivite.fr',
+  );
   const [instructionDelayDays, setInstructionDelayDays] = useState('3');
 
   const handleSaveConfig = (e: React.FormEvent) => {
     e.preventDefault();
     toast.success(
       'Paramètres collectivité sauvegardés',
-      'Les paramètres généraux du portail communal ont été enregistrés.'
+      'Les paramètres généraux du portail communal ont été enregistrés.',
     );
   };
 
@@ -431,7 +461,9 @@ export default function AdminSettingsPage() {
       <AdminLayout title="Administration Système">
         <div className="p-16 flex flex-col items-center justify-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-[var(--theme-primary)]" />
-          <p className="text-xs text-slate-500 font-medium">Vérification des droits administrateur...</p>
+          <p className="text-xs text-slate-500 font-medium">
+            Vérification des droits administrateur...
+          </p>
         </div>
       </AdminLayout>
     );
@@ -449,7 +481,9 @@ export default function AdminSettingsPage() {
             Accès réservé aux administrateurs système
           </h2>
           <p className="text-xs text-slate-600 leading-relaxed">
-            La configuration du système, des thèmes graphiques et l&apos;accès aux journaux d&apos;audit sont strictement réservés au profil <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
+            La configuration du système, des thèmes graphiques et l&apos;accès aux journaux
+            d&apos;audit sont strictement réservés au profil{' '}
+            <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
           </p>
           <div className="pt-2">
             <Link href="/connexion">
@@ -512,11 +546,15 @@ export default function AdminSettingsPage() {
               Tableau de bord de synthèse &amp; Palmarès des réservations
             </h3>
             <p className="text-xs text-blue-100/90 max-w-xl">
-              Consultez l&apos;occupation globale de vos salles, la ventilation des recettes locatives et le classement des salles les plus réservées.
+              Consultez l&apos;occupation globale de vos salles, la ventilation des recettes
+              locatives et le classement des salles les plus réservées.
             </p>
           </div>
           <Link href="/admin/dashboard" className="shrink-0">
-            <Button size="sm" className="bg-white text-blue-900 hover:bg-blue-50 font-bold shadow-2xs">
+            <Button
+              size="sm"
+              className="bg-white text-blue-900 hover:bg-blue-50 font-bold shadow-2xs"
+            >
               Consulter le tableau de bord
             </Button>
           </Link>
@@ -532,12 +570,18 @@ export default function AdminSettingsPage() {
                   <span>Identité Visuelle &amp; Thème Actif</span>
                 </CardTitle>
                 <CardDescription>
-                  Charte graphique appliquée à l&apos;ensemble du portail citoyen et du back-office gestionnaire.
+                  Charte graphique appliquée à l&apos;ensemble du portail citoyen et du back-office
+                  gestionnaire.
                 </CardDescription>
               </div>
 
               <Link href="/admin/themes">
-                <Button id="btn-manage-themes-redirect" variant="outline" size="sm" className="font-semibold text-xs">
+                <Button
+                  id="btn-manage-themes-redirect"
+                  variant="outline"
+                  size="sm"
+                  className="font-semibold text-xs"
+                >
                   <Palette className="w-3.5 h-3.5 mr-1.5 text-[var(--theme-primary)]" />
                   <span>Gérer &amp; changer de thème (16 disponibles)</span>
                 </Button>
@@ -551,7 +595,9 @@ export default function AdminSettingsPage() {
                   <span className="px-2 py-0.5 rounded-full text-xxs font-bold uppercase tracking-wider bg-[var(--theme-primary-light)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)]">
                     Thème actif
                   </span>
-                  <span className="text-xxs font-mono text-slate-400">Identifiant : {currentTheme.id}</span>
+                  <span className="text-xxs font-mono text-slate-400">
+                    Identifiant : {currentTheme.id}
+                  </span>
                 </div>
                 <h3 className="text-base font-bold text-slate-900 tracking-tight">
                   {currentTheme.name}
@@ -560,8 +606,18 @@ export default function AdminSettingsPage() {
                   {currentTheme.subtitle || currentTheme.description}
                 </p>
                 <div className="text-xxs text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
-                  <span>Collectivité : <strong className="text-slate-700">{communeForm.nomCommune || commune.nomCommune}</strong></span>
-                  <span>Typographie : <strong className="text-slate-700">{currentTheme.typography.headingFont}</strong></span>
+                  <span>
+                    Collectivité :{' '}
+                    <strong className="text-slate-700">
+                      {communeForm.nomCommune || commune.nomCommune}
+                    </strong>
+                  </span>
+                  <span>
+                    Typographie :{' '}
+                    <strong className="text-slate-700">
+                      {currentTheme.typography.headingFont}
+                    </strong>
+                  </span>
                 </div>
               </div>
 
@@ -613,10 +669,14 @@ export default function AdminSettingsPage() {
               <div>
                 <CardTitle className="flex items-center gap-2 text-slate-900">
                   <Building className="w-5 h-5 text-[var(--theme-primary)]" />
-                  <span>Configuration Institutionnelle, Horaires d&apos;Accueil &amp; Contenus Légaux</span>
+                  <span>
+                    Configuration Institutionnelle, Horaires d&apos;Accueil &amp; Contenus Légaux
+                  </span>
                 </CardTitle>
                 <CardDescription>
-                  Ces informations alimentent en temps réel le pied de page (Footer), les coordonnées publiques et les 4 pages légales (/mentions-legales, /donnees-personnelles, /accessibilite, /reglement-interieur).
+                  Ces informations alimentent en temps réel le pied de page (Footer), les
+                  coordonnées publiques et les 4 pages légales (/mentions-legales,
+                  /donnees-personnelles, /accessibilite, /reglement-interieur).
                 </CardDescription>
               </div>
               {isCommuneLoading && (
@@ -639,13 +699,17 @@ export default function AdminSettingsPage() {
                   <Input
                     label="Nom de la commune / collectivité"
                     value={communeForm.nomCommune}
-                    onChange={e => setCommuneForm(prev => ({ ...prev, nomCommune: e.target.value }))}
+                    onChange={e =>
+                      setCommuneForm(prev => ({ ...prev, nomCommune: e.target.value }))
+                    }
                     isRequired
                   />
                   <Input
                     label="Code Postal"
                     value={communeForm.codePostal}
-                    onChange={e => setCommuneForm(prev => ({ ...prev, codePostal: e.target.value }))}
+                    onChange={e =>
+                      setCommuneForm(prev => ({ ...prev, codePostal: e.target.value }))
+                    }
                     isRequired
                   />
                   <Input
@@ -670,7 +734,9 @@ export default function AdminSettingsPage() {
                     label="Courriel officiel de contact"
                     type="email"
                     value={communeForm.emailContact}
-                    onChange={e => setCommuneForm(prev => ({ ...prev, emailContact: e.target.value }))}
+                    onChange={e =>
+                      setCommuneForm(prev => ({ ...prev, emailContact: e.target.value }))
+                    }
                     isRequired
                   />
                 </div>
@@ -681,7 +747,9 @@ export default function AdminSettingsPage() {
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                     <Clock className="w-4 h-4 text-[var(--theme-accent,#d97706)]" />
-                    <span>2. Horaires d&apos;Accueil du Public &amp; Permanences (Affichés au Footer)</span>
+                    <span>
+                      2. Horaires d&apos;Accueil du Public &amp; Permanences (Affichés au Footer)
+                    </span>
                   </h3>
                   <Button
                     type="button"
@@ -740,7 +808,9 @@ export default function AdminSettingsPage() {
                   label="Remarques complémentaires relatives à l'accueil"
                   placeholder="Ex : Remise des clés des salles le vendredi entre 14h00 et 16h00..."
                   value={communeForm.horairesRemarques}
-                  onChange={e => setCommuneForm(prev => ({ ...prev, horairesRemarques: e.target.value }))}
+                  onChange={e =>
+                    setCommuneForm(prev => ({ ...prev, horairesRemarques: e.target.value }))
+                  }
                 />
               </div>
 
@@ -760,7 +830,10 @@ export default function AdminSettingsPage() {
                         setCommuneForm(prev => ({ ...prev, accessibiliteStatut: e.target.value }))
                       }
                       options={[
-                        { value: 'partiellement_conforme', label: 'Partiellement conforme (RGAA 4.1)' },
+                        {
+                          value: 'partiellement_conforme',
+                          label: 'Partiellement conforme (RGAA 4.1)',
+                        },
                         { value: 'totalement_conforme', label: 'Totalement conforme (RGAA 4.1)' },
                         { value: 'non_conforme', label: 'Non conforme (RGAA 4.1)' },
                       ]}
@@ -781,7 +854,10 @@ export default function AdminSettingsPage() {
                       rows={4}
                       value={communeForm.donneesPersonnellesTexte}
                       onChange={e =>
-                        setCommuneForm(prev => ({ ...prev, donneesPersonnellesTexte: e.target.value }))
+                        setCommuneForm(prev => ({
+                          ...prev,
+                          donneesPersonnellesTexte: e.target.value,
+                        }))
                       }
                       placeholder="Informations sur les traitements, le DPO et la conservation..."
                     />
@@ -803,7 +879,10 @@ export default function AdminSettingsPage() {
                       rows={4}
                       value={communeForm.conditionsGeneralesTexte}
                       onChange={e =>
-                        setCommuneForm(prev => ({ ...prev, conditionsGeneralesTexte: e.target.value }))
+                        setCommuneForm(prev => ({
+                          ...prev,
+                          conditionsGeneralesTexte: e.target.value,
+                        }))
                       }
                       placeholder="Principes généraux d'occupation des espaces et responsabilités..."
                     />
@@ -843,8 +922,12 @@ export default function AdminSettingsPage() {
                   <span>Cache Cartographique OpenStreetMap</span>
                 </CardTitle>
                 <CardDescription>
-                  Persistance locale et gestion du cache des tuiles cartographiques via <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono text-slate-700">IDocumentStorage</code>.
-                  Respect strict de la politique d&apos;utilisation OpenStreetMap (User-Agent officiel, conservation 1 an, aucune sollicitation intempestive).
+                  Persistance locale et gestion du cache des tuiles cartographiques via{' '}
+                  <code className="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono text-slate-700">
+                    IDocumentStorage
+                  </code>
+                  . Respect strict de la politique d&apos;utilisation OpenStreetMap (User-Agent
+                  officiel, conservation 1 an, aucune sollicitation intempestive).
                 </CardDescription>
               </div>
               <Button
@@ -853,7 +936,11 @@ export default function AdminSettingsPage() {
                 size="sm"
                 onClick={fetchTileStats}
                 disabled={isTileStatsLoading}
-                leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isTileStatsLoading ? 'animate-spin' : ''}`} />}
+                leftIcon={
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${isTileStatsLoading ? 'animate-spin' : ''}`}
+                  />
+                }
               >
                 Actualiser
               </Button>
@@ -862,7 +949,9 @@ export default function AdminSettingsPage() {
           <CardContent className="p-6 space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">Tuiles en cache</span>
+                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">
+                  Tuiles en cache
+                </span>
                 <p className="text-2xl font-bold text-slate-900 mt-1">
                   {tileStats ? tileStats.totalTiles : isTileStatsLoading ? '...' : '0'}
                 </p>
@@ -870,23 +959,31 @@ export default function AdminSettingsPage() {
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">Volume de stockage</span>
+                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">
+                  Volume de stockage
+                </span>
                 <p className="text-2xl font-bold text-slate-900 mt-1">
-                  {tileStats ? `${(tileStats.totalSizeBytes / 1024).toFixed(1)} Ko` : isTileStatsLoading ? '...' : '0 Ko'}
+                  {tileStats
+                    ? `${(tileStats.totalSizeBytes / 1024).toFixed(1)} Ko`
+                    : isTileStatsLoading
+                      ? '...'
+                      : '0 Ko'}
                 </p>
                 <span className="text-xxs text-slate-500">Espace disque utilisé</span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">Cycle de rétention</span>
-                <p className="text-2xl font-bold text-emerald-700 mt-1">
-                  1 an
-                </p>
+                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">
+                  Cycle de rétention
+                </span>
+                <p className="text-2xl font-bold text-emerald-700 mt-1">1 an</p>
                 <span className="text-xxs text-slate-500">Renouvellement automatique</span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">Dernier ajout</span>
+                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">
+                  Dernier ajout
+                </span>
                 <p className="text-sm font-semibold text-slate-800 mt-2 truncate">
                   {tileStats?.newestCachedAt
                     ? new Date(tileStats.newestCachedAt).toLocaleDateString('fr-FR', {
@@ -909,8 +1006,9 @@ export default function AdminSettingsPage() {
                   <span>Purge manuelle d&apos;urgence du cache cartographique</span>
                 </p>
                 <p className="text-xxs text-slate-500">
-                  Cette action supprime immédiatement l&apos;ensemble des tuiles du stockage et de la base de données.
-                  Les tuiles seront re-téléchargées à la demande lors des prochaines consultations des cartes de salles.
+                  Cette action supprime immédiatement l&apos;ensemble des tuiles du stockage et de
+                  la base de données. Les tuiles seront re-téléchargées à la demande lors des
+                  prochaines consultations des cartes de salles.
                 </p>
               </div>
 
@@ -928,7 +1026,9 @@ export default function AdminSettingsPage() {
                   </Button>
                 ) : (
                   <div className="flex items-center gap-2 bg-rose-50 p-2 rounded-lg border border-rose-200">
-                    <span className="text-xs text-rose-800 font-medium">Confirmer la suppression ?</span>
+                    <span className="text-xs text-rose-800 font-medium">
+                      Confirmer la suppression ?
+                    </span>
                     <Button
                       id="btn-confirm-purge-tiles"
                       variant="primary"
@@ -936,7 +1036,11 @@ export default function AdminSettingsPage() {
                       className="bg-rose-600 hover:bg-rose-700 text-white"
                       disabled={isPurgingTiles}
                       onClick={handlePurgeTileCache}
-                      leftIcon={isPurgingTiles ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : undefined}
+                      leftIcon={
+                        isPurgingTiles ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : undefined
+                      }
                     >
                       {isPurgingTiles ? 'Purge en cours...' : 'Oui, purger'}
                     </Button>
@@ -966,8 +1070,10 @@ export default function AdminSettingsPage() {
                   <span>Politique de Rétention &amp; Anonymisation RGPD</span>
                 </CardTitle>
                 <CardDescription>
-                  Application du principe de limitation de conservation et du droit à l&apos;effacement (Articles 5.1.e et 17 du RGPD).
-                  Purge irréversible des données nominatives des usagers inactifs tout en préservant l&apos;intégrité comptable et statistique des réservations.
+                  Application du principe de limitation de conservation et du droit à
+                  l&apos;effacement (Articles 5.1.e et 17 du RGPD). Purge irréversible des données
+                  nominatives des usagers inactifs tout en préservant l&apos;intégrité comptable et
+                  statistique des réservations.
                 </CardDescription>
               </div>
               <Button
@@ -976,7 +1082,11 @@ export default function AdminSettingsPage() {
                 size="sm"
                 onClick={fetchRgpdStats}
                 disabled={isRgpdStatsLoading}
-                leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isRgpdStatsLoading ? 'animate-spin' : ''}`} />}
+                leftIcon={
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${isRgpdStatsLoading ? 'animate-spin' : ''}`}
+                  />
+                }
               >
                 Actualiser
               </Button>
@@ -986,15 +1096,23 @@ export default function AdminSettingsPage() {
             {/* Stat Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">Durée de conservation</span>
+                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">
+                  Durée de conservation
+                </span>
                 <p className="text-2xl font-bold text-indigo-700 mt-1">
-                  {rgpdStats ? `${rgpdStats.dureeConservationAnnees} ans` : isRgpdStatsLoading ? '...' : '5 ans'}
+                  {rgpdStats
+                    ? `${rgpdStats.dureeConservationAnnees} ans`
+                    : isRgpdStatsLoading
+                      ? '...'
+                      : '5 ans'}
                 </p>
                 <span className="text-xxs text-slate-500">Délai d&apos;inactivité paramétré</span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">Comptes usagers actifs</span>
+                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">
+                  Comptes usagers actifs
+                </span>
                 <p className="text-2xl font-bold text-slate-900 mt-1">
                   {rgpdStats ? rgpdStats.comptesActifs : isRgpdStatsLoading ? '...' : '0'}
                 </p>
@@ -1002,15 +1120,21 @@ export default function AdminSettingsPage() {
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">Comptes éligibles à la purge</span>
-                <p className={`text-2xl font-bold mt-1 ${rgpdStats && rgpdStats.comptesEligibles > 0 ? 'text-amber-600' : 'text-slate-900'}`}>
+                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">
+                  Comptes éligibles à la purge
+                </span>
+                <p
+                  className={`text-2xl font-bold mt-1 ${rgpdStats && rgpdStats.comptesEligibles > 0 ? 'text-amber-600' : 'text-slate-900'}`}
+                >
                   {rgpdStats ? rgpdStats.comptesEligibles : isRgpdStatsLoading ? '...' : '0'}
                 </p>
                 <span className="text-xxs text-slate-500">Inactifs au-delà du seuil</span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">Comptes déjà anonymisés</span>
+                <span className="text-xxs font-semibold uppercase text-slate-500 tracking-wider">
+                  Comptes déjà anonymisés
+                </span>
                 <p className="text-2xl font-bold text-emerald-700 mt-1">
                   {rgpdStats ? rgpdStats.comptesAnonymises : isRgpdStatsLoading ? '...' : '0'}
                 </p>
@@ -1026,7 +1150,10 @@ export default function AdminSettingsPage() {
                   <span>Délai d&apos;inactivité pour éligibilité à l&apos;anonymisation</span>
                 </p>
                 <p className="text-xxs text-indigo-700/90 max-w-2xl">
-                  <strong>Décision politique de la collectivité :</strong> La valeur par défaut (5 ans) est une référence indicative. Cette durée relève d&apos;une décision expresse de la collectivité et de son Délégué à la Protection des Données (DPO), à valider avant toute mise en production.
+                  <strong>Décision politique de la collectivité :</strong> La valeur par défaut (5
+                  ans) est une référence indicative. Cette durée relève d&apos;une décision expresse
+                  de la collectivité et de son Délégué à la Protection des Données (DPO), à valider
+                  avant toute mise en production.
                 </p>
               </div>
 
@@ -1038,7 +1165,7 @@ export default function AdminSettingsPage() {
                     min="1"
                     max="20"
                     value={retentionYearsInput}
-                    onChange={(e) => setRetentionYearsInput(e.target.value)}
+                    onChange={e => setRetentionYearsInput(e.target.value)}
                     required
                     aria-label="Durée de conservation en années"
                   />
@@ -1050,7 +1177,13 @@ export default function AdminSettingsPage() {
                   size="sm"
                   variant="primary"
                   disabled={isSavingRgpdConfig}
-                  leftIcon={isSavingRgpdConfig ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                  leftIcon={
+                    isSavingRgpdConfig ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Save className="w-3.5 h-3.5" />
+                    )
+                  }
                 >
                   {isSavingRgpdConfig ? 'Enregistrement...' : 'Enregistrer'}
                 </Button>
@@ -1065,11 +1198,13 @@ export default function AdminSettingsPage() {
                   <span>Déclenchement manuel forcé de la purge RGPD</span>
                 </p>
                 <p className="text-xxs text-slate-500">
-                  Exécute immédiatement l&apos;anonymisation des comptes inactifs éligibles sans attendre la tâche planifiée périodique.
-                  Chaque anonymisation est tracée au journal d&apos;audit sans stocker de données personnelles.
+                  Exécute immédiatement l&apos;anonymisation des comptes inactifs éligibles sans
+                  attendre la tâche planifiée périodique. Chaque anonymisation est tracée au journal
+                  d&apos;audit sans stocker de données personnelles.
                   {rgpdStats?.derniereExecution && (
                     <span className="block text-slate-400 mt-0.5">
-                      Dernière exécution : {new Date(rgpdStats.derniereExecution).toLocaleString('fr-FR')}
+                      Dernière exécution :{' '}
+                      {new Date(rgpdStats.derniereExecution).toLocaleString('fr-FR')}
                     </span>
                   )}
                 </p>
@@ -1083,14 +1218,18 @@ export default function AdminSettingsPage() {
                     size="sm"
                     className="text-amber-700 border-amber-300 hover:bg-amber-50 hover:border-amber-400"
                     onClick={() => setShowAnonymizeConfirm(true)}
-                    disabled={isAnonymizing || (rgpdStats !== null && rgpdStats.comptesEligibles === 0)}
+                    disabled={
+                      isAnonymizing || (rgpdStats !== null && rgpdStats.comptesEligibles === 0)
+                    }
                     leftIcon={<UserX className="w-3.5 h-3.5 text-amber-600" />}
                   >
                     Déclencher l&apos;anonymisation maintenant
                   </Button>
                 ) : (
                   <div className="flex items-center gap-2 bg-amber-50 p-2 rounded-lg border border-amber-200">
-                    <span className="text-xs text-amber-900 font-medium">Confirmer l&apos;anonymisation irréversible ?</span>
+                    <span className="text-xs text-amber-900 font-medium">
+                      Confirmer l&apos;anonymisation irréversible ?
+                    </span>
                     <Button
                       id="btn-confirm-anonymize"
                       variant="primary"
@@ -1098,7 +1237,9 @@ export default function AdminSettingsPage() {
                       className="bg-amber-600 hover:bg-amber-700 text-white"
                       disabled={isAnonymizing}
                       onClick={handleRunAnonymisation}
-                      leftIcon={isAnonymizing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : undefined}
+                      leftIcon={
+                        isAnonymizing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : undefined
+                      }
                     >
                       {isAnonymizing ? 'Traitement en cours...' : 'Oui, exécuter la purge'}
                     </Button>
@@ -1128,7 +1269,8 @@ export default function AdminSettingsPage() {
                   <span>Comptes Utilisateurs &amp; Sécurité des Sessions</span>
                 </CardTitle>
                 <CardDescription>
-                  Surveillance des comptes enregistrés et action de déconnexion administrative d&apos;urgence (invalidation immédiate de toutes les sessions actives).
+                  Surveillance des comptes enregistrés et action de déconnexion administrative
+                  d&apos;urgence (invalidation immédiate de toutes les sessions actives).
                 </CardDescription>
               </div>
               <Button
@@ -1137,7 +1279,9 @@ export default function AdminSettingsPage() {
                 size="sm"
                 onClick={fetchUsers}
                 disabled={isUsersLoading}
-                leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isUsersLoading ? 'animate-spin' : ''}`} />}
+                leftIcon={
+                  <RefreshCw className={`w-3.5 h-3.5 ${isUsersLoading ? 'animate-spin' : ''}`} />
+                }
               >
                 Actualiser
               </Button>
@@ -1166,9 +1310,10 @@ export default function AdminSettingsPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {usersList.map((u) => {
+                    {usersList.map(u => {
                       const isRevokingThis = revokingUserId === u.id;
-                      const displayName = u.prenom || u.nom ? `${u.prenom} ${u.nom}`.trim() : 'Usager';
+                      const displayName =
+                        u.prenom || u.nom ? `${u.prenom} ${u.nom}`.trim() : 'Usager';
 
                       const roleBadgeColors: Record<string, string> = {
                         ADMINISTRATEUR: 'bg-purple-100 text-purple-800 border-purple-200',
@@ -1198,7 +1343,8 @@ export default function AdminSettingsPage() {
                           <TableCell>
                             <span
                               className={`text-xxs px-2 py-0.5 rounded-full font-bold border ${
-                                roleBadgeColors[u.roleId] || 'bg-slate-100 text-slate-600 border-slate-200'
+                                roleBadgeColors[u.roleId] ||
+                                'bg-slate-100 text-slate-600 border-slate-200'
                               }`}
                             >
                               {u.roleId}
@@ -1208,7 +1354,8 @@ export default function AdminSettingsPage() {
                           <TableCell>
                             <span
                               className={`text-xxs px-2 py-0.5 rounded-full font-medium border ${
-                                statusBadgeColors[u.statut] || 'bg-slate-100 text-slate-600 border-slate-200'
+                                statusBadgeColors[u.statut] ||
+                                'bg-slate-100 text-slate-600 border-slate-200'
                               }`}
                             >
                               {u.statut}
@@ -1281,18 +1428,12 @@ export default function AdminSettingsPage() {
               <TableBody>
                 {auditLogs.map((log, idx) => (
                   <TableRow key={idx}>
-                    <TableCell className="text-xs font-mono text-slate-600">
-                      {log.date}
-                    </TableCell>
+                    <TableCell className="text-xs font-mono text-slate-600">{log.date}</TableCell>
                     <TableCell className="text-xs font-semibold text-slate-800">
                       {log.actor}
                     </TableCell>
-                    <TableCell className="text-xs text-slate-700">
-                      {log.action}
-                    </TableCell>
-                    <TableCell className="text-xs font-mono text-slate-400">
-                      {log.ip}
-                    </TableCell>
+                    <TableCell className="text-xs text-slate-700">{log.action}</TableCell>
+                    <TableCell className="text-xs font-mono text-slate-400">{log.ip}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

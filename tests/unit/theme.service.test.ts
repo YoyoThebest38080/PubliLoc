@@ -133,7 +133,7 @@ describe('ThemeService Unit Tests', () => {
       (err: unknown) => {
         assert.ok(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 
@@ -180,7 +180,10 @@ describe('ThemeService Unit Tests', () => {
     assert.ok(auditLogRecorded !== null);
     assert.strictEqual((auditLogRecorded as ThemeAuditLogParams).action, 'ACTION_ADMIN');
     assert.strictEqual((auditLogRecorded as ThemeAuditLogParams).entiteType, 'CONFIGURATION');
-    assert.strictEqual((auditLogRecorded as ThemeAuditLogParams).details.previousThemeId, 'lisledabeau');
+    assert.strictEqual(
+      (auditLogRecorded as ThemeAuditLogParams).details.previousThemeId,
+      'lisledabeau',
+    );
     assert.strictEqual((auditLogRecorded as ThemeAuditLogParams).details.newThemeId, 'officiel');
   });
 
@@ -262,7 +265,7 @@ describe('ThemeService Unit Tests', () => {
           adminUser: mockAdminUser,
           correlationId: 'cid-create-1',
           ipAddress: '127.0.0.1',
-        }
+        },
       );
 
       assert.ok(result);
@@ -289,7 +292,7 @@ describe('ThemeService Unit Tests', () => {
         (err: unknown) => {
           assert.ok(err instanceof ValidationError);
           return true;
-        }
+        },
       );
     });
 
@@ -315,7 +318,7 @@ describe('ThemeService Unit Tests', () => {
           assert.ok(err instanceof ValidationError);
           assert.match(err.message, /réservé/);
           return true;
-        }
+        },
       );
     });
 
@@ -352,7 +355,7 @@ describe('ThemeService Unit Tests', () => {
           assert.ok(err instanceof ValidationError);
           assert.match(err.message, /institutionnel/);
           return true;
-        }
+        },
       );
     });
 
@@ -396,7 +399,7 @@ describe('ThemeService Unit Tests', () => {
           adminUser: mockAdminUser,
           correlationId: 'cid-update-1',
           ipAddress: '127.0.0.1',
-        }
+        },
       );
 
       assert.strictEqual(result.name, 'Printemps & Fleurs Édité');
@@ -437,7 +440,7 @@ describe('ThemeService Unit Tests', () => {
           assert.ok(err instanceof ValidationError);
           assert.match(err.message, /institutionnel/);
           return true;
-        }
+        },
       );
     });
 
@@ -464,7 +467,7 @@ describe('ThemeService Unit Tests', () => {
           assert.ok(err instanceof ValidationError);
           assert.match(err.message, /actif/);
           return true;
-        }
+        },
       );
     });
 

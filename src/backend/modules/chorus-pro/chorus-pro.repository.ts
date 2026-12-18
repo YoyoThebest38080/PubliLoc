@@ -8,10 +8,7 @@
  */
 
 import { query } from '../../database/pool';
-import {
-  ChorusProTransmissionEntity,
-  ChorusProInvoiceStatus,
-} from './chorus-pro.types';
+import { ChorusProTransmissionEntity, ChorusProInvoiceStatus } from './chorus-pro.types';
 
 export type { ChorusProTransmissionEntity };
 
@@ -38,24 +35,20 @@ export interface IChorusProRepository {
       codeRetourChorus?: string | null;
       reponseBrute?: Record<string, unknown> | null;
       derniereSynchroAt?: Date | null;
-    }
+    },
   ): Promise<ChorusProTransmissionEntity | null>;
 
-  getLatestTransmissionByInvoiceId(
-    invoiceId: string
-  ): Promise<ChorusProTransmissionEntity | null>;
+  getLatestTransmissionByInvoiceId(invoiceId: string): Promise<ChorusProTransmissionEntity | null>;
 
   getTransmissionById(id: string): Promise<ChorusProTransmissionEntity | null>;
 
-  getAllTransmissionsByInvoiceId(
-    invoiceId: string
-  ): Promise<ChorusProTransmissionEntity[]>;
+  getAllTransmissionsByInvoiceId(invoiceId: string): Promise<ChorusProTransmissionEntity[]>;
 
   updateInvoiceChorusStatus(
     invoiceId: string,
     statut: ChorusProInvoiceStatus,
     identifiantFactureCpp?: string | null,
-    dateDepot?: Date | null
+    dateDepot?: Date | null,
   ): Promise<void>;
 }
 
@@ -98,7 +91,7 @@ export class ChorusProRepository implements IChorusProRepository {
         data.reponseBrute ? JSON.stringify(data.reponseBrute) : null,
         data.transmisParUserId ?? null,
         data.dateDepot ?? null,
-      ]
+      ],
     );
 
     return res.rows[0];
@@ -113,7 +106,7 @@ export class ChorusProRepository implements IChorusProRepository {
       codeRetourChorus?: string | null;
       reponseBrute?: Record<string, unknown> | null;
       derniereSynchroAt?: Date | null;
-    }
+    },
   ): Promise<ChorusProTransmissionEntity | null> {
     const fields: string[] = ['updated_at = CURRENT_TIMESTAMP'];
     const params: unknown[] = [id];
@@ -149,45 +142,41 @@ export class ChorusProRepository implements IChorusProRepository {
        SET ${fields.join(', ')}
        WHERE id = $1
        RETURNING *;`,
-      params
+      params,
     );
 
     return res.rows[0] || null;
   }
 
   async getLatestTransmissionByInvoiceId(
-    invoiceId: string
+    invoiceId: string,
   ): Promise<ChorusProTransmissionEntity | null> {
     const res = await query<ChorusProTransmissionEntity>(
       `SELECT * FROM chorus_pro_transmissions
        WHERE invoice_id = $1
        ORDER BY created_at DESC
        LIMIT 1;`,
-      [invoiceId]
+      [invoiceId],
     );
 
     return res.rows[0] || null;
   }
 
-  async getTransmissionById(
-    id: string
-  ): Promise<ChorusProTransmissionEntity | null> {
+  async getTransmissionById(id: string): Promise<ChorusProTransmissionEntity | null> {
     const res = await query<ChorusProTransmissionEntity>(
       `SELECT * FROM chorus_pro_transmissions WHERE id = $1;`,
-      [id]
+      [id],
     );
 
     return res.rows[0] || null;
   }
 
-  async getAllTransmissionsByInvoiceId(
-    invoiceId: string
-  ): Promise<ChorusProTransmissionEntity[]> {
+  async getAllTransmissionsByInvoiceId(invoiceId: string): Promise<ChorusProTransmissionEntity[]> {
     const res = await query<ChorusProTransmissionEntity>(
       `SELECT * FROM chorus_pro_transmissions
        WHERE invoice_id = $1
        ORDER BY created_at DESC;`,
-      [invoiceId]
+      [invoiceId],
     );
 
     return res.rows;
@@ -197,7 +186,7 @@ export class ChorusProRepository implements IChorusProRepository {
     invoiceId: string,
     statut: ChorusProInvoiceStatus,
     identifiantFactureCpp?: string | null,
-    dateDepot?: Date | null
+    dateDepot?: Date | null,
   ): Promise<void> {
     const fields: string[] = [`chorus_pro_statut = $2`, `updated_at = CURRENT_TIMESTAMP`];
     const params: unknown[] = [invoiceId, statut];
@@ -216,7 +205,7 @@ export class ChorusProRepository implements IChorusProRepository {
       `UPDATE invoices
        SET ${fields.join(', ')}
        WHERE id = $1;`,
-      params
+      params,
     );
   }
 }

@@ -35,7 +35,9 @@ export async function migrateSmtpPasswordEncryption(): Promise<MigrationResult> 
     id: number;
     notification_provider: string | null;
     notification_config: Record<string, unknown> | null;
-  }>('SELECT id, notification_provider, notification_config FROM commune_config WHERE id = 1 LIMIT 1;');
+  }>(
+    'SELECT id, notification_provider, notification_config FROM commune_config WHERE id = 1 LIMIT 1;',
+  );
 
   if (res.rows.length === 0) {
     const msg = 'Ligne commune_config introuvable (id = 1). Aucune migration effectuée.';
@@ -45,7 +47,9 @@ export async function migrateSmtpPasswordEncryption(): Promise<MigrationResult> 
 
   const row = res.rows[0];
   const config =
-    row.notification_config && typeof row.notification_config === 'object' && !Array.isArray(row.notification_config)
+    row.notification_config &&
+    typeof row.notification_config === 'object' &&
+    !Array.isArray(row.notification_config)
       ? { ...row.notification_config }
       : {};
 
@@ -53,17 +57,19 @@ export async function migrateSmtpPasswordEncryption(): Promise<MigrationResult> 
     typeof config.password === 'string'
       ? config.password.trim()
       : typeof config.pass === 'string'
-      ? config.pass.trim()
-      : undefined;
+        ? config.pass.trim()
+        : undefined;
 
   if (!rawPassword) {
-    const msg = 'Aucun mot de passe SMTP configuré dans commune_config.notification_config. Aucune action requise.';
+    const msg =
+      'Aucun mot de passe SMTP configuré dans commune_config.notification_config. Aucune action requise.';
     logger.info(msg, { context: 'migrateSmtpPasswordEncryption' });
     return { migrated: false, message: msg, previousFormat: 'none' };
   }
 
   if (isEncrypted(rawPassword)) {
-    const msg = 'Le mot de passe SMTP est déjà chiffré au repos au format enc:v1:. Aucune modification nécessaire.';
+    const msg =
+      'Le mot de passe SMTP est déjà chiffré au repos au format enc:v1:. Aucune modification nécessaire.';
     logger.info(msg, { context: 'migrateSmtpPasswordEncryption' });
     return { migrated: false, message: msg, previousFormat: 'already_encrypted' };
   }
@@ -80,7 +86,7 @@ export async function migrateSmtpPasswordEncryption(): Promise<MigrationResult> 
 
   await query(
     'UPDATE commune_config SET notification_config = $1, updated_at = CURRENT_TIMESTAMP WHERE id = 1;',
-    [JSON.stringify(updatedConfig)]
+    [JSON.stringify(updatedConfig)],
   );
 
   // Enregistrement dans les logs d'audit
@@ -107,7 +113,7 @@ export async function migrateSmtpPasswordEncryption(): Promise<MigrationResult> 
         }),
         '127.0.0.1',
         'Migration CLI (migrate-smtp-password-encryption)',
-      ]
+      ],
     );
   } catch (auditErr) {
     logger.warn('Avertissement : échec non-bloquant de l’audit log de migration', {
@@ -116,7 +122,8 @@ export async function migrateSmtpPasswordEncryption(): Promise<MigrationResult> 
     });
   }
 
-  const successMsg = 'Succès : le mot de passe SMTP a été chiffré au repos avec succès (AES-256-GCM).';
+  const successMsg =
+    'Succès : le mot de passe SMTP a été chiffré au repos avec succès (AES-256-GCM).';
   logger.info(successMsg, { context: 'migrateSmtpPasswordEncryption' });
 
   return {
@@ -129,11 +136,11 @@ export async function migrateSmtpPasswordEncryption(): Promise<MigrationResult> 
 // Exécution directe en ligne de commande
 if (process.argv[1] && process.argv[1].endsWith('migrate-smtp-password-encryption.ts')) {
   migrateSmtpPasswordEncryption()
-    .then((result) => {
+    .then(result => {
       console.log(`[PubliLoc Migration] ${result.message}`);
       process.exit(0);
     })
-    .catch((err) => {
+    .catch(err => {
       console.error('[PubliLoc Migration Error]', err);
       process.exit(1);
     })

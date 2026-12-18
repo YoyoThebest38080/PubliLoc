@@ -61,7 +61,7 @@ export class CronRepository implements ICronRepository {
         )
       ORDER BY r.id ASC;
       `,
-      [targetDateStr]
+      [targetDateStr],
     );
 
     if (reservationsRes.rows.length === 0) {
@@ -94,7 +94,7 @@ export class CronRepository implements ICronRepository {
         AND rr.statut_creneau = 'CONFIRME'
       ORDER BY rr.date_debut ASC;
       `,
-      [reservationIds]
+      [reservationIds],
     );
 
     const roomsByReservationId = new Map<
@@ -153,7 +153,7 @@ export class CronRepository implements ICronRepository {
       WHERE id = $1 AND rappel_j7_envoye_at IS NULL
       RETURNING id;
       `,
-      [reservationId, sentAt]
+      [reservationId, sentAt],
     );
 
     return res.rows.length > 0;

@@ -9,10 +9,11 @@ export async function GET() {
       success: false,
       error: {
         code: 'MISSING_EQUIPMENT_ID',
-        message: 'Veuillez spécifier l’identifiant du matériel dans l’URL : /api/tariffs/equipment/:equipmentId',
+        message:
+          'Veuillez spécifier l’identifiant du matériel dans l’URL : /api/tariffs/equipment/:equipmentId',
       },
     },
-    { status: 400 }
+    { status: 400 },
   );
 }
 

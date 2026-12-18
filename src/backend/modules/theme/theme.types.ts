@@ -67,5 +67,3 @@ export interface UpdateCustomThemeInput {
     tagline?: string;
   };
 }
-
-

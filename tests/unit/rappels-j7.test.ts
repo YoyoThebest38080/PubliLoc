@@ -13,20 +13,18 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert';
 import { NextRequest } from 'next/server';
-import {
-  computeTargetDateJ7,
-  CronService,
-} from '../../src/backend/modules/cron/cron.service';
+import { computeTargetDateJ7, CronService } from '../../src/backend/modules/cron/cron.service';
 import {
   CronController,
   extractCronToken,
   isTokenValid,
 } from '../../src/backend/modules/cron/cron.controller';
+import { ICronRepository, ReservationForRappelJ7 } from '../../src/backend/modules/cron/cron.types';
 import {
-  ICronRepository,
-  ReservationForRappelJ7,
-} from '../../src/backend/modules/cron/cron.types';
-import { INotificationSender, NotificationMessage, NotificationResult } from '../../src/backend/services/notifications/notification.interface';
+  INotificationSender,
+  NotificationMessage,
+  NotificationResult,
+} from '../../src/backend/services/notifications/notification.interface';
 import { HttpStatus } from '../../src/backend/errors/http-status';
 
 describe('Phase 13 : Rappels automatiques J-7 (Tests Unitaires)', () => {
@@ -37,7 +35,7 @@ describe('Phase 13 : Rappels automatiques J-7 (Tests Unitaires)', () => {
   });
 
   describe('1. Calcul de la date cible et sélection des réservations', () => {
-    it('calcule exactement J+7 à partir d\'une date de référence', () => {
+    it("calcule exactement J+7 à partir d'une date de référence", () => {
       // 21 septembre 2026 -> 28 septembre 2026
       const refDate = new Date('2026-09-21T10:00:00.000Z');
       const targetDate = computeTargetDateJ7(refDate);
@@ -137,7 +135,7 @@ describe('Phase 13 : Rappels automatiques J-7 (Tests Unitaires)', () => {
       assert.ok(sentMessages[0].text.includes('7 jours'));
     });
 
-    it('retourne un résumé vide lorsque aucune réservation n\'est à J-7', async () => {
+    it("retourne un résumé vide lorsque aucune réservation n'est à J-7", async () => {
       let sendCalled = false;
       const mockSender: INotificationSender = {
         providerName: 'test-sender',
@@ -215,10 +213,14 @@ describe('Phase 13 : Rappels automatiques J-7 (Tests Unitaires)', () => {
       assert.strictEqual(result.sentCount, 0);
       assert.strictEqual(result.skippedCount, 1);
       assert.strictEqual(result.reservations[0].status, 'SKIPPED_ALREADY_SENT');
-      assert.strictEqual(sendCalls, 0, 'Aucun email ne doit être envoyé si la réservation a déjà été marquée');
+      assert.strictEqual(
+        sendCalls,
+        0,
+        'Aucun email ne doit être envoyé si la réservation a déjà été marquée',
+      );
     });
 
-    it('garantit l\'idempotence lors de multiples déclenchements successifs le même jour', async () => {
+    it("garantit l'idempotence lors de multiples déclenchements successifs le même jour", async () => {
       let sendCalls = 0;
       const mockSender: INotificationSender = {
         providerName: 'test-sender',
@@ -289,11 +291,15 @@ describe('Phase 13 : Rappels automatiques J-7 (Tests Unitaires)', () => {
       // 3e appel le lendemain avec un décalage de configuration
       const run3 = await service.processRappelsJ7({ referenceDate: '2026-09-22' });
       assert.strictEqual(run3.sentCount, 0);
-      assert.strictEqual(sendCalls, 1, 'Aucun rappel en doublon ne doit être émis les jours suivants');
+      assert.strictEqual(
+        sendCalls,
+        1,
+        'Aucun rappel en doublon ne doit être émis les jours suivants',
+      );
     });
   });
 
-  describe('3. Sécurité et Contrôle d\'accès (Protection par jeton partagé)', () => {
+  describe("3. Sécurité et Contrôle d'accès (Protection par jeton partagé)", () => {
     const SECRET = 'test-super-secret-cron-token-xyz-12345';
 
     beforeEach(() => {
@@ -311,7 +317,7 @@ describe('Phase 13 : Rappels automatiques J-7 (Tests Unitaires)', () => {
       assert.strictEqual(token, SECRET);
     });
 
-    it('extrait correctement le jeton depuis l\'en-tête personnalisé X-Cron-Secret', () => {
+    it("extrait correctement le jeton depuis l'en-tête personnalisé X-Cron-Secret", () => {
       const req = new NextRequest('http://localhost:3000/api/cron/rappels-j7', {
         method: 'POST',
         headers: {
@@ -331,7 +337,7 @@ describe('Phase 13 : Rappels automatiques J-7 (Tests Unitaires)', () => {
       assert.strictEqual(isTokenValid(SECRET, undefined), false);
     });
 
-    it('rejette avec 401 UNAUTHORIZED si aucun jeton n\'est fourni', async () => {
+    it("rejette avec 401 UNAUTHORIZED si aucun jeton n'est fourni", async () => {
       const controller = new CronController();
       const req = new NextRequest('http://localhost:3000/api/cron/rappels-j7', {
         method: 'POST',
@@ -363,7 +369,7 @@ describe('Phase 13 : Rappels automatiques J-7 (Tests Unitaires)', () => {
       assert.strictEqual(json.error.code, 'UNAUTHORIZED');
     });
 
-    it('rejette avec 401 UNAUTHORIZED si CRON_SECRET n\'est pas configuré sur le serveur', async () => {
+    it("rejette avec 401 UNAUTHORIZED si CRON_SECRET n'est pas configuré sur le serveur", async () => {
       delete process.env.CRON_SECRET;
 
       const controller = new CronController();
@@ -413,7 +419,7 @@ describe('Phase 13 : Rappels automatiques J-7 (Tests Unitaires)', () => {
       assert.strictEqual(json.data.targetDate, '2026-09-28');
     });
 
-    it('accepte la requête et exécute le traitement avec l\'en-tête X-Cron-Secret', async () => {
+    it("accepte la requête et exécute le traitement avec l'en-tête X-Cron-Secret", async () => {
       let serviceExecuted = false;
       const mockService = {
         async processRappelsJ7() {
@@ -504,12 +510,12 @@ describe('Phase 13 : Rappels automatiques J-7 (Tests Unitaires)', () => {
 
       // Vérifie les critères SQL de la première requête
       assert.ok(capturedQueries[0].sql.includes("r.statut = 'VALIDEE'"));
-      assert.ok(capturedQueries[0].sql.includes("r.rappel_j7_envoye_at IS NULL"));
+      assert.ok(capturedQueries[0].sql.includes('r.rappel_j7_envoye_at IS NULL'));
       assert.ok(capturedQueries[0].sql.includes("rr.statut_creneau = 'CONFIRME'"));
       assert.strictEqual(capturedQueries[0].params?.[0], '2026-09-28');
     });
 
-    it('ne fait pas de 2nde requête pour les salles si aucune réservation n\'est éligible', async () => {
+    it("ne fait pas de 2nde requête pour les salles si aucune réservation n'est éligible", async () => {
       const { CronRepository } = await import('../../src/backend/modules/cron/cron.repository');
       const capturedQueries: Array<{ sql: string; params?: unknown[] }> = [];
 

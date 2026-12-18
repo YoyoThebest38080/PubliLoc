@@ -20,17 +20,26 @@ import {
 } from './etats-des-lieux.types';
 
 export interface IEtatsDesLieuxRepository {
-  create(data: CreateEtatDesLieuxInput & { realise_par_user_id: string }): Promise<EtatDesLieuxEntity>;
+  create(
+    data: CreateEtatDesLieuxInput & { realise_par_user_id: string },
+  ): Promise<EtatDesLieuxEntity>;
   findById(id: string): Promise<EtatDesLieuxEntity | null>;
-  findByReservationAndType(reservationId: string, type: EtatDesLieuxType): Promise<EtatDesLieuxEntity | null>;
+  findByReservationAndType(
+    reservationId: string,
+    type: EtatDesLieuxType,
+  ): Promise<EtatDesLieuxEntity | null>;
   findByReservationId(reservationId: string): Promise<EtatDesLieuxEntity[]>;
   findAll(filter?: EtatDesLieuxFilterOptions): Promise<EtatDesLieuxEntity[]>;
   update(id: string, data: UpdateEtatDesLieuxInput): Promise<EtatDesLieuxEntity | null>;
-  getReservationSummary(
-    reservationId: string
-  ): Promise<{ id: string; reference: string; titre_evenement: string; statut: string; user_id: string } | null>;
+  getReservationSummary(reservationId: string): Promise<{
+    id: string;
+    reference: string;
+    titre_evenement: string;
+    statut: string;
+    user_id: string;
+  } | null>;
   getAgentSummary(
-    userId: string
+    userId: string,
   ): Promise<{ id: string; nom: string; prenom: string; email: string } | null>;
   findPhotosForEtatDesLieux(etatDesLieuxId: string): Promise<EtatDesLieuxPhoto[]>;
   attachPhoto(etatDesLieuxId: string, documentId: string): Promise<EtatDesLieuxPhoto | null>;
@@ -66,12 +75,10 @@ export class EtatsDesLieuxRepository implements IEtatsDesLieuxRepository {
   }
 
   async create(
-    data: CreateEtatDesLieuxInput & { realise_par_user_id: string }
+    data: CreateEtatDesLieuxInput & { realise_par_user_id: string },
   ): Promise<EtatDesLieuxEntity> {
     const degradationsJson = JSON.stringify(data.degradations || []);
-    const dateRealisation = data.date_realisation
-      ? new Date(data.date_realisation)
-      : new Date();
+    const dateRealisation = data.date_realisation ? new Date(data.date_realisation) : new Date();
 
     const sql = `
       INSERT INTO etats_des_lieux (
@@ -101,21 +108,18 @@ export class EtatsDesLieuxRepository implements IEtatsDesLieuxRepository {
   }
 
   async findById(id: string): Promise<EtatDesLieuxEntity | null> {
-    const res = await this.dbQuery(
-      'SELECT * FROM etats_des_lieux WHERE id = $1 LIMIT 1;',
-      [id]
-    );
+    const res = await this.dbQuery('SELECT * FROM etats_des_lieux WHERE id = $1 LIMIT 1;', [id]);
     if (!res.rows[0]) return null;
     return this.mapRowToEntity(res.rows[0]);
   }
 
   async findByReservationAndType(
     reservationId: string,
-    type: EtatDesLieuxType
+    type: EtatDesLieuxType,
   ): Promise<EtatDesLieuxEntity | null> {
     const res = await this.dbQuery(
       'SELECT * FROM etats_des_lieux WHERE reservation_id = $1 AND type = $2 LIMIT 1;',
-      [reservationId, type]
+      [reservationId, type],
     );
     if (!res.rows[0]) return null;
     return this.mapRowToEntity(res.rows[0]);
@@ -124,7 +128,7 @@ export class EtatsDesLieuxRepository implements IEtatsDesLieuxRepository {
   async findByReservationId(reservationId: string): Promise<EtatDesLieuxEntity[]> {
     const res = await this.dbQuery(
       'SELECT * FROM etats_des_lieux WHERE reservation_id = $1 ORDER BY date_realisation ASC;',
-      [reservationId]
+      [reservationId],
     );
     return res.rows.map((row: any) => this.mapRowToEntity(row));
   }
@@ -181,12 +185,16 @@ export class EtatsDesLieuxRepository implements IEtatsDesLieuxRepository {
     return this.mapRowToEntity(res.rows[0]);
   }
 
-  async getReservationSummary(
-    reservationId: string
-  ): Promise<{ id: string; reference: string; titre_evenement: string; statut: string; user_id: string } | null> {
+  async getReservationSummary(reservationId: string): Promise<{
+    id: string;
+    reference: string;
+    titre_evenement: string;
+    statut: string;
+    user_id: string;
+  } | null> {
     const res = await this.dbQuery(
       'SELECT id, reference, titre_evenement, statut, user_id FROM reservations WHERE id = $1 LIMIT 1;',
-      [reservationId]
+      [reservationId],
     );
     if (!res.rows[0]) return null;
     return {
@@ -199,11 +207,11 @@ export class EtatsDesLieuxRepository implements IEtatsDesLieuxRepository {
   }
 
   async getAgentSummary(
-    userId: string
+    userId: string,
   ): Promise<{ id: string; nom: string; prenom: string; email: string } | null> {
     const res = await this.dbQuery(
       'SELECT id, nom, prenom, email FROM users WHERE id = $1 LIMIT 1;',
-      [userId]
+      [userId],
     );
     if (!res.rows[0]) return null;
     return {

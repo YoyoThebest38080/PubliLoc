@@ -14,15 +14,9 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { PaymentsService, paymentsService } from './payments.service';
-import {
-  createPaymentSchema,
-  paymentQuerySchema,
-} from './payments.schemas';
+import { createPaymentSchema, paymentQuerySchema } from './payments.schemas';
 import { requireAuth, requireGestionnaire } from '../../middlewares/auth.middleware';
-import {
-  validateRequestBody,
-  validateQueryParams,
-} from '../../middlewares/validation.middleware';
+import { validateRequestBody, validateQueryParams } from '../../middlewares/validation.middleware';
 import { ValidationError } from '../../errors/app-error';
 import {
   getOrCreateCorrelationId,
@@ -59,16 +53,12 @@ export class PaymentsController {
           success: true,
           data: payment,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'PaymentsController.createPayment'
-      );
+      return handleControllerError(error, correlationId, 'PaymentsController.createPayment');
     }
   }
 
@@ -91,7 +81,7 @@ export class PaymentsController {
           statut: filters.statut,
           type: filters.type,
         },
-        { correlationId }
+        { correlationId },
       );
 
       const response = NextResponse.json({
@@ -104,11 +94,7 @@ export class PaymentsController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'PaymentsController.getPayments'
-      );
+      return handleControllerError(error, correlationId, 'PaymentsController.getPayments');
     }
   }
 
@@ -138,11 +124,7 @@ export class PaymentsController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'PaymentsController.getPaymentById'
-      );
+      return handleControllerError(error, correlationId, 'PaymentsController.getPaymentById');
     }
   }
 }

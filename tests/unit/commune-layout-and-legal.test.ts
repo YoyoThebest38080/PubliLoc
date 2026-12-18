@@ -17,7 +17,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { CommuneService } from '../../src/backend/modules/commune/commune.service';
-import { CommuneRepository, AuditLogParams } from '../../src/backend/modules/commune/commune.repository';
+import {
+  CommuneRepository,
+  AuditLogParams,
+} from '../../src/backend/modules/commune/commune.repository';
 import { CommuneController } from '../../src/backend/modules/commune/commune.controller';
 import { CommuneConfigEntity } from '../../src/backend/modules/commune/commune.types';
 import { ValidationError } from '../../src/backend/errors/app-error';
@@ -89,13 +92,13 @@ describe('CommuneService — Rendu et Configuration', () => {
       async () => {
         await service.updateConfig(
           { emailContact: 'adresse-non-valide' },
-          { userId: 'admin-uuid-1' }
+          { userId: 'admin-uuid-1' },
         );
       },
       (err: unknown) => {
         assert(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 
@@ -115,13 +118,13 @@ describe('CommuneService — Rendu et Configuration', () => {
             // @ts-expect-error test invalide
             horairesAccueil: [{ jours: 'Lundi' }], // manque heures
           },
-          { userId: 'admin-uuid-1' }
+          { userId: 'admin-uuid-1' },
         );
       },
       (err: unknown) => {
         assert(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 
@@ -141,7 +144,7 @@ describe('CommuneService — Rendu et Configuration', () => {
     const service = new CommuneService(mockRepo);
     const updated = await service.updateConfig(
       { horairesRemarques: 'Nouvelle consigne accueil' },
-      { userId: 'admin-123', correlationId: 'cid-admin-test' }
+      { userId: 'admin-123', correlationId: 'cid-admin-test' },
     );
 
     assert.strictEqual(updated.horairesRemarques, 'Nouvelle consigne accueil');
@@ -234,21 +237,21 @@ describe('Layout Public — Vérification de conformité Header et Footer', () =
     // Vérifie l'absence de l'ancienne barre supérieure institutionnelle
     assert.ok(
       !content.includes('Top Institutional Bar'),
-      "L'ancienne barre supérieure institutionnelle ne doit plus être présente"
+      "L'ancienne barre supérieure institutionnelle ne doit plus être présente",
     );
 
     // Vérifie la présence des identifiants et contrôles dans la navbar principale
     assert.ok(
       content.includes('id="btn-high-contrast-toggle"'),
-      'Le bouton de contraste élevé doit être présent dans le Header'
+      'Le bouton de contraste élevé doit être présent dans le Header',
     );
     assert.ok(
       content.includes('id="btn-theme-selector-trigger"'),
-      'Le sélecteur de thème doit être présent dans le Header'
+      'Le sélecteur de thème doit être présent dans le Header',
     );
     assert.ok(
-      content.includes('Outils d\'accessibilité & Thèmes'),
-      'Les contrôles d’accessibilité sont relocalisés au niveau de la barre principale'
+      content.includes("Outils d'accessibilité & Thèmes"),
+      'Les contrôles d’accessibilité sont relocalisés au niveau de la barre principale',
     );
   });
 
@@ -259,29 +262,23 @@ describe('Layout Public — Vérification de conformité Header et Footer', () =
     // Vérifie l'absence de l'ancienne bannière supérieure
     assert.ok(
       !content.includes('Top Banner: RGAA and Republic Statement'),
-      "L'ancienne bannière institutionnelle ne doit plus être présente"
+      "L'ancienne bannière institutionnelle ne doit plus être présente",
     );
 
     // Vérifie la présence du badge d'accessibilité RGAA 4.1 dans le Footer
-    assert.ok(
-      content.includes('Accessibilité :'),
-      'Le texte d’accessibilité doit être présent'
-    );
-    assert.ok(
-      content.includes('RGAA 4.1'),
-      'La mention RGAA 4.1 doit être présente'
-    );
+    assert.ok(content.includes('Accessibilité :'), 'Le texte d’accessibilité doit être présent');
+    assert.ok(content.includes('RGAA 4.1'), 'La mention RGAA 4.1 doit être présente');
 
     // Vérifie que les données proviennent de l’API /api/commune/config
     assert.ok(
       content.includes('/api/commune/config'),
-      'Le Footer doit interroger l’endpoint /api/commune/config'
+      'Le Footer doit interroger l’endpoint /api/commune/config',
     );
 
     // Vérifie l’harmonisation visuelle (palette claire)
     assert.ok(
       content.includes('bg-slate-50'),
-      'Le Footer doit utiliser la palette claire (bg-slate-50)'
+      'Le Footer doit utiliser la palette claire (bg-slate-50)',
     );
   });
 
@@ -299,7 +296,7 @@ describe('Layout Public — Vérification de conformité Header et Footer', () =
       const content = fs.readFileSync(fullPath, 'utf8');
       assert.ok(
         content.includes('/api/commune/config'),
-        `${p} doit consommer les données de /api/commune/config`
+        `${p} doit consommer les données de /api/commune/config`,
       );
     }
   });
@@ -310,11 +307,8 @@ describe('Layout Public — Vérification de conformité Header et Footer', () =
 
     assert.ok(
       content.includes('/api/users/me/export'),
-      'La page /mon-compte doit comporter un appel vers /api/users/me/export'
+      'La page /mon-compte doit comporter un appel vers /api/users/me/export',
     );
-    assert.ok(
-      content.includes('btn-export-rgpd-me'),
-      'Le bouton d’export RGPD doit être présent'
-    );
+    assert.ok(content.includes('btn-export-rgpd-me'), 'Le bouton d’export RGPD doit être présent');
   });
 });

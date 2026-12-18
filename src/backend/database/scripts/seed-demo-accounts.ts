@@ -91,7 +91,7 @@ async function seedCitoyen(): Promise<{ id: string; email: string; isNew: boolea
        SET justificatif_domicile_valide = TRUE,
            justificatif_domicile_date = CURRENT_TIMESTAMP
        WHERE user_id = $1;`,
-      [result.user!.id]
+      [result.user!.id],
     );
 
     return { id: result.user!.id, email: normalizedEmail, isNew: true };
@@ -104,7 +104,7 @@ async function seedCitoyen(): Promise<{ id: string; email: string; isNew: boolea
            statut = 'ACTIF',
            must_change_password = FALSE
        WHERE id = $2;`,
-      [passwordHash, existing.user.id]
+      [passwordHash, existing.user.id],
     );
 
     await query(
@@ -131,7 +131,7 @@ async function seedCitoyen(): Promise<{ id: string; email: string; isNew: boolea
         config.adresseLigne1,
         config.codePostal,
         config.ville,
-      ]
+      ],
     );
 
     return { id: existing.user.id, email: normalizedEmail, isNew: false };
@@ -143,7 +143,7 @@ async function seedCitoyen(): Promise<{ id: string; email: string; isNew: boolea
  * Équivalent direct au repository utilisé par POST /api/admin/users
  */
 async function seedAgent(
-  config: typeof DEMO_ACCOUNTS.GESTIONNAIRE | typeof DEMO_ACCOUNTS.ADMINISTRATEUR
+  config: typeof DEMO_ACCOUNTS.GESTIONNAIRE | typeof DEMO_ACCOUNTS.ADMINISTRATEUR,
 ): Promise<{ id: string; email: string; isNew: boolean }> {
   const normalizedEmail = config.email.toLowerCase().trim();
   const existing = await authRepository.findByEmail(normalizedEmail);
@@ -181,7 +181,7 @@ async function seedAgent(
         JSON.stringify({ email: normalizedEmail, role: config.role, action: 'SEED_DEMO_ACCOUNT' }),
         '127.0.0.1',
         'PubliLoc Demo Seeder',
-      ]
+      ],
     );
 
     return { id: user.id, email: normalizedEmail, isNew: true };
@@ -194,7 +194,7 @@ async function seedAgent(
            statut = 'ACTIF',
            must_change_password = FALSE
        WHERE id = $3;`,
-      [passwordHash, config.role, existing.user.id]
+      [passwordHash, config.role, existing.user.id],
     );
 
     await query(
@@ -219,7 +219,7 @@ async function seedAgent(
         config.adresseLigne1,
         config.codePostal,
         config.ville,
-      ]
+      ],
     );
 
     return { id: existing.user.id, email: normalizedEmail, isNew: false };
@@ -243,19 +243,19 @@ export async function seedDemoAccounts(): Promise<void> {
   // 1. Usager Résident (CITOYEN)
   const citoyen = await seedCitoyen();
   console.log(
-    `[1/3] Usager Citoyen : ${citoyen.email} (ID: ${citoyen.id}) -> ${citoyen.isNew ? 'CRÉÉ' : 'RÉINITIALISÉ'}`
+    `[1/3] Usager Citoyen : ${citoyen.email} (ID: ${citoyen.id}) -> ${citoyen.isNew ? 'CRÉÉ' : 'RÉINITIALISÉ'}`,
   );
 
   // 2. Gestionnaire Municipal (GESTIONNAIRE)
   const gestionnaire = await seedAgent(DEMO_ACCOUNTS.GESTIONNAIRE);
   console.log(
-    `[2/3] Gestionnaire   : ${gestionnaire.email} (ID: ${gestionnaire.id}) -> ${gestionnaire.isNew ? 'CRÉÉ' : 'RÉINITIALISÉ'}`
+    `[2/3] Gestionnaire   : ${gestionnaire.email} (ID: ${gestionnaire.id}) -> ${gestionnaire.isNew ? 'CRÉÉ' : 'RÉINITIALISÉ'}`,
   );
 
   // 3. Administrateur Système (ADMINISTRATEUR)
   const admin = await seedAgent(DEMO_ACCOUNTS.ADMINISTRATEUR);
   console.log(
-    `[3/3] Administrateur : ${admin.email} (ID: ${admin.id}) -> ${admin.isNew ? 'CRÉÉ' : 'RÉINITIALISÉ'}`
+    `[3/3] Administrateur : ${admin.email} (ID: ${admin.id}) -> ${admin.isNew ? 'CRÉÉ' : 'RÉINITIALISÉ'}`,
   );
 
   // 4. Amorçage des grilles tarifaires et dossiers de réservation démo
@@ -276,7 +276,7 @@ if (require.main === module) {
       await closePool();
       process.exit(0);
     })
-    .catch(async (error) => {
+    .catch(async error => {
       console.error('ERREUR lors de l’amorçage des comptes :', error);
       await closePool();
       process.exit(1);

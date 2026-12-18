@@ -15,17 +15,12 @@
 import { IDocumentStorage } from '../../services/storage/storage.interface';
 import { getDocumentStorage } from '../../services/storage/storage.factory';
 import { ITileCacheRepository, tileCacheRepository } from './tiles.repository';
-import {
-  TileResult,
-  TileCacheStats,
-  PurgeResult,
-} from './tiles.types';
+import { TileResult, TileCacheStats, PurgeResult } from './tiles.types';
 import { logger } from '../../utils/logger';
 import { ValidationError, AppError, NotFoundError } from '../../errors/app-error';
 import { HttpStatus } from '../../errors/http-status';
 
-export const OSM_USER_AGENT =
-  'PubliLoc/1.0 (+https://publiloc.fr; contact: technique@publiloc.fr)';
+export const OSM_USER_AGENT = 'PubliLoc/1.0 (+https://publiloc.fr; contact: technique@publiloc.fr)';
 
 // Durée de validité du cache : 1 an (365 jours en millisecondes)
 export const TILE_CACHE_TTL_MS = 365 * 24 * 60 * 60 * 1000;
@@ -34,7 +29,7 @@ export class TileCacheService {
   constructor(
     private storage: IDocumentStorage = getDocumentStorage(),
     private repository: ITileCacheRepository = tileCacheRepository,
-    private fetchFn: typeof fetch = fetch
+    private fetchFn: typeof fetch = fetch,
   ) {}
 
   /**
@@ -44,16 +39,22 @@ export class TileCacheService {
    */
   validateCoordinates(z: number, x: number, y: number): void {
     if (!Number.isInteger(z) || z < 0 || z > 19) {
-      throw new ValidationError(`Niveau de zoom z invalide (${z}). Attendu : entier entre 0 et 19.`);
+      throw new ValidationError(
+        `Niveau de zoom z invalide (${z}). Attendu : entier entre 0 et 19.`,
+      );
     }
 
     const maxCoord = Math.pow(2, z);
     if (!Number.isInteger(x) || x < 0 || x >= maxCoord) {
-      throw new ValidationError(`Coordonnée x invalide (${x}) pour le zoom ${z}. Attendu : 0 <= x < ${maxCoord}.`);
+      throw new ValidationError(
+        `Coordonnée x invalide (${x}) pour le zoom ${z}. Attendu : 0 <= x < ${maxCoord}.`,
+      );
     }
 
     if (!Number.isInteger(y) || y < 0 || y >= maxCoord) {
-      throw new ValidationError(`Coordonnée y invalide (${y}) pour le zoom ${z}. Attendu : 0 <= y < ${maxCoord}.`);
+      throw new ValidationError(
+        `Coordonnée y invalide (${y}) pour le zoom ${z}. Attendu : 0 <= y < ${maxCoord}.`,
+      );
     }
   }
 
@@ -71,7 +72,7 @@ export class TileCacheService {
       throw new AppError(
         'Impossible de récupérer le fichier de la tuile depuis le stockage.',
         HttpStatus.INTERNAL_SERVER_ERROR,
-        'STORAGE_READ_FAILED'
+        'STORAGE_READ_FAILED',
       );
     }
     const arrayBuffer = await res.arrayBuffer();
@@ -84,12 +85,7 @@ export class TileCacheService {
    * - En cas de HIT dans l'année : AUCUN effet de bord en écriture (lecture pure).
    * - En cas de MISS ou tuile expirée (> 1 an) : téléchargement avec User-Agent requis, stockage et mise en cache.
    */
-  async getTile(
-    z: number,
-    x: number,
-    y: number,
-    correlationId?: string
-  ): Promise<TileResult> {
+  async getTile(z: number, x: number, y: number, correlationId?: string): Promise<TileResult> {
     this.validateCoordinates(z, x, y);
 
     const now = Date.now();
@@ -117,11 +113,14 @@ export class TileCacheService {
             cachedAt: cachedEntry.cached_at,
           };
         } catch (readError) {
-          logger.warn('Fichier de tuile manquant sur le stockage malgré présence en base, re-téléchargement', {
-            correlationId,
-            context: 'TileCacheService.getTile',
-            meta: { z, x, y, storageUri: cachedEntry.storage_uri },
-          });
+          logger.warn(
+            'Fichier de tuile manquant sur le stockage malgré présence en base, re-téléchargement',
+            {
+              correlationId,
+              context: 'TileCacheService.getTile',
+              meta: { z, x, y, storageUri: cachedEntry.storage_uri },
+            },
+          );
           // On continue vers le rafraîchissement
         }
       } else {
@@ -179,7 +178,7 @@ export class TileCacheService {
       throw new AppError(
         'Impossible de contacter les serveurs de tuiles OpenStreetMap.',
         HttpStatus.BAD_GATEWAY,
-        'OSM_UPSTREAM_UNREACHABLE'
+        'OSM_UPSTREAM_UNREACHABLE',
       );
     }
 
@@ -207,7 +206,7 @@ export class TileCacheService {
       throw new AppError(
         `Le serveur OpenStreetMap a répondu avec le statut HTTP ${osmResponse.status}.`,
         osmResponse.status === 429 ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.BAD_GATEWAY,
-        'OSM_UPSTREAM_ERROR'
+        'OSM_UPSTREAM_ERROR',
       );
     }
 
@@ -289,7 +288,10 @@ export class TileCacheService {
         logger.warn('Échec de la suppression physique du fichier de tuile', {
           correlationId,
           context: 'TileCacheService.purgeCache',
-          meta: { storageUri: entry.storage_uri, error: err instanceof Error ? err.message : String(err) },
+          meta: {
+            storageUri: entry.storage_uri,
+            error: err instanceof Error ? err.message : String(err),
+          },
         });
       }
     }

@@ -23,9 +23,8 @@ export type SupportedStorageProvider = 'local' | 'gcs';
  */
 export function getDocumentStorage(providerOverride?: string): IDocumentStorage {
   const rawProvider = providerOverride ?? process.env.STORAGE_PROVIDER;
-  const provider = (rawProvider && rawProvider.trim() !== '')
-    ? rawProvider.trim().toLowerCase()
-    : 'local';
+  const provider =
+    rawProvider && rawProvider.trim() !== '' ? rawProvider.trim().toLowerCase() : 'local';
 
   switch (provider) {
     case 'local':
@@ -38,7 +37,7 @@ export function getDocumentStorage(providerOverride?: string): IDocumentStorage 
       throw new AppError(
         `Fournisseur de stockage inconnu ou non supporté : "${rawProvider}". Fournisseurs supportés : "local", "gcs".`,
         HttpStatus.INTERNAL_SERVER_ERROR,
-        'UNSUPPORTED_STORAGE_PROVIDER'
+        'UNSUPPORTED_STORAGE_PROVIDER',
       );
   }
 }
@@ -53,7 +52,7 @@ export function createDocumentStorage(
     gcsBucketName?: string;
     gcsProjectId?: string;
     gcsOptions?: GcsStorageOptions;
-  }
+  },
 ): IDocumentStorage {
   const normalized = provider.trim().toLowerCase();
 
@@ -66,14 +65,14 @@ export function createDocumentStorage(
         options?.gcsOptions ?? {
           bucketName: options?.gcsBucketName,
           projectId: options?.gcsProjectId,
-        }
+        },
       );
 
     default:
       throw new AppError(
         `Fournisseur de stockage inconnu ou non supporté : "${provider}". Fournisseurs supportés : "local", "gcs".`,
         HttpStatus.INTERNAL_SERVER_ERROR,
-        'UNSUPPORTED_STORAGE_PROVIDER'
+        'UNSUPPORTED_STORAGE_PROVIDER',
       );
   }
 }

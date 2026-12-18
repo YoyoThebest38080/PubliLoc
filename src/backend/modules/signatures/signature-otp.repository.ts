@@ -9,10 +9,7 @@
  */
 
 import { query } from '../../database/pool';
-import {
-  SignatureOtpSessionEntity,
-  RoleSignataire,
-} from './signatures.types';
+import { SignatureOtpSessionEntity, RoleSignataire } from './signatures.types';
 
 export interface CreateSignatureOtpSessionInput {
   documentId: string;
@@ -78,7 +75,7 @@ export class SignatureOtpRepository implements ISignatureOtpRepository {
 
   async findActiveSession(
     documentId: string,
-    userId: string
+    userId: string,
   ): Promise<SignatureOtpSessionEntity | null> {
     const sql = `
       SELECT *

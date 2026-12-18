@@ -4,13 +4,28 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PublicLayout } from '@/src/ui/layout/PublicLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/src/ui/components/Card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/src/ui/components/Card';
 import { Button } from '@/src/ui/components/Button';
 import { Input } from '@/src/ui/components/Input';
 import { useToast } from '@/src/ui/components/Toast';
 import { apiClient } from '@/src/frontend/services/api-client';
 import type { AuthResponseDto } from '@/src/backend/modules/auth/auth.types';
-import { Lock, Mail, ArrowRight, Landmark, AlertCircle, ShieldCheck, KeyRound, ArrowLeft } from 'lucide-react';
+import {
+  Lock,
+  Mail,
+  ArrowRight,
+  Landmark,
+  AlertCircle,
+  ShieldCheck,
+  KeyRound,
+  ArrowLeft,
+} from 'lucide-react';
 
 interface LoginClientProps {
   quickLoginSlot?: React.ReactNode;
@@ -54,7 +69,7 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
         setMfaChallenge({ ticket: res.data.mfaTicket });
         toast.info(
           'Second facteur requis',
-          'Veuillez renseigner votre code TOTP ou un code de secours.'
+          'Veuillez renseigner votre code TOTP ou un code de secours.',
         );
         return;
       }
@@ -75,7 +90,7 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
               : role === 'GESTIONNAIRE'
                 ? 'gestionnaire'
                 : 'citoyen'
-          } PubliLoc.`
+          } PubliLoc.`,
         );
 
         if (role === 'GESTIONNAIRE') {
@@ -134,7 +149,7 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
           'Authentification à deux facteurs validée',
           `Bienvenue sur votre espace sécurisé ${
             role === 'ADMINISTRATEUR' ? 'administrateur' : 'gestionnaire'
-          } PubliLoc.`
+          } PubliLoc.`,
         );
 
         if (role === 'GESTIONNAIRE') {
@@ -176,7 +191,8 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
             Connexion à votre espace PubliLoc
           </h1>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Accédez à vos réservations, justificatifs de résidence et conventions de mise à disposition.
+            Accédez à vos réservations, justificatifs de résidence et conventions de mise à
+            disposition.
           </p>
         </div>
 
@@ -189,7 +205,9 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
               </div>
               <CardTitle className="text-lg">Double Authentification (MFA / TOTP)</CardTitle>
               <CardDescription>
-                Un second facteur de sécurité est actif sur votre compte agent. Veuillez saisir le code à 6 chiffres affiché sur votre application d&apos;authentification ou un code de secours à usage unique.
+                Un second facteur de sécurité est actif sur votre compte agent. Veuillez saisir le
+                code à 6 chiffres affiché sur votre application d&apos;authentification ou un code
+                de secours à usage unique.
               </CardDescription>
             </CardHeader>
             <CardContent className="p-6 pt-2 space-y-4">
@@ -198,7 +216,10 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
                   className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2.5 text-xs text-red-700"
                   role="alert"
                 >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" aria-hidden="true" />
+                  <AlertCircle
+                    className="w-4 h-4 shrink-0 mt-0.5 text-red-600"
+                    aria-hidden="true"
+                  />
                   <span>{loginError}</span>
                 </div>
               )}
@@ -212,7 +233,7 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
                   placeholder="Ex : 123456 ou ABCD-1234"
                   leftIcon={<KeyRound className="w-4 h-4" aria-hidden="true" />}
                   value={mfaCode}
-                  onChange={(e) => setMfaCode(e.target.value)}
+                  onChange={e => setMfaCode(e.target.value)}
                   helperText="Code TOTP à 6 chiffres ou code d'urgence alphanumérique à 8 caractères."
                 />
 
@@ -270,7 +291,7 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
                   onClick={() =>
                     toast.info(
                       'FranceConnect non raccordé',
-                      'Veuillez utiliser votre adresse courriel et votre mot de passe communal.'
+                      'Veuillez utiliser votre adresse courriel et votre mot de passe communal.',
                     )
                   }
                   className="bg-blue-700 text-white border-blue-700 hover:bg-blue-800 hover:text-white shrink-0"
@@ -294,7 +315,10 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
                     className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2.5 text-xs text-red-700"
                     role="alert"
                   >
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" aria-hidden="true" />
+                    <AlertCircle
+                      className="w-4 h-4 shrink-0 mt-0.5 text-red-600"
+                      aria-hidden="true"
+                    />
                     <span>{loginError}</span>
                   </div>
                 )}
@@ -305,7 +329,7 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
                     isRequired
                     leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={e => setEmail(e.target.value)}
                   />
 
                   <Input
@@ -314,7 +338,7 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
                     isRequired
                     leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={e => setPassword(e.target.value)}
                   />
 
                   <div className="flex items-center justify-between text-xs pt-1">
@@ -333,7 +357,7 @@ export function LoginClient({ quickLoginSlot = null }: LoginClientProps) {
 
                     <a
                       href="#oublie"
-                      onClick={(e) => {
+                      onClick={e => {
                         e.preventDefault();
                         toast.info('Lien de réinitialisation', 'Un courriel d’aide a été simulé.');
                       }}

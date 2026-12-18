@@ -10,10 +10,7 @@
 
 import { createHash } from 'node:crypto';
 import { query } from '../../database/pool';
-import {
-  SignatureEntity,
-  CreateSignatureInput,
-} from './signatures.types';
+import { SignatureEntity, CreateSignatureInput } from './signatures.types';
 
 export function computeSignatureHash(params: {
   documentId: string;
@@ -151,7 +148,7 @@ export class SignaturesRepository implements ISignaturesRepository {
       ORDER BY s.date_signature ASC;
     `;
     const res = await this.dbQuery<any>(sql, [documentId]);
-    return res.rows.map((row) => this.mapRowToEntity(row));
+    return res.rows.map(row => this.mapRowToEntity(row));
   }
 
   async findBySignedByUserId(userId: string): Promise<SignatureEntity[]> {
@@ -168,13 +165,10 @@ export class SignaturesRepository implements ISignaturesRepository {
       ORDER BY s.date_signature DESC;
     `;
     const res = await this.dbQuery<any>(sql, [userId]);
-    return res.rows.map((row) => this.mapRowToEntity(row));
+    return res.rows.map(row => this.mapRowToEntity(row));
   }
 
-  async findByDocumentAndUser(
-    documentId: string,
-    userId: string
-  ): Promise<SignatureEntity | null> {
+  async findByDocumentAndUser(documentId: string, userId: string): Promise<SignatureEntity | null> {
     const sql = `
       SELECT * FROM signatures 
       WHERE document_id = $1 AND signed_by_user_id = $2

@@ -27,7 +27,7 @@ import {
 
 export function computeTargetDateJ7(
   referenceDate?: string | Date,
-  explicitTargetDate?: string
+  explicitTargetDate?: string,
 ): string {
   if (explicitTargetDate && /^\d{4}-\d{2}-\d{2}$/.test(explicitTargetDate)) {
     return explicitTargetDate;
@@ -46,7 +46,7 @@ export function computeTargetDateJ7(
 export class CronService {
   constructor(
     private repository: ICronRepository = new CronRepository(),
-    private getSender: () => Promise<INotificationSender> = getNotificationSender
+    private getSender: () => Promise<INotificationSender> = getNotificationSender,
   ) {}
 
   /**
@@ -59,10 +59,13 @@ export class CronService {
   async processRappelsJ7(options: RappelJ7ExecutionOptions = {}): Promise<RappelJ7Summary> {
     const targetDate = computeTargetDateJ7(options.referenceDate, options.targetDate);
 
-    logger.info(`[CronService] Démarrage du traitement des rappels J-7 pour la date ${targetDate}`, {
-      context: 'CronService',
-      meta: { targetDate, options },
-    });
+    logger.info(
+      `[CronService] Démarrage du traitement des rappels J-7 pour la date ${targetDate}`,
+      {
+        context: 'CronService',
+        meta: { targetDate, options },
+      },
+    );
 
     const eligibleReservations = await this.repository.findReservationsForRappelJ7(targetDate);
     const results: RappelJ7ItemResult[] = [];
@@ -94,7 +97,7 @@ export class CronService {
       if (!marked) {
         logger.warn(
           `[CronService] Réservation ${reservation.reference} déjà marquée comme notifiée, sautée.`,
-          { context: 'CronService', meta: { reservationId: reservation.id } }
+          { context: 'CronService', meta: { reservationId: reservation.id } },
         );
         skippedCount++;
         results.push({
@@ -125,12 +128,12 @@ export class CronService {
               reference: reservation.reference,
               email: reservation.demandeur.email,
             },
-          }
+          },
         );
       } catch (sendError) {
         errorCount++;
         const errorMessage =
-          sendError instanceof Error ? sendError.message : 'Erreur inconnue lors de l\'envoi';
+          sendError instanceof Error ? sendError.message : "Erreur inconnue lors de l'envoi";
 
         logger.error(
           `[CronService] Échec d'envoi du rappel J-7 pour ${reservation.reference}: ${errorMessage}`,
@@ -138,7 +141,7 @@ export class CronService {
             context: 'CronService',
             meta: { reservationId: reservation.id, reference: reservation.reference },
             error: sendError instanceof Error ? sendError : new Error(errorMessage),
-          }
+          },
         );
 
         results.push({
@@ -164,11 +167,11 @@ export class CronService {
   private async sendRappelEmail(
     sender: INotificationSender,
     reservation: ReservationForRappelJ7,
-    targetDate: string
+    targetDate: string,
   ): Promise<void> {
-    const demandeurNomComplet = [reservation.demandeur.prenom, reservation.demandeur.nom]
-      .filter(Boolean)
-      .join(' ') || 'Usager';
+    const demandeurNomComplet =
+      [reservation.demandeur.prenom, reservation.demandeur.nom].filter(Boolean).join(' ') ||
+      'Usager';
 
     const subject = `[PubliLoc] Rappel : votre réservation ${reservation.reference} a lieu dans 7 jours`;
 
@@ -183,7 +186,7 @@ export class CronService {
             dateStyle: 'full',
             timeStyle: 'short',
             timeZone: 'Europe/Paris',
-          })}`
+          })}`,
       )
       .join('\n');
 
@@ -201,7 +204,7 @@ export class CronService {
             timeZone: 'Europe/Paris',
           })}
         </li>
-      `
+      `,
       )
       .join('');
 

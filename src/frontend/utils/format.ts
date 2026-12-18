@@ -15,13 +15,7 @@ export type UserProfileType =
   | 'ENTREPRISE';
 
 export type ReservationNature =
-  | 'MARIAGE'
-  | 'ANNIVERSAIRE'
-  | 'SPECTACLE'
-  | 'REUNION'
-  | 'CONGRES'
-  | 'FESTIVITE'
-  | 'AUTRE';
+  'MARIAGE' | 'ANNIVERSAIRE' | 'SPECTACLE' | 'REUNION' | 'CONGRES' | 'FESTIVITE' | 'AUTRE';
 
 /**
  * Libellé lisible pour un type de profil usager
@@ -72,5 +66,10 @@ export function formatEventNature(nature: ReservationNature | string): string {
  */
 export function formatCentimesToEuros(centimes: number): string {
   if (centimes === 0) return '0,00 €';
-  return (centimes / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  return (
+    (centimes / 100).toLocaleString('fr-FR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }) + ' €'
+  );
 }

@@ -37,17 +37,19 @@ import { HttpStatus } from '../../errors/http-status';
 import { UserProfileType, RoomTariffUnit, EquipmentTariffUnit } from './tariffs.types';
 
 type RouteContext = {
-  params: Promise<{
-    id?: string;
-    roomId?: string;
-    equipmentId?: string;
-    tariffId?: string;
-  }> | {
-    id?: string;
-    roomId?: string;
-    equipmentId?: string;
-    tariffId?: string;
-  };
+  params:
+    | Promise<{
+        id?: string;
+        roomId?: string;
+        equipmentId?: string;
+        tariffId?: string;
+      }>
+    | {
+        id?: string;
+        roomId?: string;
+        equipmentId?: string;
+        tariffId?: string;
+      };
 };
 
 export class TariffsController {
@@ -114,7 +116,7 @@ export class TariffsController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de saison requis' } },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -151,7 +153,7 @@ export class TariffsController {
           date_fin: (body.date_fin || body.dateFin)!,
           actif: body.actif !== undefined ? body.actif : true,
         },
-        correlationId
+        correlationId,
       );
 
       const response = NextResponse.json(
@@ -159,7 +161,7 @@ export class TariffsController {
           success: true,
           data: created,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -184,7 +186,7 @@ export class TariffsController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de saison requis' } },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -199,7 +201,7 @@ export class TariffsController {
           date_fin: body.date_fin || body.dateFin,
           actif: body.actif,
         },
-        correlationId
+        correlationId,
       );
 
       const response = NextResponse.json({
@@ -229,7 +231,7 @@ export class TariffsController {
       if (!id) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de saison requis' } },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -265,7 +267,7 @@ export class TariffsController {
       if (!roomId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de salle requis' } },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -348,7 +350,7 @@ export class TariffsController {
       if (!tariffId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de tarif requis' } },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -383,15 +385,20 @@ export class TariffsController {
           user_profile_type: (body.user_profile_type || body.userProfileType)!,
           season_id: body.season_id !== undefined ? body.season_id : body.seasonId,
           unite_tarification: (body.unite_tarification || body.uniteTarification)!,
-          prix_ht_centimes: (body.prix_ht_centimes !== undefined ? body.prix_ht_centimes : body.prixHtCentimes)!,
+          prix_ht_centimes: (body.prix_ht_centimes !== undefined
+            ? body.prix_ht_centimes
+            : body.prixHtCentimes)!,
           taux_tva: body.taux_tva !== undefined ? body.taux_tva : body.tauxTva,
-          prix_ttc_centimes: body.prix_ttc_centimes !== undefined ? body.prix_ttc_centimes : body.prixTtcCentimes,
-          caution_centimes: body.caution_centimes !== undefined ? body.caution_centimes : body.cautionCentimes,
+          prix_ttc_centimes:
+            body.prix_ttc_centimes !== undefined ? body.prix_ttc_centimes : body.prixTtcCentimes,
+          caution_centimes:
+            body.caution_centimes !== undefined ? body.caution_centimes : body.cautionCentimes,
           date_effet: body.date_effet || body.dateEffet,
-          date_expiration: body.date_expiration !== undefined ? body.date_expiration : body.dateExpiration,
+          date_expiration:
+            body.date_expiration !== undefined ? body.date_expiration : body.dateExpiration,
           actif: body.actif,
         },
-        correlationId
+        correlationId,
       );
 
       const response = NextResponse.json(
@@ -399,7 +406,7 @@ export class TariffsController {
           success: true,
           data: created,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -424,7 +431,7 @@ export class TariffsController {
       if (!tariffId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de tarif requis' } },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -436,15 +443,19 @@ export class TariffsController {
           user_profile_type: body.user_profile_type || body.userProfileType,
           season_id: body.season_id !== undefined ? body.season_id : body.seasonId,
           unite_tarification: body.unite_tarification || body.uniteTarification,
-          prix_ht_centimes: body.prix_ht_centimes !== undefined ? body.prix_ht_centimes : body.prixHtCentimes,
+          prix_ht_centimes:
+            body.prix_ht_centimes !== undefined ? body.prix_ht_centimes : body.prixHtCentimes,
           taux_tva: body.taux_tva !== undefined ? body.taux_tva : body.tauxTva,
-          prix_ttc_centimes: body.prix_ttc_centimes !== undefined ? body.prix_ttc_centimes : body.prixTtcCentimes,
-          caution_centimes: body.caution_centimes !== undefined ? body.caution_centimes : body.cautionCentimes,
+          prix_ttc_centimes:
+            body.prix_ttc_centimes !== undefined ? body.prix_ttc_centimes : body.prixTtcCentimes,
+          caution_centimes:
+            body.caution_centimes !== undefined ? body.caution_centimes : body.cautionCentimes,
           date_effet: body.date_effet || body.dateEffet,
-          date_expiration: body.date_expiration !== undefined ? body.date_expiration : body.dateExpiration,
+          date_expiration:
+            body.date_expiration !== undefined ? body.date_expiration : body.dateExpiration,
           actif: body.actif,
         },
-        correlationId
+        correlationId,
       );
 
       const response = NextResponse.json({
@@ -474,7 +485,7 @@ export class TariffsController {
       if (!tariffId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de tarif requis' } },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -510,7 +521,7 @@ export class TariffsController {
       if (!equipmentId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de matériel requis' } },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -557,7 +568,7 @@ export class TariffsController {
       if (!tariffId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de tarif requis' } },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -570,7 +581,11 @@ export class TariffsController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(error, correlationId, 'TariffsController.getEquipmentTariffById');
+      return handleControllerError(
+        error,
+        correlationId,
+        'TariffsController.getEquipmentTariffById',
+      );
     }
   }
 
@@ -592,15 +607,22 @@ export class TariffsController {
           user_profile_type: (body.user_profile_type || body.userProfileType)!,
           season_id: body.season_id !== undefined ? body.season_id : body.seasonId,
           unite_tarification: (body.unite_tarification || body.uniteTarification)!,
-          prix_ht_centimes: (body.prix_ht_centimes !== undefined ? body.prix_ht_centimes : body.prixHtCentimes)!,
+          prix_ht_centimes: (body.prix_ht_centimes !== undefined
+            ? body.prix_ht_centimes
+            : body.prixHtCentimes)!,
           taux_tva: body.taux_tva !== undefined ? body.taux_tva : body.tauxTva,
-          prix_ttc_centimes: body.prix_ttc_centimes !== undefined ? body.prix_ttc_centimes : body.prixTtcCentimes,
-          caution_unitaire_centimes: body.caution_unitaire_centimes !== undefined ? body.caution_unitaire_centimes : body.cautionUnitaireCentimes,
+          prix_ttc_centimes:
+            body.prix_ttc_centimes !== undefined ? body.prix_ttc_centimes : body.prixTtcCentimes,
+          caution_unitaire_centimes:
+            body.caution_unitaire_centimes !== undefined
+              ? body.caution_unitaire_centimes
+              : body.cautionUnitaireCentimes,
           date_effet: body.date_effet || body.dateEffet,
-          date_expiration: body.date_expiration !== undefined ? body.date_expiration : body.dateExpiration,
+          date_expiration:
+            body.date_expiration !== undefined ? body.date_expiration : body.dateExpiration,
           actif: body.actif,
         },
-        correlationId
+        correlationId,
       );
 
       const response = NextResponse.json(
@@ -608,7 +630,7 @@ export class TariffsController {
           success: true,
           data: created,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -633,7 +655,7 @@ export class TariffsController {
       if (!tariffId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de tarif requis' } },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -645,15 +667,21 @@ export class TariffsController {
           user_profile_type: body.user_profile_type || body.userProfileType,
           season_id: body.season_id !== undefined ? body.season_id : body.seasonId,
           unite_tarification: body.unite_tarification || body.uniteTarification,
-          prix_ht_centimes: body.prix_ht_centimes !== undefined ? body.prix_ht_centimes : body.prixHtCentimes,
+          prix_ht_centimes:
+            body.prix_ht_centimes !== undefined ? body.prix_ht_centimes : body.prixHtCentimes,
           taux_tva: body.taux_tva !== undefined ? body.taux_tva : body.tauxTva,
-          prix_ttc_centimes: body.prix_ttc_centimes !== undefined ? body.prix_ttc_centimes : body.prixTtcCentimes,
-          caution_unitaire_centimes: body.caution_unitaire_centimes !== undefined ? body.caution_unitaire_centimes : body.cautionUnitaireCentimes,
+          prix_ttc_centimes:
+            body.prix_ttc_centimes !== undefined ? body.prix_ttc_centimes : body.prixTtcCentimes,
+          caution_unitaire_centimes:
+            body.caution_unitaire_centimes !== undefined
+              ? body.caution_unitaire_centimes
+              : body.cautionUnitaireCentimes,
           date_effet: body.date_effet || body.dateEffet,
-          date_expiration: body.date_expiration !== undefined ? body.date_expiration : body.dateExpiration,
+          date_expiration:
+            body.date_expiration !== undefined ? body.date_expiration : body.dateExpiration,
           actif: body.actif,
         },
-        correlationId
+        correlationId,
       );
 
       const response = NextResponse.json({
@@ -683,7 +711,7 @@ export class TariffsController {
       if (!tariffId) {
         return NextResponse.json(
           { success: false, error: { message: 'Identifiant de tarif requis' } },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
       }
 
@@ -696,7 +724,11 @@ export class TariffsController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(error, correlationId, 'TariffsController.deactivateEquipmentTariff');
+      return handleControllerError(
+        error,
+        correlationId,
+        'TariffsController.deactivateEquipmentTariff',
+      );
     }
   }
 }

@@ -21,10 +21,7 @@ import {
   invoiceQuerySchema,
 } from './invoices.schemas';
 import { requireAuth, requireGestionnaire } from '../../middlewares/auth.middleware';
-import {
-  validateRequestBody,
-  validateQueryParams,
-} from '../../middlewares/validation.middleware';
+import { validateRequestBody, validateQueryParams } from '../../middlewares/validation.middleware';
 import { ValidationError } from '../../errors/app-error';
 import {
   getOrCreateCorrelationId,
@@ -61,16 +58,12 @@ export class InvoicesController {
           success: true,
           data: invoice,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'InvoicesController.createInvoice'
-      );
+      return handleControllerError(error, correlationId, 'InvoicesController.createInvoice');
     }
   }
 
@@ -95,7 +88,7 @@ export class InvoicesController {
           statut: filters.statut,
           typeFacture: filters.typeFacture || filters.type_facture,
         },
-        { correlationId }
+        { correlationId },
       );
 
       const response = NextResponse.json({
@@ -108,11 +101,7 @@ export class InvoicesController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'InvoicesController.getInvoices'
-      );
+      return handleControllerError(error, correlationId, 'InvoicesController.getInvoices');
     }
   }
 
@@ -142,11 +131,7 @@ export class InvoicesController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'InvoicesController.getInvoiceById'
-      );
+      return handleControllerError(error, correlationId, 'InvoicesController.getInvoiceById');
     }
   }
 
@@ -178,11 +163,7 @@ export class InvoicesController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'InvoicesController.patchInvoice'
-      );
+      return handleControllerError(error, correlationId, 'InvoicesController.patchInvoice');
     }
   }
 }

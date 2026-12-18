@@ -50,7 +50,9 @@ describe('TechnicalTasksService Unit Tests', () => {
     updated_at: new Date('2026-10-01T10:00:00Z'),
   };
 
-  function createMockRepo(overrides: Partial<ITechnicalTasksRepository> = {}): ITechnicalTasksRepository {
+  function createMockRepo(
+    overrides: Partial<ITechnicalTasksRepository> = {},
+  ): ITechnicalTasksRepository {
     const tasks = new Map<string, TechnicalTaskEntity>([[sampleTask.id, { ...sampleTask }]]);
 
     return {
@@ -81,7 +83,12 @@ describe('TechnicalTasksService Unit Tests', () => {
         return {
           ...t,
           reservation: t.reservation_id
-            ? { id: t.reservation_id, reference: 'RES-2026-0001', titre_evenement: 'Gala', statut: 'VALIDEE' }
+            ? {
+                id: t.reservation_id,
+                reference: 'RES-2026-0001',
+                titre_evenement: 'Gala',
+                statut: 'VALIDEE',
+              }
             : null,
           room: t.room_id ? { id: t.room_id, nom: 'Salle des Fêtes', code: 'SALLE-FETES' } : null,
           assigne_a: t.assigne_a_user_id
@@ -92,13 +99,13 @@ describe('TechnicalTasksService Unit Tests', () => {
       findAll: async (options?: TechnicalTaskFilterOptions) => {
         let list = Array.from(tasks.values());
         if (options?.statut) {
-          list = list.filter((t) => t.statut === options.statut);
+          list = list.filter(t => t.statut === options.statut);
         }
         if (options?.type) {
-          list = list.filter((t) => t.type === options.type);
+          list = list.filter(t => t.type === options.type);
         }
         return {
-          tasks: list.map((t) => ({ ...t })) as TechnicalTaskWithDetails[],
+          tasks: list.map(t => ({ ...t })) as TechnicalTaskWithDetails[],
           total: list.length,
         };
       },
@@ -109,7 +116,12 @@ describe('TechnicalTasksService Unit Tests', () => {
           ...t,
           ...data,
           date_echeance: data.date_echeance ? new Date(data.date_echeance) : t.date_echeance,
-          date_cloture: data.date_cloture !== undefined ? (data.date_cloture ? new Date(data.date_cloture) : null) : t.date_cloture,
+          date_cloture:
+            data.date_cloture !== undefined
+              ? data.date_cloture
+                ? new Date(data.date_cloture)
+                : null
+              : t.date_cloture,
           updated_at: new Date(),
         };
         tasks.set(id, updated);
@@ -118,7 +130,7 @@ describe('TechnicalTasksService Unit Tests', () => {
       delete: async (id: string) => {
         return tasks.delete(id);
       },
-      findExistingTask: async (criteria) => {
+      findExistingTask: async criteria => {
         for (const t of tasks.values()) {
           if (t.type !== criteria.type) continue;
           if (criteria.reservation_id && t.reservation_id !== criteria.reservation_id) continue;
@@ -142,7 +154,7 @@ describe('TechnicalTasksService Unit Tests', () => {
           titre: 'Installation estrade',
           type: TECHNICAL_TASK_TYPES.PREPARATION_SALLE,
         },
-        managerUser
+        managerUser,
       );
 
       assert.ok(task.id);
@@ -163,10 +175,10 @@ describe('TechnicalTasksService Unit Tests', () => {
               titre: '',
               type: TECHNICAL_TASK_TYPES.NETTOYAGE,
             },
-            managerUser
+            managerUser,
           );
         },
-        (err: any) => err instanceof ValidationError
+        (err: any) => err instanceof ValidationError,
       );
     });
 
@@ -181,10 +193,10 @@ describe('TechnicalTasksService Unit Tests', () => {
               titre: 'Tâche invalide',
               type: 'TYPE_INCONNU' as any,
             },
-            managerUser
+            managerUser,
           );
         },
-        (err: any) => err instanceof ValidationError
+        (err: any) => err instanceof ValidationError,
       );
     });
   });
@@ -209,7 +221,7 @@ describe('TechnicalTasksService Unit Tests', () => {
         async () => {
           await service.getTaskById('00000000-0000-0000-0000-000000000000');
         },
-        (err: any) => err instanceof NotFoundError
+        (err: any) => err instanceof NotFoundError,
       );
     });
   });
@@ -237,7 +249,7 @@ describe('TechnicalTasksService Unit Tests', () => {
         sampleTask.id,
         TECHNICAL_TASK_STATUSES.TERMINEE,
         'Nettoyage terminé, locaux impeccables',
-        managerUser
+        managerUser,
       );
 
       assert.strictEqual(updated.statut, TECHNICAL_TASK_STATUSES.TERMINEE);
@@ -250,14 +262,19 @@ describe('TechnicalTasksService Unit Tests', () => {
       const service = new TechnicalTasksService(repo);
 
       // Clôture
-      await service.changeTaskStatus(sampleTask.id, TECHNICAL_TASK_STATUSES.TERMINEE, 'Fait', managerUser);
+      await service.changeTaskStatus(
+        sampleTask.id,
+        TECHNICAL_TASK_STATUSES.TERMINEE,
+        'Fait',
+        managerUser,
+      );
 
       // Réouverture
       const reopened = await service.changeTaskStatus(
         sampleTask.id,
         TECHNICAL_TASK_STATUSES.EN_COURS,
         undefined,
-        managerUser
+        managerUser,
       );
 
       assert.strictEqual(reopened.statut, TECHNICAL_TASK_STATUSES.EN_COURS);
@@ -275,7 +292,7 @@ describe('TechnicalTasksService Unit Tests', () => {
         async () => {
           await service.getTaskById(sampleTask.id);
         },
-        (err: any) => err instanceof NotFoundError
+        (err: any) => err instanceof NotFoundError,
       );
     });
   });

@@ -9,7 +9,11 @@
  */
 
 import crypto from 'crypto';
-import { INotificationSender, NotificationMessage, NotificationResult } from './notification.interface';
+import {
+  INotificationSender,
+  NotificationMessage,
+  NotificationResult,
+} from './notification.interface';
 import { logger } from '../../utils/logger';
 
 export class LogNotificationSender implements INotificationSender {
@@ -22,19 +26,23 @@ export class LogNotificationSender implements INotificationSender {
     const timestamp = new Date().toISOString();
     const messageId = `log-${crypto.randomUUID()}`;
 
-    logger.info(`[NOTIFICATION - EMAIL LOG] Destinataire: ${message.to} | Sujet: "${message.subject}"`, {
-      context: 'LogNotificationSender',
-      meta: {
-        messageId,
-        to: message.to,
-        subject: message.subject,
-        textPreview: message.text.length > 200 ? `${message.text.substring(0, 200)}...` : message.text,
-        textLength: message.text.length,
-        hasHtml: Boolean(message.html),
-        metadata: message.metadata,
-        timestamp,
+    logger.info(
+      `[NOTIFICATION - EMAIL LOG] Destinataire: ${message.to} | Sujet: "${message.subject}"`,
+      {
+        context: 'LogNotificationSender',
+        meta: {
+          messageId,
+          to: message.to,
+          subject: message.subject,
+          textPreview:
+            message.text.length > 200 ? `${message.text.substring(0, 200)}...` : message.text,
+          textLength: message.text.length,
+          hasHtml: Boolean(message.html),
+          metadata: message.metadata,
+          timestamp,
+        },
       },
-    });
+    );
 
     return {
       success: true,

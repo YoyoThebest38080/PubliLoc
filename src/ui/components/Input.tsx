@@ -26,7 +26,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       disabled,
       ...props
     },
-    ref
+    ref,
   ) => {
     const generatedId = useId();
     const inputId = id || generatedId;
@@ -51,7 +51,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute left-3 text-slate-400 pointer-events-none flex items-center" aria-hidden="true">
+            <div
+              className="absolute left-3 text-slate-400 pointer-events-none flex items-center"
+              aria-hidden="true"
+            >
               {leftIcon}
             </div>
           )}
@@ -61,10 +64,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             disabled={disabled}
             aria-invalid={Boolean(error)}
-            aria-describedby={
-              error ? errorId : helperText ? helperId : undefined
+            aria-describedby={error ? errorId : helperText ? helperId : undefined}
+            aria-label={
+              props['aria-label'] || (!label && props.placeholder ? props.placeholder : undefined)
             }
-            aria-label={props['aria-label'] || (!label && props.placeholder ? props.placeholder : undefined)}
             className={`w-full h-10 text-sm rounded-lg bg-white border transition-colors placeholder:text-slate-400 text-slate-900 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-hidden ${
               leftIcon ? 'pl-9' : 'pl-3.5'
             } ${rightIcon ? 'pr-9' : 'pr-3.5'} ${
@@ -76,7 +79,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           />
 
           {rightIcon && (
-            <div className="absolute right-3 text-slate-400 pointer-events-none flex items-center" aria-hidden="true">
+            <div
+              className="absolute right-3 text-slate-400 pointer-events-none flex items-center"
+              aria-hidden="true"
+            >
               {rightIcon}
             </div>
           )}
@@ -99,7 +105,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
 Input.displayName = 'Input';

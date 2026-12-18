@@ -70,15 +70,12 @@ export class RgpdController {
         '127.0.0.1';
       const userAgent = req.headers.get('user-agent') || 'Unknown';
 
-      const updated = await this.service.updateRetentionConfig(
-        body?.dureeConservationAnnees,
-        {
-          adminUserId: adminUser.sub,
-          correlationId,
-          ipAddress,
-          userAgent,
-        }
-      );
+      const updated = await this.service.updateRetentionConfig(body?.dureeConservationAnnees, {
+        adminUserId: adminUser.sub,
+        correlationId,
+        ipAddress,
+        userAgent,
+      });
 
       const response = NextResponse.json({
         success: true,
@@ -123,7 +120,11 @@ export class RgpdController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(error, correlationId, 'RgpdController.handleManualAnonymisation');
+      return handleControllerError(
+        error,
+        correlationId,
+        'RgpdController.handleManualAnonymisation',
+      );
     }
   }
 
@@ -140,14 +141,17 @@ export class RgpdController {
       const expectedSecret = process.env.CRON_SECRET;
 
       if (!isTokenValid(providedToken, expectedSecret)) {
-        logger.warn('[RgpdController] Tentative d\'accès non autorisée au cron d\'anonymisation RGPD', {
-          correlationId,
-          context: 'RgpdController.handleCronAnonymisation',
-          meta: { hasToken: Boolean(providedToken), isSecretConfigured: Boolean(expectedSecret) },
-        });
+        logger.warn(
+          "[RgpdController] Tentative d'accès non autorisée au cron d'anonymisation RGPD",
+          {
+            correlationId,
+            context: 'RgpdController.handleCronAnonymisation',
+            meta: { hasToken: Boolean(providedToken), isSecretConfigured: Boolean(expectedSecret) },
+          },
+        );
 
         throw new UnauthorizedError(
-          'Accès non autorisé : jeton de déclenchement cron manquant ou invalide.'
+          'Accès non autorisé : jeton de déclenchement cron manquant ou invalide.',
         );
       }
 

@@ -1,7 +1,13 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Calendar as CalendarIcon,
+  AlertTriangle,
+  CheckCircle2,
+} from 'lucide-react';
 
 export interface RoomAvailabilityCalendarProps {
   unavailableDates: string[]; // Format: YYYY-MM-DD
@@ -201,7 +207,9 @@ export function RoomAvailabilityCalendar({
             {MONTH_NAMES[currentMonth]} {currentYear}
           </h4>
           {isLoading && (
-            <span className="text-xxs text-slate-400 animate-pulse">Chargement des disponibilités...</span>
+            <span className="text-xxs text-slate-400 animate-pulse">
+              Chargement des disponibilités...
+            </span>
           )}
         </div>
 
@@ -256,10 +264,7 @@ export function RoomAvailabilityCalendar({
             const isStart = startDate === day.dateStr;
             const isEnd = effectiveEnd === day.dateStr;
             const inRange =
-              startDate &&
-              effectiveEnd &&
-              day.dateStr >= startDate &&
-              day.dateStr <= effectiveEnd;
+              startDate && effectiveEnd && day.dateStr >= startDate && day.dateStr <= effectiveEnd;
 
             // Détermination du style selon l'état
             let bgClass = 'bg-white border-slate-200 text-slate-700';
@@ -270,7 +275,8 @@ export function RoomAvailabilityCalendar({
               bgClass = 'bg-slate-100/70 border-transparent text-slate-300 cursor-not-allowed';
               titleText = `Date passée : ${day.dateStr}`;
             } else if (day.isUnavailable) {
-              bgClass = 'bg-rose-50 border-rose-200/80 text-rose-800 hover:bg-rose-100 cursor-pointer';
+              bgClass =
+                'bg-rose-50 border-rose-200/80 text-rose-800 hover:bg-rose-100 cursor-pointer';
               statusDot = <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />;
               titleText = `Jour indisponible / déjà réservé : ${day.dateStr}`;
             } else {
@@ -285,7 +291,8 @@ export function RoomAvailabilityCalendar({
               if (periodAnalysis.hasConflict) {
                 // Conflit dans la sélection
                 if (isStart || isEnd) {
-                  bgClass = 'bg-rose-600 border-rose-700 text-white font-bold ring-2 ring-rose-300 shadow-xs';
+                  bgClass =
+                    'bg-rose-600 border-rose-700 text-white font-bold ring-2 ring-rose-300 shadow-xs';
                   statusDot = <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />;
                 } else {
                   bgClass = 'bg-rose-100 border-rose-300 text-rose-900 font-medium';
@@ -293,7 +300,8 @@ export function RoomAvailabilityCalendar({
               } else {
                 // Sélection valide
                 if (isStart || isEnd) {
-                  bgClass = 'bg-blue-600 border-blue-700 text-white font-bold ring-2 ring-blue-300 shadow-xs';
+                  bgClass =
+                    'bg-blue-600 border-blue-700 text-white font-bold ring-2 ring-blue-300 shadow-xs';
                   statusDot = <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />;
                 } else {
                   bgClass = 'bg-blue-100 border-blue-200 text-blue-900 font-medium';
@@ -319,11 +327,7 @@ export function RoomAvailabilityCalendar({
                   {!day.isPast && statusDot}
                 </div>
                 <span className="text-[9px] leading-none opacity-80 scale-90">
-                  {day.isPast
-                    ? 'Passé'
-                    : day.isUnavailable
-                    ? 'Occupé'
-                    : 'Dispo'}
+                  {day.isPast ? 'Passé' : day.isUnavailable ? 'Occupé' : 'Dispo'}
                 </span>
               </button>
             );
@@ -369,8 +373,8 @@ export function RoomAvailabilityCalendar({
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             )}
             <span className="truncate">
-              Période : <strong>{startDate}</strong> au{' '}
-              <strong>{effectiveEnd}</strong> ({periodAnalysis.totalDays} jour(s))
+              Période : <strong>{startDate}</strong> au <strong>{effectiveEnd}</strong> (
+              {periodAnalysis.totalDays} jour(s))
             </span>
           </div>
 

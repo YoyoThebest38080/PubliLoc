@@ -84,7 +84,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
           hasPendingInvoices: false,
         },
         5, // 5 ans de rétention
-        refDate
+        refDate,
       );
 
       assert.strictEqual(eligibility.eligible, true);
@@ -103,7 +103,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
           hasPendingInvoices: false,
         },
         5,
-        refDate
+        refDate,
       );
 
       assert.strictEqual(eligibility.eligible, false);
@@ -123,7 +123,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
           hasPendingInvoices: false,
         },
         5,
-        refDate
+        refDate,
       );
 
       assert.strictEqual(eligibility.eligible, false);
@@ -143,7 +143,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
           hasPendingInvoices: false,
         },
         5,
-        refDate
+        refDate,
       );
 
       assert.strictEqual(eligibility.eligible, false);
@@ -163,7 +163,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
           hasPendingInvoices: true, // Facture non réglée
         },
         5,
-        refDate
+        refDate,
       );
 
       assert.strictEqual(eligibility.eligible, false);
@@ -183,7 +183,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
           hasPendingInvoices: false,
         },
         5,
-        refDate
+        refDate,
       );
 
       assert.strictEqual(eligibility.eligible, false);
@@ -203,7 +203,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
           hasPendingInvoices: false,
         },
         5,
-        refDate
+        refDate,
       );
 
       const gestionnaireEligibility = checkUserEligibility(
@@ -218,7 +218,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
           hasPendingInvoices: false,
         },
         5,
-        refDate
+        refDate,
       );
 
       assert.strictEqual(adminEligibility.eligible, false);
@@ -289,27 +289,57 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
       ];
 
       let dbDocuments = [
-        { id: 'doc-1', uploader_user_id: targetUserId, type: 'JUSTIFICATIF_DOMICILE', statut_verification: 'VALIDE' },
-        { id: 'doc-2', uploader_user_id: targetUserId, type: 'ATTESTATION_ASSURANCE', statut_verification: 'VALIDE' },
+        {
+          id: 'doc-1',
+          uploader_user_id: targetUserId,
+          type: 'JUSTIFICATIF_DOMICILE',
+          statut_verification: 'VALIDE',
+        },
+        {
+          id: 'doc-2',
+          uploader_user_id: targetUserId,
+          type: 'ATTESTATION_ASSURANCE',
+          statut_verification: 'VALIDE',
+        },
       ];
 
       // Pièces comptables rattachées (qui DOIVENT être préservées)
       const dbReservations = [
-        { id: 'res-1', user_id: targetUserId, reference: 'RES-2020-0012', montant_total_ttc_centimes: 15000 },
-        { id: 'res-2', user_id: targetUserId, reference: 'RES-2020-0089', montant_total_ttc_centimes: 32000 },
+        {
+          id: 'res-1',
+          user_id: targetUserId,
+          reference: 'RES-2020-0012',
+          montant_total_ttc_centimes: 15000,
+        },
+        {
+          id: 'res-2',
+          user_id: targetUserId,
+          reference: 'RES-2020-0089',
+          montant_total_ttc_centimes: 32000,
+        },
       ];
       const dbInvoices = [
-        { id: 'fac-1', reservation_id: 'res-1', numero_facture: 'FAC-2020-0004', total_ttc_centimes: 15000 },
+        {
+          id: 'fac-1',
+          reservation_id: 'res-1',
+          numero_facture: 'FAC-2020-0004',
+          total_ttc_centimes: 15000,
+        },
       ];
       const dbPayments = [
-        { id: 'pay-1', invoice_id: 'fac-1', montant_centimes: 15000, reference_transaction: 'TX-2020-9988' },
+        {
+          id: 'pay-1',
+          invoice_id: 'fac-1',
+          montant_centimes: 15000,
+          reference_transaction: 'TX-2020-9988',
+        },
       ];
 
       const recordedAuditLogs: any[] = [];
 
       const mockRepo: IRgpdRepository = {
         getRetentionConfig: async () => ({ dureeConservationAnnees: 5 }),
-        updateRetentionConfig: async (years) => ({ dureeConservationAnnees: years }),
+        updateRetentionConfig: async years => ({ dureeConservationAnnees: years }),
         getStats: async () => ({
           dureeConservationAnnees: 5,
           comptesActifs: 10,
@@ -343,7 +373,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
           dbNotifications = [];
 
           // 4. documents purge
-          dbDocuments = dbDocuments.map((d) => ({
+          dbDocuments = dbDocuments.map(d => ({
             ...d,
             statut_verification: 'PURGE',
           }));
@@ -364,7 +394,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
           return true;
         },
         recordConfigAuditLog: async () => {},
-        getUserAccountingSummary: async (userId) => {
+        getUserAccountingSummary: async userId => {
           assert.strictEqual(userId, targetUserId);
           return {
             userId,
@@ -372,7 +402,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
             invoicesCount: dbInvoices.length,
             paymentsCount: dbPayments.length,
             totalAmountTtcCentimes: 47000,
-            references: dbReservations.map((r) => r.reference),
+            references: dbReservations.map(r => r.reference),
           };
         },
       };
@@ -430,11 +460,31 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
 
       // Vérification formelle d'absence totale de données personnelles dans les logs d'audit
       const auditDetailsStr = JSON.stringify(auditEntry.details);
-      assert.strictEqual(auditDetailsStr.includes('Dupont'), false, 'Aucun nom dans les détails d’audit');
-      assert.strictEqual(auditDetailsStr.includes('Jean'), false, 'Aucun prénom dans les détails d’audit');
-      assert.strictEqual(auditDetailsStr.includes('0612345678'), false, 'Aucun téléphone dans les détails d’audit');
-      assert.strictEqual(auditDetailsStr.includes('République'), false, 'Aucune adresse dans les détails d’audit');
-      assert.strictEqual(auditDetailsStr.includes('jean.dupont@test.fr'), false, 'Aucun email initial dans les détails d’audit');
+      assert.strictEqual(
+        auditDetailsStr.includes('Dupont'),
+        false,
+        'Aucun nom dans les détails d’audit',
+      );
+      assert.strictEqual(
+        auditDetailsStr.includes('Jean'),
+        false,
+        'Aucun prénom dans les détails d’audit',
+      );
+      assert.strictEqual(
+        auditDetailsStr.includes('0612345678'),
+        false,
+        'Aucun téléphone dans les détails d’audit',
+      );
+      assert.strictEqual(
+        auditDetailsStr.includes('République'),
+        false,
+        'Aucune adresse dans les détails d’audit',
+      );
+      assert.strictEqual(
+        auditDetailsStr.includes('jean.dupont@test.fr'),
+        false,
+        'Aucun email initial dans les détails d’audit',
+      );
     });
   });
 
@@ -444,7 +494,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
   describe('3. Contrôle d’accès RBAC : Rejet pour tout rôle autre qu’ADMINISTRATEUR', () => {
     const mockRepo: IRgpdRepository = {
       getRetentionConfig: async () => ({ dureeConservationAnnees: 5 }),
-      updateRetentionConfig: async (years) => ({ dureeConservationAnnees: years }),
+      updateRetentionConfig: async years => ({ dureeConservationAnnees: years }),
       getStats: async () => ({
         dureeConservationAnnees: 5,
         comptesActifs: 5,
@@ -600,7 +650,7 @@ describe('Étape 17 : Purge & Anonymisation RGPD (Tests Unitaires)', () => {
   describe('4. Sécurisation de la tâche planifiée Cron (POST /api/cron/rgpd-anonymisation)', () => {
     const mockRepo: IRgpdRepository = {
       getRetentionConfig: async () => ({ dureeConservationAnnees: 5 }),
-      updateRetentionConfig: async (years) => ({ dureeConservationAnnees: years }),
+      updateRetentionConfig: async years => ({ dureeConservationAnnees: years }),
       getStats: async () => ({
         dureeConservationAnnees: 5,
         comptesActifs: 5,

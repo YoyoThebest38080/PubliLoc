@@ -21,11 +21,7 @@ import {
   INVOICE_STATUSES,
 } from './invoices.types';
 import { invoicesRepository } from './invoices.repository';
-import {
-  BadRequestError,
-  NotFoundError,
-  ForbiddenError,
-} from '../../errors/app-error';
+import { BadRequestError, NotFoundError, ForbiddenError } from '../../errors/app-error';
 import { JwtUserPayload, USER_ROLES } from '../auth/auth.types';
 import { logger } from '../../utils/logger';
 
@@ -49,7 +45,7 @@ const defaultReservationLookup: ReservationLookup = async (reservationId: string
 export class InvoicesService {
   constructor(
     private repo: IInvoicesRepository = invoicesRepository,
-    private findReservation: ReservationLookup = defaultReservationLookup
+    private findReservation: ReservationLookup = defaultReservationLookup,
   ) {}
 
   /**
@@ -63,20 +59,18 @@ export class InvoicesService {
   async createInvoice(
     input: CreateInvoiceDto,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<InvoiceWithDetails> {
     // 1. Vérification de l'existence et du statut de la réservation
     const reservation = await this.findReservation(input.reservationId);
 
     if (!reservation) {
-      throw new NotFoundError(
-        `La réservation [${input.reservationId}] n'existe pas.`
-      );
+      throw new NotFoundError(`La réservation [${input.reservationId}] n'existe pas.`);
     }
 
     if (reservation.statut !== 'VALIDEE') {
       throw new BadRequestError(
-        `Impossible d'émettre une facture : la réservation [${reservation.reference}] est actuellement au statut "${reservation.statut}". Seules les réservations confirmées au statut "VALIDEE" peuvent faire l'objet d'une facturation.`
+        `Impossible d'émettre une facture : la réservation [${reservation.reference}] est actuellement au statut "${reservation.statut}". Seules les réservations confirmées au statut "VALIDEE" peuvent faire l'objet d'une facturation.`,
       );
     }
 
@@ -94,13 +88,15 @@ export class InvoicesService {
     const sommeTheorique = input.montantHtCentimes + input.montantTvaCentimes;
     if (Math.abs(sommeTheorique - input.montantTtcCentimes) > 1) {
       throw new BadRequestError(
-        `Incohérence des montants de facturation : le montant TTC (${input.montantTtcCentimes} cts) doit correspondre à la somme du montant HT (${input.montantHtCentimes} cts) et de la TVA (${input.montantTvaCentimes} cts) à un centime d'arrondi près.`
+        `Incohérence des montants de facturation : le montant TTC (${input.montantTtcCentimes} cts) doit correspondre à la somme du montant HT (${input.montantHtCentimes} cts) et de la TVA (${input.montantTvaCentimes} cts) à un centime d'arrondi près.`,
       );
     }
 
     // 3. Contrôle des dates (date_echeance > date_emission)
     const dateEmissionStr = input.dateEmission
-      ? (input.dateEmission.includes('T') ? input.dateEmission.split('T')[0] : input.dateEmission)
+      ? input.dateEmission.includes('T')
+        ? input.dateEmission.split('T')[0]
+        : input.dateEmission
       : new Date().toISOString().split('T')[0];
 
     const dateEcheanceStr = input.dateEcheance.includes('T')
@@ -111,12 +107,14 @@ export class InvoicesService {
     const echeanceTime = new Date(dateEcheanceStr).getTime();
 
     if (isNaN(echeanceTime)) {
-      throw new BadRequestError(`La date d'échéance (${input.dateEcheance}) n'est pas une date valide.`);
+      throw new BadRequestError(
+        `La date d'échéance (${input.dateEcheance}) n'est pas une date valide.`,
+      );
     }
 
     if (echeanceTime <= emissionTime) {
       throw new BadRequestError(
-        `La date d'échéance (${dateEcheanceStr}) doit être strictement postérieure à la date d'émission (${dateEmissionStr}).`
+        `La date d'échéance (${dateEcheanceStr}) doit être strictement postérieure à la date d'émission (${dateEmissionStr}).`,
       );
     }
 
@@ -151,7 +149,7 @@ export class InvoicesService {
   async getInvoices(
     user: JwtUserPayload,
     filters?: InvoiceQueryFilters,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<InvoiceWithDetails[]> {
     if (user.role === USER_ROLES.CITOYEN) {
       logger.info('Consultation des factures usager', {
@@ -178,7 +176,7 @@ export class InvoicesService {
   async getInvoiceById(
     id: string,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<InvoiceWithDetails> {
     const invoice = await this.repo.getInvoiceById(id);
 
@@ -188,7 +186,7 @@ export class InvoicesService {
 
     // Contrôle d'isolation d'accès
     if (user.role === USER_ROLES.CITOYEN && invoice.reservation_user_id !== user.sub) {
-      logger.warn('Tentative de consultation non autorisée d\'une facture', {
+      logger.warn("Tentative de consultation non autorisée d'une facture", {
         context: 'InvoicesService.getInvoiceById',
         correlationId: options?.correlationId,
         meta: {
@@ -198,7 +196,7 @@ export class InvoicesService {
         },
       });
       throw new ForbiddenError(
-        "Accès refusé : vous n'êtes pas autorisé à consulter cette facture car vous n'êtes pas le titulaire de la réservation associée."
+        "Accès refusé : vous n'êtes pas autorisé à consulter cette facture car vous n'êtes pas le titulaire de la réservation associée.",
       );
     }
 
@@ -211,7 +209,7 @@ export class InvoicesService {
   async annulerFacture(
     id: string,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<InvoiceWithDetails> {
     const invoice = await this.repo.getInvoiceById(id);
 
@@ -221,7 +219,7 @@ export class InvoicesService {
 
     if (invoice.statut === INVOICE_STATUSES.ANNULEE) {
       throw new BadRequestError(
-        `Impossible d'annuler la facture [${invoice.reference}] : cette facture est déjà annulée.`
+        `Impossible d'annuler la facture [${invoice.reference}] : cette facture est déjà annulée.`,
       );
     }
 

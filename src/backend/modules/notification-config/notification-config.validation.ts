@@ -22,7 +22,7 @@ export const updateNotificationConfigSchema = z
     notificationConfig: z.record(z.string(), z.unknown()).optional(),
   })
   .refine(
-    (data) =>
+    data =>
       data.provider !== undefined ||
       data.configuration !== undefined ||
       data.notification_provider !== undefined ||
@@ -31,24 +31,18 @@ export const updateNotificationConfigSchema = z
       data.notificationConfig !== undefined,
     {
       message: 'Au moins un champ de configuration doit être fourni.',
-    }
+    },
   );
 
 export function normalizeUpdateNotificationInput(
-  raw: z.infer<typeof updateNotificationConfigSchema>
+  raw: z.infer<typeof updateNotificationConfigSchema>,
 ): {
   provider?: string;
   configuration?: Record<string, unknown>;
 } {
-  const provider =
-    raw.provider ??
-    raw.notificationProvider ??
-    raw.notification_provider;
+  const provider = raw.provider ?? raw.notificationProvider ?? raw.notification_provider;
 
-  const configuration =
-    raw.configuration ??
-    raw.notificationConfig ??
-    raw.notification_config;
+  const configuration = raw.configuration ?? raw.notificationConfig ?? raw.notification_config;
 
   return {
     provider: provider !== undefined ? provider.trim().toLowerCase() : undefined,

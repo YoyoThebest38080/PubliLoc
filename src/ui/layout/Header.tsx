@@ -207,10 +207,7 @@ export function Header() {
           </div>
 
           {/* Desktop Navigation */}
-          <nav
-            aria-label="Navigation principale"
-            className="hidden md:flex items-center gap-1"
-          >
+          <nav aria-label="Navigation principale" className="hidden md:flex items-center gap-1">
             {navLinks.map(link => (
               <Link
                 key={link.href}
@@ -249,9 +246,7 @@ export function Header() {
             <button
               type="button"
               id="btn-high-contrast-toggle"
-              onClick={() =>
-                setThemeId(isHighContrast ? 'lisledabeau' : 'contraste')
-              }
+              onClick={() => setThemeId(isHighContrast ? 'lisledabeau' : 'contraste')}
               aria-label={
                 isHighContrast
                   ? 'Désactiver le mode contraste élevé'
@@ -275,7 +270,10 @@ export function Header() {
               aria-label="Ouvrir le sélecteur des 8 thèmes visuels"
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition-colors"
             >
-              <Palette className="w-3.5 h-3.5 text-[var(--theme-accent,#d97706)]" aria-hidden="true" />
+              <Palette
+                className="w-3.5 h-3.5 text-[var(--theme-accent,#d97706)]"
+                aria-hidden="true"
+              />
               <span className="hidden xl:inline">Thème :</span>
               <span className="font-semibold text-slate-800 truncate max-w-[110px]">
                 {currentTheme.name.split(' ')[0]}
@@ -300,9 +298,7 @@ export function Header() {
                       <p className="text-xs font-semibold text-slate-800 leading-tight">
                         {userDisplayName}
                       </p>
-                      <p className="text-xxs text-slate-500 leading-none">
-                        {userRoleLabel}
-                      </p>
+                      <p className="text-xxs text-slate-500 leading-none">{userRoleLabel}</p>
                     </div>
                     <ChevronDown className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
                   </button>
@@ -420,9 +416,7 @@ export function Header() {
                         <p className="text-xs font-semibold text-slate-800 truncate">
                           {userDisplayName}
                         </p>
-                        <p className="text-xxs text-slate-500 truncate">
-                          {userRoleLabel}
-                        </p>
+                        <p className="text-xxs text-slate-500 truncate">{userRoleLabel}</p>
                       </div>
                     </div>
                     <Link

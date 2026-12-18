@@ -45,7 +45,7 @@ describe('Change Password & Access Restriction Integration Tests (PostgreSQL Clo
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [adminEmail, USER_ROLES.ADMINISTRATEUR]
+      [adminEmail, USER_ROLES.ADMINISTRATEUR],
     );
     adminUserId = adminRes.rows[0].id;
     createdUserIds.push(adminUserId);
@@ -63,7 +63,7 @@ describe('Change Password & Access Restriction Integration Tests (PostgreSQL Clo
       `INSERT INTO users (email, password_hash, role_id, statut, must_change_password, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, $2, $3, 'ACTIF', TRUE, CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [provisionedAgentEmail, tempHash, USER_ROLES.GESTIONNAIRE]
+      [provisionedAgentEmail, tempHash, USER_ROLES.GESTIONNAIRE],
     );
     provisionedUserId = agentRes.rows[0].id;
     createdUserIds.push(provisionedUserId);
@@ -240,7 +240,7 @@ describe('Change Password & Access Restriction Integration Tests (PostgreSQL Clo
     // Vérification directe en base de données
     const dbUserRes = await query<{ must_change_password: boolean; password_hash: string }>(
       'SELECT must_change_password, password_hash FROM users WHERE id = $1',
-      [provisionedUserId]
+      [provisionedUserId],
     );
     assert.strictEqual(dbUserRes.rows[0].must_change_password, false);
     const isNewHashValid = await bcrypt.compare(newRobustPassword, dbUserRes.rows[0].password_hash);

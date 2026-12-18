@@ -36,7 +36,10 @@ import { GET as statusRoute } from '../../app/api/invoices/[id]/chorus-pro/statu
 import { GET as xmlRoute } from '../../app/api/invoices/[id]/chorus-pro/xml/route';
 import { POST as createInvoiceRoute } from '../../app/api/invoices/route';
 import { chorusProService } from '../../src/backend/modules/chorus-pro/chorus-pro.service';
-import { pisteChorusClient, IPisteChorusClient } from '../../src/backend/modules/chorus-pro/piste-client';
+import {
+  pisteChorusClient,
+  IPisteChorusClient,
+} from '../../src/backend/modules/chorus-pro/piste-client';
 import {
   ChorusProSoumettreParams,
   ChorusProSoumettreResponse,
@@ -53,7 +56,7 @@ class FakePisteClientForIntegration implements IPisteChorusClient {
 
   async soumettreFacture(
     params: ChorusProSoumettreParams,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProSoumettreResponse> {
     this.soumettreCount++;
     // Simulation de rejet si le numéro contient 'REJET'
@@ -83,7 +86,7 @@ class FakePisteClientForIntegration implements IPisteChorusClient {
 
   async consulterFacture(
     identifiantFactureCPP: string | number,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProConsulterResponse> {
     const idStr = String(identifiantFactureCPP);
     if (idStr.includes('REJET')) {
@@ -185,7 +188,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
              'motDePasseTechnique', 'tech_cpro_pass',
              'siret', '21380193100018'
            )
-       WHERE code = 'CHORUS_PRO';`
+       WHERE code = 'CHORUS_PRO';`,
     );
 
     // 2. Création Utilisateur Gestionnaire
@@ -193,7 +196,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'hash_test', $2, 'ACTIF')
        RETURNING id;`,
-      [`gest-chorus-${testRunId}@publiloc.fr`, USER_ROLES.GESTIONNAIRE]
+      [`gest-chorus-${testRunId}@publiloc.fr`, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -209,7 +212,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'hash_test', $2, 'ACTIF')
        RETURNING id;`,
-      [`client-chorus-${testRunId}@publiloc.fr`, USER_ROLES.CITOYEN]
+      [`client-chorus-${testRunId}@publiloc.fr`, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -226,7 +229,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
          telephone, adresse_ligne1, code_postal, ville, justificatif_domicile_valide
        ) VALUES ($1, 'ENTREPRISE', 'Martin', 'Sophie', 'Entreprise Martin SAS', '38491029400019',
                  '0612345678', '14 rue du Commerce', '38080', 'L''Isle-d''Abeau', TRUE);`,
-      [citoyenUserId]
+      [citoyenUserId],
     );
 
     // 4. Réservations
@@ -236,7 +239,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
          montant_total_ttc_centimes
        ) VALUES ($1, $2, 'Congrès Entreprise', 'REUNION', 'VALIDEE', 60000)
        RETURNING id;`,
-      [citoyenUserId, `RES-CP1-${testRunId}`]
+      [citoyenUserId, `RES-CP1-${testRunId}`],
     );
     reservation1Id = res1.rows[0].id;
     createdReservationIds.push(reservation1Id);
@@ -247,7 +250,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
          montant_total_ttc_centimes
        ) VALUES ($1, $2, 'Salon Professionnel', 'SPECTACLE', 'VALIDEE', 36000)
        RETURNING id;`,
-      [citoyenUserId, `RES-CP2-${testRunId}`]
+      [citoyenUserId, `RES-CP2-${testRunId}`],
     );
     reservation2Id = res2.rows[0].id;
     createdReservationIds.push(reservation2Id);
@@ -260,7 +263,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
         montant_tva_centimes, montant_ttc_centimes, statut, date_emission, date_echeance
       ) VALUES ($1, 'SOLDE', $2, 50000, 10000, 60000, 'EMISE', CURRENT_DATE, CURRENT_DATE + 30)
       RETURNING id;`,
-      [reservation1Id, `FAC-CP1-${testRunId}`]
+      [reservation1Id, `FAC-CP1-${testRunId}`],
     );
     invoiceNormalId = inv1.rows[0].id;
     createdInvoiceIds.push(invoiceNormalId);
@@ -272,7 +275,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
         montant_tva_centimes, montant_ttc_centimes, statut, date_emission, date_echeance
       ) VALUES ($1, 'SOLDE', $2, 30000, 6000, 36000, 'EMISE', CURRENT_DATE, CURRENT_DATE + 30)
       RETURNING id;`,
-      [reservation2Id, `FAC-REJET-${testRunId}`]
+      [reservation2Id, `FAC-REJET-${testRunId}`],
     );
     invoiceRejetId = inv2.rows[0].id;
     createdInvoiceIds.push(invoiceRejetId);
@@ -281,33 +284,25 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
   after(async () => {
     // Nettoyage des données de test
     if (createdInvoiceIds.length > 0) {
-      await query(
-        `DELETE FROM chorus_pro_transmissions WHERE invoice_id = ANY($1::uuid[]);`,
-        [createdInvoiceIds]
-      );
-      await query(`DELETE FROM invoices WHERE id = ANY($1::uuid[]);`, [
+      await query(`DELETE FROM chorus_pro_transmissions WHERE invoice_id = ANY($1::uuid[]);`, [
         createdInvoiceIds,
       ]);
+      await query(`DELETE FROM invoices WHERE id = ANY($1::uuid[]);`, [createdInvoiceIds]);
     }
     if (createdReservationIds.length > 0) {
-      await query(`DELETE FROM reservations WHERE id = ANY($1::uuid[]);`, [
-        createdReservationIds,
-      ]);
+      await query(`DELETE FROM reservations WHERE id = ANY($1::uuid[]);`, [createdReservationIds]);
     }
     if (createdUserIds.length > 0) {
-      await query(`DELETE FROM user_profiles WHERE user_id = ANY($1::uuid[]);`, [
-        createdUserIds,
-      ]);
-      await query(`DELETE FROM users WHERE id = ANY($1::uuid[]);`, [
-        createdUserIds,
-      ]);
+      await query(`DELETE FROM user_profiles WHERE user_id = ANY($1::uuid[]);`, [createdUserIds]);
+      await query(`DELETE FROM users WHERE id = ANY($1::uuid[]);`, [createdUserIds]);
     }
 
     // Restauration de la configuration Chorus Pro
-    await query(
-      'UPDATE pdp_providers SET actif = $1, configuration = $2 WHERE code = $3;',
-      [originalChorusProActif, JSON.stringify(originalChorusProConfig), 'CHORUS_PRO']
-    );
+    await query('UPDATE pdp_providers SET actif = $1, configuration = $2 WHERE code = $3;', [
+      originalChorusProActif,
+      JSON.stringify(originalChorusProConfig),
+      'CHORUS_PRO',
+    ]);
 
     // Restauration du client réel
     chorusProService.setClient(pisteChorusClient);
@@ -322,7 +317,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
     it('1.1 Rejette la transmission (POST) si non authentifié (401)', async () => {
       const req = new NextRequest(
         `http://localhost:3000/api/invoices/${invoiceNormalId}/chorus-pro/transmit`,
-        { method: 'POST', body: JSON.stringify({}) }
+        { method: 'POST', body: JSON.stringify({}) },
       );
       const res = await transmitRoute(req, {
         params: Promise.resolve({ id: invoiceNormalId }),
@@ -336,8 +331,8 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
         {
           method: 'POST',
           headers: { Authorization: `Bearer ${citoyenToken}` },
-          body: JSON.stringify({})
-        }
+          body: JSON.stringify({}),
+        },
       );
       const res = await transmitRoute(req, {
         params: Promise.resolve({ id: invoiceNormalId }),
@@ -351,7 +346,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
         {
           method: 'POST',
           headers: { Authorization: `Bearer ${citoyenToken}` },
-        }
+        },
       );
       const res = await syncRoute(req, {
         params: Promise.resolve({ id: invoiceNormalId }),
@@ -374,7 +369,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
             Authorization: `Bearer ${gestionnaireToken}`,
           },
           body: JSON.stringify({}),
-        }
+        },
       );
 
       const res = await transmitRoute(req, {
@@ -385,9 +380,12 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
       const body = await res.json();
       assert.strictEqual(body.success, true);
       assert.strictEqual(body.data.statut, 'DEPOSEE');
-      assert.ok(body.data.identifiantFactureCpp, "Un identifiant CPP Chorus Pro doit être retourné");
-      assert.strictEqual(body.data.hasXml, true, "Le XML Factur-X doit être présent");
-      assert.ok(body.data.dateDepot !== null, "La date de dépôt doit être enregistrée");
+      assert.ok(
+        body.data.identifiantFactureCpp,
+        'Un identifiant CPP Chorus Pro doit être retourné',
+      );
+      assert.strictEqual(body.data.hasXml, true, 'Le XML Factur-X doit être présent');
+      assert.ok(body.data.dateDepot !== null, 'La date de dépôt doit être enregistrée');
 
       // Vérification en base de données sur la table invoices
       const invRes = await query<{
@@ -421,7 +419,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
         `http://localhost:3000/api/invoices/${invoiceNormalId}/chorus-pro/status`,
         {
           headers: { Authorization: `Bearer ${gestionnaireToken}` },
-        }
+        },
       );
       const res = await statusRoute(req, {
         params: Promise.resolve({ id: invoiceNormalId }),
@@ -440,7 +438,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
         `http://localhost:3000/api/invoices/${invoiceNormalId}/chorus-pro/status`,
         {
           headers: { Authorization: `Bearer ${citoyenToken}` },
-        }
+        },
       );
       const res = await statusRoute(req, {
         params: Promise.resolve({ id: invoiceNormalId }),
@@ -453,7 +451,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
         `http://localhost:3000/api/invoices/${invoiceNormalId}/chorus-pro/xml`,
         {
           headers: { Authorization: `Bearer ${gestionnaireToken}` },
-        }
+        },
       );
       const res = await xmlRoute(req, {
         params: Promise.resolve({ id: invoiceNormalId }),
@@ -484,7 +482,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
             Authorization: `Bearer ${gestionnaireToken}`,
           },
           body: JSON.stringify({}),
-        }
+        },
       );
 
       const res = await transmitRoute(req, {
@@ -501,7 +499,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
       // Vérification que la facture locale reste disponible et valide (statut EMISE)
       const invRes = await query<{ statut: string; chorus_pro_statut: string }>(
         'SELECT statut, chorus_pro_statut FROM invoices WHERE id = $1;',
-        [invoiceRejetId]
+        [invoiceRejetId],
       );
       assert.strictEqual(invRes.rows[0].statut, 'EMISE');
       assert.strictEqual(invRes.rows[0].chorus_pro_statut, 'REJETEE');
@@ -517,7 +515,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
             Authorization: `Bearer ${gestionnaireToken}`,
           },
           body: JSON.stringify({ destinataire_siret: '21380193100018' }),
-        }
+        },
       );
 
       const res = await transmitRoute(req, {
@@ -528,7 +526,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
       // La table d'historique contient désormais 2 tentatives
       const txCount = await query<{ count: string }>(
         'SELECT count(*) FROM chorus_pro_transmissions WHERE invoice_id = $1;',
-        [invoiceRejetId]
+        [invoiceRejetId],
       );
       assert.strictEqual(parseInt(txCount.rows[0].count, 10), 2);
     });
@@ -544,7 +542,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
         {
           method: 'POST',
           headers: { Authorization: `Bearer ${gestionnaireToken}` },
-        }
+        },
       );
 
       const res = await syncRoute(req, {
@@ -559,7 +557,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
       // Vérification de la mise à jour sur invoices
       const invRes = await query<{ chorus_pro_statut: string }>(
         'SELECT chorus_pro_statut FROM invoices WHERE id = $1;',
-        [invoiceNormalId]
+        [invoiceNormalId],
       );
       assert.strictEqual(invRes.rows[0].chorus_pro_statut, 'MISE_A_DISPOSITION');
     });
@@ -582,9 +580,7 @@ describe('Chorus Pro Transmission API Integration Tests', () => {
           montantHtCentimes: 10000,
           montantTvaCentimes: 2000,
           montantTtcCentimes: 12000,
-          dateEcheance: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-            .toISOString()
-            .slice(0, 10),
+          dateEcheance: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
         }),
       });
 

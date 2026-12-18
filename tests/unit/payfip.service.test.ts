@@ -27,7 +27,10 @@ import {
   PAYFIP_RESULT_CODES,
 } from '../../src/backend/modules/payments/payfip.types';
 import { IPaymentsRepository } from '../../src/backend/modules/payments/payments.types';
-import { PayfipNetworkError, PayfipSoapFaultError } from '../../src/backend/modules/payments/payfip.errors';
+import {
+  PayfipNetworkError,
+  PayfipSoapFaultError,
+} from '../../src/backend/modules/payments/payfip.errors';
 
 class FakePayfipClient implements IPayfipClient {
   public creerCalls: PayfipCreerPaiementParams[] = [];
@@ -39,7 +42,7 @@ class FakePayfipClient implements IPayfipClient {
   public shouldFailDetail: Error | null = null;
 
   async creerPaiementSecurise(
-    params: PayfipCreerPaiementParams
+    params: PayfipCreerPaiementParams,
   ): Promise<PayfipCreerPaiementResult> {
     this.creerCalls.push(params);
     if (this.shouldFailCreer) {
@@ -52,7 +55,7 @@ class FakePayfipClient implements IPayfipClient {
   }
 
   async recupererDetailPaiementSecurise(
-    params: PayfipDetailPaiementParams
+    params: PayfipDetailPaiementParams,
   ): Promise<PayfipDetailPaiementResult> {
     this.detailCalls.push(params);
     if (this.shouldFailDetail) {
@@ -84,7 +87,7 @@ describe('PayfipService Unit Tests (avec faux client IPayfipClient)', () => {
         assert.strictEqual(err.statusCode, 400);
         assert.ok(err.message.includes('idop'));
         return true;
-      }
+      },
     );
   });
 
@@ -95,7 +98,10 @@ describe('PayfipService Unit Tests (avec faux client IPayfipClient)', () => {
     const normalBase = 'https://publiloc.ville-exemple.fr/api/payments/payfip/notification';
     const validUrl = service.buildAbsoluteNotificationUrl(normalBase, tokenSecurite);
 
-    assert.ok(validUrl.length <= 250, `L'URL valide doit être <= 250 car. (reçu : ${validUrl.length})`);
+    assert.ok(
+      validUrl.length <= 250,
+      `L'URL valide doit être <= 250 car. (reçu : ${validUrl.length})`,
+    );
     assert.ok(validUrl.includes(`token=${tokenSecurite}`));
 
     // URL trop longue dépassant 250 caractères
@@ -108,7 +114,7 @@ describe('PayfipService Unit Tests (avec faux client IPayfipClient)', () => {
         assert.strictEqual(err.statusCode, 400);
         assert.ok(err.message.includes('250'));
         return true;
-      }
+      },
     );
   });
 
@@ -181,7 +187,7 @@ describe('PayfipService Unit Tests (avec faux client IPayfipClient)', () => {
         assert.strictEqual(err.payfipFaultCode, 'P1');
         assert.ok(err.message.includes('idOp incorrect'));
         return true;
-      }
+      },
     );
 
     // Erreur réseau
@@ -197,7 +203,7 @@ describe('PayfipService Unit Tests (avec faux client IPayfipClient)', () => {
         assert.ok(err instanceof PayfipNetworkError);
         assert.ok(err.message.includes('Timeout'));
         return true;
-      }
+      },
     );
   });
 

@@ -57,7 +57,7 @@ export function QuickLoginPanel({ profiles }: QuickLoginPanelProps) {
               : resolvedRole === 'GESTIONNAIRE'
                 ? 'gestionnaire'
                 : 'citoyen'
-          } PubliLoc.`
+          } PubliLoc.`,
         );
 
         if (resolvedRole === 'GESTIONNAIRE') {
@@ -109,7 +109,7 @@ export function QuickLoginPanel({ profiles }: QuickLoginPanelProps) {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        {profiles.map((profile) => {
+        {profiles.map(profile => {
           const isCurrentLoading = loadingRole === profile.role_id;
           return (
             <button
@@ -122,9 +122,14 @@ export function QuickLoginPanel({ profiles }: QuickLoginPanelProps) {
             >
               <div className="flex items-center gap-2 text-slate-800 font-semibold text-xs">
                 {isCurrentLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[var(--theme-primary)] shrink-0" aria-hidden="true" />
+                  <Loader2
+                    className="w-4 h-4 animate-spin text-[var(--theme-primary)] shrink-0"
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <span className="text-[var(--theme-primary)]">{getProfileIcon(profile.role_id)}</span>
+                  <span className="text-[var(--theme-primary)]">
+                    {getProfileIcon(profile.role_id)}
+                  </span>
                 )}
                 <span className="truncate">{profile.label}</span>
               </div>

@@ -83,7 +83,7 @@ describe('DocumentsRepository Unit Tests', () => {
   });
 
   it('should return null when document is not found by id', async () => {
-    const mockQuery = async () => ({ rows: [] } as any);
+    const mockQuery = async () => ({ rows: [] }) as any;
     const repo = new DocumentsRepository(mockQuery as any);
     const entity = await repo.findById('non-existent-uuid');
 

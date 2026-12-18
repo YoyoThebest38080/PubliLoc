@@ -13,14 +13,8 @@
  */
 
 import { query } from '../../database/pool';
-import {
-  IChorusProRepository,
-  chorusProRepository,
-} from './chorus-pro.repository';
-import {
-  IPisteChorusClient,
-  pisteChorusClient,
-} from './piste-client';
+import { IChorusProRepository, chorusProRepository } from './chorus-pro.repository';
+import { IPisteChorusClient, pisteChorusClient } from './piste-client';
 import {
   ChorusProTransmissionDto,
   ChorusProInvoiceStatus,
@@ -29,25 +23,14 @@ import {
   ChorusProSoumettreParams,
 } from './chorus-pro.types';
 import { generateFacturxXml } from './facturx-generator';
-import {
-  IInvoicesRepository,
-} from '../invoices/invoices.types';
-import {
-  invoicesRepository,
-} from '../invoices/invoices.repository';
-import {
-  chorusProConfigSchema,
-  ChorusProConfig,
-} from '../pdp-providers/pdp-providers.validation';
+import { IInvoicesRepository } from '../invoices/invoices.types';
+import { invoicesRepository } from '../invoices/invoices.repository';
+import { chorusProConfigSchema, ChorusProConfig } from '../pdp-providers/pdp-providers.validation';
 import {
   IPdpProvidersInternalReader,
   pdpProvidersService,
 } from '../pdp-providers/pdp-providers.service';
-import {
-  BadRequestError,
-  NotFoundError,
-  ForbiddenError,
-} from '../../errors/app-error';
+import { BadRequestError, NotFoundError, ForbiddenError } from '../../errors/app-error';
 import { JwtUserPayload, USER_ROLES } from '../auth/auth.types';
 import { logger } from '../../utils/logger';
 
@@ -56,7 +39,7 @@ export class ChorusProService {
     private repo: IChorusProRepository = chorusProRepository,
     private client: IPisteChorusClient = pisteChorusClient,
     private invoicesRepo: IInvoicesRepository = invoicesRepository,
-    private pdpProviders: IPdpProvidersInternalReader = pdpProvidersService
+    private pdpProviders: IPdpProvidersInternalReader = pdpProvidersService,
   ) {}
 
   /**
@@ -105,10 +88,15 @@ export class ChorusProService {
     if (!resolvedIdStructureCpp) {
       try {
         const structRes = await this.client.rechercherStructure(config.siret, config);
-        if (structRes.codeRetour === 0 && structRes.listeStructures && structRes.listeStructures.length > 0) {
-          const match = structRes.listeStructures.find(
-            (s) => s.identifiantStructure.trim() === config.siret.trim()
-          ) || structRes.listeStructures[0];
+        if (
+          structRes.codeRetour === 0 &&
+          structRes.listeStructures &&
+          structRes.listeStructures.length > 0
+        ) {
+          const match =
+            structRes.listeStructures.find(
+              s => s.identifiantStructure.trim() === config.siret.trim(),
+            ) || structRes.listeStructures[0];
           resolvedIdStructureCpp = match?.idStructureCPP;
         }
       } catch (err) {
@@ -140,15 +128,25 @@ export class ChorusProService {
     // 3. Recherche des coordonnées bancaires si structure trouvée et non renseigné
     if (resolvedIdStructureCpp && !resolvedCoordBanc) {
       try {
-        const ribRes = await this.client.recupererCoordonneesBancaires(resolvedIdStructureCpp, config);
-        if (ribRes.codeRetour === 0 && ribRes.listeCoordonneesBancaires && ribRes.listeCoordonneesBancaires.length > 0) {
+        const ribRes = await this.client.recupererCoordonneesBancaires(
+          resolvedIdStructureCpp,
+          config,
+        );
+        if (
+          ribRes.codeRetour === 0 &&
+          ribRes.listeCoordonneesBancaires &&
+          ribRes.listeCoordonneesBancaires.length > 0
+        ) {
           resolvedCoordBanc = ribRes.listeCoordonneesBancaires[0]?.codeCoordonneesBancaires;
         }
       } catch (err) {
-        logger.warn('Impossible de résoudre codeCoordonneesBancaires via recupererCoordonneesBancaires', {
-          context: 'ChorusProService.resolveChorusProIdentifiers',
-          meta: { err: (err as any)?.message },
-        });
+        logger.warn(
+          'Impossible de résoudre codeCoordonneesBancaires via recupererCoordonneesBancaires',
+          {
+            context: 'ChorusProService.resolveChorusProIdentifiers',
+            meta: { err: (err as any)?.message },
+          },
+        );
       }
     }
 
@@ -173,21 +171,20 @@ export class ChorusProService {
    * du module pdp-providers) et validée de Chorus Pro pour les appels API PISTE.
    */
   private async getActiveChorusProConfig(): Promise<ChorusProConfig> {
-    const provider = await this.pdpProviders.getInternalDecryptedConfig(
-      'CHORUS_PRO',
-      { requireActive: true }
-    );
+    const provider = await this.pdpProviders.getInternalDecryptedConfig('CHORUS_PRO', {
+      requireActive: true,
+    });
 
     if (!provider || !provider.actif) {
       throw new BadRequestError(
-        "La plateforme de facturation électronique Chorus Pro (PPF) n'est pas activée sur la commune. Veuillez l'activer dans la gestion des plateformes PDP."
+        "La plateforme de facturation électronique Chorus Pro (PPF) n'est pas activée sur la commune. Veuillez l'activer dans la gestion des plateformes PDP.",
       );
     }
 
     const parsed = chorusProConfigSchema.safeParse(provider.configuration);
     if (!parsed.success) {
       throw new BadRequestError(
-        "La configuration technique de Chorus Pro est incomplète ou invalide. Veuillez vérifier les identifiants PISTE et le compte technique dans l'administration des plateformes PDP."
+        "La configuration technique de Chorus Pro est incomplète ou invalide. Veuillez vérifier les identifiants PISTE et le compte technique dans l'administration des plateformes PDP.",
       );
     }
 
@@ -249,7 +246,7 @@ export class ChorusProService {
        FROM users u
        LEFT JOIN user_profiles up ON up.user_id = u.id
        WHERE u.id = $1;`,
-      [userId]
+      [userId],
     );
 
     const row = res.rows[0];
@@ -280,7 +277,7 @@ export class ChorusProService {
       codeServiceExecutant?: string;
       commentaire?: string;
       correlationId?: string;
-    }
+    },
   ): Promise<ChorusProTransmissionDto> {
     const config = await this.getActiveChorusProConfig();
 
@@ -291,7 +288,7 @@ export class ChorusProService {
 
     if (invoice.statut === 'ANNULEE') {
       throw new BadRequestError(
-        `Impossible de transmettre la facture [${invoice.reference}] : son statut est "ANNULEE".`
+        `Impossible de transmettre la facture [${invoice.reference}] : son statut est "ANNULEE".`,
       );
     }
 
@@ -385,7 +382,8 @@ export class ChorusProService {
         montantTtcTotal: ttcEuros,
         montantAPayer: ttcEuros,
       },
-      commentaire: options?.commentaire || `Transmission automatique PubliLoc - Facture ${invoice.reference}`,
+      commentaire:
+        options?.commentaire || `Transmission automatique PubliLoc - Facture ${invoice.reference}`,
     };
 
     logger.info('Dépôt de la facture auprès de Chorus Pro', {
@@ -404,7 +402,9 @@ export class ChorusProService {
 
     const isSuccess = response.codeRetour === 0;
     const statut: ChorusProInvoiceStatus = isSuccess ? 'DEPOSEE' : 'REJETEE';
-    const identifiantCpp = response.identifiantFactureCPP ? String(response.identifiantFactureCPP) : null;
+    const identifiantCpp = response.identifiantFactureCPP
+      ? String(response.identifiantFactureCPP)
+      : null;
     const motifRejet = !isSuccess
       ? response.libelle ||
         (response.erreurs && response.erreurs[0]?.message) ||
@@ -428,12 +428,7 @@ export class ChorusProService {
     });
 
     // Mise à jour de l'état synthétique sur la facture
-    await this.repo.updateInvoiceChorusStatus(
-      invoiceId,
-      statut,
-      identifiantCpp,
-      dateDepot
-    );
+    await this.repo.updateInvoiceChorusStatus(invoiceId, statut, identifiantCpp, dateDepot);
 
     return this.mapToDto(transmission);
   }
@@ -444,20 +439,20 @@ export class ChorusProService {
   async syncInvoiceStatus(
     invoiceId: string,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<ChorusProTransmissionDto> {
     const config = await this.getActiveChorusProConfig();
 
     const latest = await this.repo.getLatestTransmissionByInvoiceId(invoiceId);
     if (!latest) {
       throw new NotFoundError(
-        `Aucune transmission Chorus Pro n'a été trouvée pour la facture [${invoiceId}].`
+        `Aucune transmission Chorus Pro n'a été trouvée pour la facture [${invoiceId}].`,
       );
     }
 
     if (!latest.identifiant_facture_cpp) {
       throw new BadRequestError(
-        `Impossible de synchroniser le statut : la transmission n'a pas reçu d'identifiant Chorus Pro (statut actuel : ${latest.statut}).`
+        `Impossible de synchroniser le statut : la transmission n'a pas reçu d'identifiant Chorus Pro (statut actuel : ${latest.statut}).`,
       );
     }
 
@@ -470,10 +465,7 @@ export class ChorusProService {
       },
     });
 
-    const consultResp = await this.client.consulterFacture(
-      latest.identifiant_facture_cpp,
-      config
-    );
+    const consultResp = await this.client.consulterFacture(latest.identifiant_facture_cpp, config);
 
     let newStatus: ChorusProInvoiceStatus = latest.statut;
     let motifRejet = latest.motif_rejet;
@@ -483,7 +475,8 @@ export class ChorusProService {
       if (sf.includes('REJET')) newStatus = 'REJETEE';
       else if (sf.includes('REFUS')) newStatus = 'REFUSEE';
       else if (sf.includes('SUSP')) newStatus = 'SUSPENDUE';
-      else if (sf.includes('MISE_A_DISPOSITION') || sf.includes('ACHEMINEE')) newStatus = 'MISE_A_DISPOSITION';
+      else if (sf.includes('MISE_A_DISPOSITION') || sf.includes('ACHEMINEE'))
+        newStatus = 'MISE_A_DISPOSITION';
       else if (sf.includes('VALID') || sf.includes('SERVICE_FAIT')) newStatus = 'VALIDEE';
       else if (sf.includes('MANDAT')) newStatus = 'MANDATEE';
       else if (sf.includes('PAYEE') || sf.includes('PAIEMENT')) newStatus = 'PAYEE';
@@ -506,7 +499,7 @@ export class ChorusProService {
       invoiceId,
       newStatus,
       latest.identifiant_facture_cpp,
-      latest.date_depot
+      latest.date_depot,
     );
 
     return this.mapToDto(updated || latest);
@@ -517,7 +510,7 @@ export class ChorusProService {
    */
   async getInvoiceChorusStatus(
     invoiceId: string,
-    user: JwtUserPayload
+    user: JwtUserPayload,
   ): Promise<{
     statutActuel: ChorusProInvoiceStatus | null;
     statutLibelle: string;
@@ -530,12 +523,9 @@ export class ChorusProService {
     }
 
     // Contrôle d'accès RBAC : réservé aux gestionnaires/administrateurs ou usager titulaire
-    if (
-      user.role === USER_ROLES.CITOYEN &&
-      invoice.reservation_user_id !== user.sub
-    ) {
+    if (user.role === USER_ROLES.CITOYEN && invoice.reservation_user_id !== user.sub) {
       throw new ForbiddenError(
-        "Accès refusé : vous n'êtes pas autorisé à consulter cette facture."
+        "Accès refusé : vous n'êtes pas autorisé à consulter cette facture.",
       );
     }
 
@@ -543,7 +533,8 @@ export class ChorusProService {
     const dtos = transmissions.map(t => this.mapToDto(t));
     const latest = dtos[0] || null;
 
-    const statutActuel = (invoice.chorus_pro_statut as ChorusProInvoiceStatus) || (latest ? latest.statut : null);
+    const statutActuel =
+      (invoice.chorus_pro_statut as ChorusProInvoiceStatus) || (latest ? latest.statut : null);
     const statutLibelle = statutActuel ? CHORUS_PRO_STATUS_LABELS[statutActuel] : 'Non transmise';
 
     return {
@@ -559,18 +550,15 @@ export class ChorusProService {
    */
   async getInvoiceFacturxXml(
     invoiceId: string,
-    user: JwtUserPayload
+    user: JwtUserPayload,
   ): Promise<{ reference: string; xml: string }> {
     const invoice = await this.invoicesRepo.getInvoiceById(invoiceId);
     if (!invoice) {
       throw new NotFoundError(`La facture [${invoiceId}] est introuvable.`);
     }
 
-    if (
-      user.role === USER_ROLES.CITOYEN &&
-      invoice.reservation_user_id !== user.sub
-    ) {
-      throw new ForbiddenError("Accès refusé.");
+    if (user.role === USER_ROLES.CITOYEN && invoice.reservation_user_id !== user.sub) {
+      throw new ForbiddenError('Accès refusé.');
     }
 
     const latest = await this.repo.getLatestTransmissionByInvoiceId(invoiceId);
@@ -580,7 +568,7 @@ export class ChorusProService {
 
     // Si pas encore transmis, générer le XML à la volée pour consultation (champ non secret siret uniquement)
     const configRes = await query<{ siret: string | null }>(
-      `SELECT configuration->>'siret' as siret FROM pdp_providers WHERE code = 'CHORUS_PRO';`
+      `SELECT configuration->>'siret' as siret FROM pdp_providers WHERE code = 'CHORUS_PRO';`,
     );
     const config = {
       siret: configRes.rows[0]?.siret || '21380193100018',

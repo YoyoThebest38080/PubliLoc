@@ -11,10 +11,7 @@
  * =============================================================================
  */
 
-import {
-  IPdpProvidersRepository,
-  pdpProvidersRepository,
-} from './pdp-providers.repository';
+import { IPdpProvidersRepository, pdpProvidersRepository } from './pdp-providers.repository';
 import {
   PdpProviderDto,
   mapEntityToDto,
@@ -32,11 +29,7 @@ import {
   UpdatePdpProviderInputValidated,
   validatePdpConfiguration,
 } from './pdp-providers.validation';
-import {
-  BadRequestError,
-  NotFoundError,
-  ValidationError,
-} from '../../errors/app-error';
+import { BadRequestError, NotFoundError, ValidationError } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 import { JwtUserPayload } from '../auth/auth.types';
 
@@ -58,14 +51,12 @@ export interface DecryptedPdpProviderConfig {
 export interface IPdpProvidersInternalReader {
   getInternalDecryptedConfig(
     code: string,
-    options?: { requireActive?: boolean }
+    options?: { requireActive?: boolean },
   ): Promise<DecryptedPdpProviderConfig | null>;
 }
 
 export class PdpProvidersService implements IPdpProvidersInternalReader {
-  constructor(
-    private repository: IPdpProvidersRepository = pdpProvidersRepository
-  ) {}
+  constructor(private repository: IPdpProvidersRepository = pdpProvidersRepository) {}
 
   /**
    * Point d'interception unique de lecture interne (clients techniques uniquement).
@@ -74,7 +65,7 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
    */
   async getInternalDecryptedConfig(
     code: string,
-    options?: { requireActive?: boolean }
+    options?: { requireActive?: boolean },
   ): Promise<DecryptedPdpProviderConfig | null> {
     const entity = await this.repository.findByCode(code);
     if (!entity) {
@@ -96,10 +87,7 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
       code: entity.code,
       libelle: entity.libelle,
       actif: entity.actif,
-      configuration: decryptSensitiveConfiguration(
-        entity.code,
-        entity.configuration || {}
-      ),
+      configuration: decryptSensitiveConfiguration(entity.code, entity.configuration || {}),
     };
   }
 
@@ -150,7 +138,7 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
   async updateProvider(
     id: string,
     rawInput: UpdatePdpProviderInput,
-    context?: UpdatePdpProviderContext
+    context?: UpdatePdpProviderContext,
   ): Promise<PdpProviderDto> {
     // 1. Validation de l'identifiant UUID
     const parseId = pdpProviderIdParamSchema.safeParse(id);
@@ -164,13 +152,13 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
     // 2. Validation du payload racine (actif et/ou configuration)
     const parseResult = updatePdpProviderSchema.safeParse(rawInput);
     if (!parseResult.success) {
-      const errorDetails = parseResult.error.issues.map((issue) => ({
+      const errorDetails = parseResult.error.issues.map(issue => ({
         path: issue.path.join('.'),
         message: issue.message,
       }));
       throw new ValidationError(
         'Erreur de validation lors de la mise à jour de la plateforme PDP',
-        errorDetails
+        errorDetails,
       );
     }
     const input: UpdatePdpProviderInputValidated = parseResult.data;
@@ -186,7 +174,7 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
     // Règle d'activation : refus explicite des plateformes non raccordables en direct
     if (willBeActive && !isPdpProviderAvailable(existing.code)) {
       throw new BadRequestError(
-        `L'activation de la plateforme [${existing.libelle}] est impossible : cette intégration n'est pas disponible pour le moment (absence d'API self-service publique confirmée).`
+        `L'activation de la plateforme [${existing.libelle}] est impossible : cette intégration n'est pas disponible pour le moment (absence d'API self-service publique confirmée).`,
       );
     }
 
@@ -197,15 +185,15 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
       // Interdire l'injection directe de valeurs préfixées enc:v1: depuis l'API
       const preEncryptedFields = findPreEncryptedSensitiveInputs(
         existing.code,
-        input.configuration
+        input.configuration,
       );
       if (preEncryptedFields.length > 0) {
         throw new ValidationError(
           `Erreur de validation lors de la mise à jour de la plateforme [${existing.libelle}]`,
-          preEncryptedFields.map((field) => ({
+          preEncryptedFields.map(field => ({
             path: `configuration.${field}`,
             message: `Le champ sensible "${field}" ne doit pas être transmis déjà chiffré.`,
-          }))
+          })),
         );
       }
 
@@ -213,27 +201,27 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
       const mergedConfig = restoreSensitiveConfiguration(
         existing.code,
         input.configuration,
-        existing.configuration
+        existing.configuration,
       );
 
       const isConfigEmpty = Object.keys(mergedConfig).length === 0;
 
       if (willBeActive && isConfigEmpty) {
         throw new BadRequestError(
-          `L'activation de la plateforme de facturation [${existing.libelle}] est impossible avec une configuration vide. Veuillez renseigner les paramètres requis avant activation.`
+          `L'activation de la plateforme de facturation [${existing.libelle}] est impossible avec une configuration vide. Veuillez renseigner les paramètres requis avant activation.`,
         );
       }
 
       if (!isConfigEmpty) {
         const validation = validatePdpConfiguration(existing.code, mergedConfig);
         if (!validation.success) {
-          const errorDetails = validation.issues.map((issue) => ({
+          const errorDetails = validation.issues.map(issue => ({
             path: issue.path.join('.'),
             message: issue.message,
           }));
           throw new ValidationError(
             `Configuration invalide pour la plateforme [${existing.libelle}]`,
-            errorDetails
+            errorDetails,
           );
         }
         finalConfigToPersist = validation.data;
@@ -247,18 +235,18 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
 
       if (isConfigEmpty) {
         throw new BadRequestError(
-          `L'activation de la plateforme de facturation [${existing.libelle}] est impossible avec une configuration vide. Veuillez renseigner les paramètres requis avant activation.`
+          `L'activation de la plateforme de facturation [${existing.libelle}] est impossible avec une configuration vide. Veuillez renseigner les paramètres requis avant activation.`,
         );
       }
 
       const validation = validatePdpConfiguration(existing.code, existingConfig);
       if (!validation.success) {
-        const errorDetails = validation.issues.map((issue) => ({
+        const errorDetails = validation.issues.map(issue => ({
           path: issue.path.join('.'),
           message: issue.message,
         }));
         throw new BadRequestError(
-          `L'activation de la plateforme de facturation [${existing.libelle}] est impossible : la configuration actuelle ne satisfait pas les paramètres requis (${errorDetails.map((e) => e.message).join(', ')}).`
+          `L'activation de la plateforme de facturation [${existing.libelle}] est impossible : la configuration actuelle ne satisfait pas les paramètres requis (${errorDetails.map(e => e.message).join(', ')}).`,
         );
       }
 
@@ -270,10 +258,7 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
 
     // Point d'interception unique en écriture : chiffrement des champs sensibles avant UPDATE
     if (finalConfigToPersist !== undefined) {
-      finalConfigToPersist = encryptSensitiveConfiguration(
-        existing.code,
-        finalConfigToPersist
-      );
+      finalConfigToPersist = encryptSensitiveConfiguration(existing.code, finalConfigToPersist);
     }
 
     // 5. Persistance en base de données
@@ -284,7 +269,7 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
 
     if (!updated) {
       throw new NotFoundError(
-        `Échec de la mise à jour : plateforme PDP introuvable (ID: ${validatedId})`
+        `Échec de la mise à jour : plateforme PDP introuvable (ID: ${validatedId})`,
       );
     }
 
@@ -295,9 +280,7 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
         entiteType: 'CONFIGURATION',
         entiteId: validatedId,
         userId:
-          context?.adminUser?.sub ||
-          (context?.adminUser as unknown as { id?: string })?.id ||
-          null,
+          context?.adminUser?.sub || (context?.adminUser as unknown as { id?: string })?.id || null,
         details: {
           action: 'UPDATE_PDP_PROVIDER',
           providerCode: existing.code,
@@ -321,7 +304,7 @@ export class PdpProvidersService implements IPdpProvidersInternalReader {
         {
           context: 'PdpProvidersService.updateProvider',
           error: auditErr instanceof Error ? auditErr : new Error(String(auditErr)),
-        }
+        },
       );
     }
 

@@ -17,7 +17,7 @@ describe('PostgreSQL Transactional Integrity Checks', () => {
     const ping = await pingDatabase();
     if (!ping.ok) {
       assert.fail(
-        `Base de données indisponible : impossible de valider les 8 contraintes d'intégrité (${ping.error ?? 'erreur inconnue'})`
+        `Base de données indisponible : impossible de valider les 8 contraintes d'intégrité (${ping.error ?? 'erreur inconnue'})`,
       );
     }
 
@@ -25,10 +25,10 @@ describe('PostgreSQL Transactional Integrity Checks', () => {
 
     assert.strictEqual(results.length, 8, `Expected 8 integrity checks, but got ${results.length}`);
 
-    const failed = results.filter((r) => !r.passed);
+    const failed = results.filter(r => !r.passed);
     if (failed.length > 0) {
       const details = failed
-        .map((f) => `- ${f.name}: ${f.observedResult} (expected: ${f.expectedBehavior})`)
+        .map(f => `- ${f.name}: ${f.observedResult} (expected: ${f.expectedBehavior})`)
         .join('\n');
       assert.fail(`One or more integrity tests failed:\n${details}`);
     }

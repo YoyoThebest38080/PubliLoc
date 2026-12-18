@@ -9,10 +9,11 @@ export async function GET() {
       success: false,
       error: {
         code: 'MISSING_ROOM_ID',
-        message: 'Veuillez spécifier l’identifiant de la salle dans l’URL : /api/tariffs/rooms/:roomId',
+        message:
+          'Veuillez spécifier l’identifiant de la salle dans l’URL : /api/tariffs/rooms/:roomId',
       },
     },
-    { status: 400 }
+    { status: 400 },
   );
 }
 

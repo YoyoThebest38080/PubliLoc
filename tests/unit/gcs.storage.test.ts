@@ -102,7 +102,7 @@ describe('GcsDocumentStorage Unit Tests', () => {
           assert.strictEqual(err.code, 'GCS_CONFIG_ERROR');
           assert.ok(err.message.includes('GCS_BUCKET_NAME'));
           return true;
-        }
+        },
       );
     });
 
@@ -129,7 +129,7 @@ describe('GcsDocumentStorage Unit Tests', () => {
       assert.strictEqual(
         (storage as any).readFile,
         undefined,
-        'GcsDocumentStorage ne doit pas implémenter readFile'
+        'GcsDocumentStorage ne doit pas implémenter readFile',
       );
     });
   });
@@ -158,7 +158,7 @@ describe('GcsDocumentStorage Unit Tests', () => {
       // Format standard gs://<bucket>/<chemin>
       assert.ok(
         result.storageUri.startsWith('gs://ville-documents-bucket/documents/'),
-        `L'URI ${result.storageUri} doit commencer par gs://ville-documents-bucket/documents/`
+        `L'URI ${result.storageUri} doit commencer par gs://ville-documents-bucket/documents/`,
       );
       assert.ok(result.storageUri.endsWith('-assurance_2026.pdf'));
 
@@ -210,7 +210,7 @@ describe('GcsDocumentStorage Unit Tests', () => {
           assert(err instanceof ValidationError);
           assert.strictEqual(err.message, 'Le contenu du fichier est vide ou invalide.');
           return true;
-        }
+        },
       );
     });
 
@@ -236,7 +236,7 @@ describe('GcsDocumentStorage Unit Tests', () => {
           assert(err instanceof AppError);
           assert.strictEqual(err.code, 'STORAGE_UPLOAD_ERROR');
           return true;
-        }
+        },
       );
     });
   });
@@ -247,7 +247,9 @@ describe('GcsDocumentStorage Unit Tests', () => {
       const { client } = createMockStorage({
         onGetSignedUrl: async (path, cfg) => {
           capturedConfig = { path, ...cfg };
-          return [`https://storage.googleapis.com/test-bucket/${path}?GoogleAccessId=service-account`];
+          return [
+            `https://storage.googleapis.com/test-bucket/${path}?GoogleAccessId=service-account`,
+          ];
         },
       });
 
@@ -305,9 +307,9 @@ describe('GcsDocumentStorage Unit Tests', () => {
         },
         (err: unknown) => {
           assert(err instanceof ValidationError);
-          assert.ok(err.message.includes('Format d\'URI GCS invalide'));
+          assert.ok(err.message.includes("Format d'URI GCS invalide"));
           return true;
-        }
+        },
       );
     });
 
@@ -326,7 +328,7 @@ describe('GcsDocumentStorage Unit Tests', () => {
           assert(err instanceof ValidationError);
           assert.strictEqual(err.message, "L'URI de stockage est manquante ou invalide.");
           return true;
-        }
+        },
       );
     });
 
@@ -350,7 +352,7 @@ describe('GcsDocumentStorage Unit Tests', () => {
           assert(err instanceof AppError);
           assert.strictEqual(err.code, 'STORAGE_URL_ERROR');
           return true;
-        }
+        },
       );
     });
   });
@@ -426,7 +428,7 @@ describe('GcsDocumentStorage Unit Tests', () => {
           assert(err instanceof AppError);
           assert.strictEqual(err.code, 'STORAGE_DELETE_ERROR');
           return true;
-        }
+        },
       );
     });
   });

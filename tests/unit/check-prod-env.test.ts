@@ -6,7 +6,7 @@ import path from 'node:path';
 import { formatProdEnvReport, validateProdEnv } from '../../scripts/check-prod-env';
 
 function buildValidProdEnv(
-  overrides: Record<string, string | undefined> = {}
+  overrides: Record<string, string | undefined> = {},
 ): Record<string, string | undefined> {
   return {
     NODE_ENV: 'production',
@@ -43,7 +43,7 @@ describe('scripts/check-prod-env', () => {
         GCS_BUCKET_NAME: 'publiloc-docs-prod',
         GCS_PROJECT_ID: 'commune-exemple-prod',
         APP_ENCRYPTION_KEY: crypto.randomBytes(32).toString('base64'),
-      })
+      }),
     );
     assert.equal(result.valid, true);
     assert.deepEqual(result.errors, []);
@@ -52,14 +52,14 @@ describe('scripts/check-prod-env', () => {
   it('échoue si des variables obligatoires sont absentes', () => {
     const result = validateProdEnv({});
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some((e) => e.includes('NODE_ENV')));
-    assert.ok(result.errors.some((e) => e.includes('APP_URL')));
-    assert.ok(result.errors.some((e) => e.includes('PGHOST')));
-    assert.ok(result.errors.some((e) => e.includes('PGPASSWORD')));
-    assert.ok(result.errors.some((e) => e.includes('JWT_SECRET')));
-    assert.ok(result.errors.some((e) => e.includes('APP_ENCRYPTION_KEY')));
-    assert.ok(result.errors.some((e) => e.includes('CRON_SECRET')));
-    assert.ok(result.errors.some((e) => e.includes('STORAGE_PROVIDER')));
+    assert.ok(result.errors.some(e => e.includes('NODE_ENV')));
+    assert.ok(result.errors.some(e => e.includes('APP_URL')));
+    assert.ok(result.errors.some(e => e.includes('PGHOST')));
+    assert.ok(result.errors.some(e => e.includes('PGPASSWORD')));
+    assert.ok(result.errors.some(e => e.includes('JWT_SECRET')));
+    assert.ok(result.errors.some(e => e.includes('APP_ENCRYPTION_KEY')));
+    assert.ok(result.errors.some(e => e.includes('CRON_SECRET')));
+    assert.ok(result.errors.some(e => e.includes('STORAGE_PROVIDER')));
   });
 
   it('refuse les valeurs d’exemple connues issues de .env.example', () => {
@@ -71,15 +71,15 @@ describe('scripts/check-prod-env', () => {
         APP_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
         JWT_SECRET: 'change_me_jwt_secret_that_looks_long_enough_but_placeholder',
         CRON_SECRET: 'change_me_cron_secret_token',
-      })
+      }),
     );
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some((e) => e.includes('APP_URL')));
-    assert.ok(result.errors.some((e) => e.includes('PGPASSWORD')));
-    assert.ok(result.errors.some((e) => e.includes('GEMINI_API_KEY')));
-    assert.ok(result.errors.some((e) => e.includes('APP_ENCRYPTION_KEY')));
-    assert.ok(result.errors.some((e) => e.includes('JWT_SECRET')));
-    assert.ok(result.errors.some((e) => e.includes('CRON_SECRET')));
+    assert.ok(result.errors.some(e => e.includes('APP_URL')));
+    assert.ok(result.errors.some(e => e.includes('PGPASSWORD')));
+    assert.ok(result.errors.some(e => e.includes('GEMINI_API_KEY')));
+    assert.ok(result.errors.some(e => e.includes('APP_ENCRYPTION_KEY')));
+    assert.ok(result.errors.some(e => e.includes('JWT_SECRET')));
+    assert.ok(result.errors.some(e => e.includes('CRON_SECRET')));
   });
 
   it('refuse un APP_URL non HTTPS ou localhost, un PGSSL désactivé sur TCP et des clés trop courtes', () => {
@@ -93,26 +93,26 @@ describe('scripts/check-prod-env', () => {
         STORAGE_PROVIDER: 'gcs',
         GCS_BUCKET_NAME: '',
         GCS_PROJECT_ID: '',
-      })
+      }),
     );
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some((e) => e.includes('HTTPS')));
-    assert.ok(result.errors.some((e) => e.includes('PGSSL')));
-    assert.ok(result.errors.some((e) => e.includes('JWT_SECRET')));
-    assert.ok(result.errors.some((e) => e.includes('APP_ENCRYPTION_KEY')));
-    assert.ok(result.errors.some((e) => e.includes('CRON_SECRET')));
-    assert.ok(result.errors.some((e) => e.includes('GCS_BUCKET_NAME')));
-    assert.ok(result.errors.some((e) => e.includes('GCS_PROJECT_ID')));
+    assert.ok(result.errors.some(e => e.includes('HTTPS')));
+    assert.ok(result.errors.some(e => e.includes('PGSSL')));
+    assert.ok(result.errors.some(e => e.includes('JWT_SECRET')));
+    assert.ok(result.errors.some(e => e.includes('APP_ENCRYPTION_KEY')));
+    assert.ok(result.errors.some(e => e.includes('CRON_SECRET')));
+    assert.ok(result.errors.some(e => e.includes('GCS_BUCKET_NAME')));
+    assert.ok(result.errors.some(e => e.includes('GCS_PROJECT_ID')));
   });
 
   it('refuse ENABLE_QUICK_LOGIN=true en production', () => {
     const result = validateProdEnv(
       buildValidProdEnv({
         ENABLE_QUICK_LOGIN: 'true',
-      })
+      }),
     );
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some((e) => e.includes('ENABLE_QUICK_LOGIN')));
+    assert.ok(result.errors.some(e => e.includes('ENABLE_QUICK_LOGIN')));
   });
 
   it('n’affiche jamais les valeurs des secrets dans le rapport ni en sortie CLI', () => {

@@ -52,7 +52,7 @@ function formatCents(cents: number | null | undefined): string {
  */
 export function generateConventionPdf(
   reservation: ReservationWithDetails,
-  commune?: ConventionCommuneInfo
+  commune?: ConventionCommuneInfo,
 ): Buffer {
   const streamLines: string[] = [];
 
@@ -60,41 +60,39 @@ export function generateConventionPdf(
   streamLines.push('0.94 0.96 0.98 rg 45 745 505 60 re f');
   streamLines.push('0.15 0.35 0.65 RG 1.5 w 45 745 505 60 re s');
 
-  const headerCommuneTitle = (commune?.nomCommune?.trim() || 'COLLECTIVITE TERRITORIALE').toUpperCase();
+  const headerCommuneTitle = (
+    commune?.nomCommune?.trim() || 'COLLECTIVITE TERRITORIALE'
+  ).toUpperCase();
   const refLine = commune?.siret?.trim()
     ? `Reference convention : CONV-${reservation.reference} | SIRET : ${commune.siret.trim()}`
     : `Reference convention : CONV-${reservation.reference}`;
 
   // Titres institutionnels
   streamLines.push(
-    `BT /F1 13 Tf 0.1 0.25 0.55 rg 60 782 Td (${sanitizeForPdf(headerCommuneTitle)}) Tj ET`
+    `BT /F1 13 Tf 0.1 0.25 0.55 rg 60 782 Td (${sanitizeForPdf(headerCommuneTitle)}) Tj ET`,
   );
   streamLines.push(
     `BT /F1 10.5 Tf 0.15 0.25 0.45 rg 60 766 Td (${sanitizeForPdf(
-      "CONVENTION D'OCCUPATION TEMPORAIRE DE SALLE MUNICIPALE"
-    )}) Tj ET`
+      "CONVENTION D'OCCUPATION TEMPORAIRE DE SALLE MUNICIPALE",
+    )}) Tj ET`,
   );
-  streamLines.push(
-    `BT /F2 8.5 Tf 0.3 0.35 0.4 rg 60 752 Td (${sanitizeForPdf(refLine)}) Tj ET`
-  );
+  streamLines.push(`BT /F2 8.5 Tf 0.3 0.35 0.4 rg 60 752 Td (${sanitizeForPdf(refLine)}) Tj ET`);
 
   let y = 720;
 
   const addSectionTitle = (title: string) => {
     y -= 14;
     streamLines.push(`0.15 0.35 0.65 RG 0.8 w 45 ${y - 3} m 550 ${y - 3} l S`);
-    streamLines.push(
-      `BT /F1 10.5 Tf 0.15 0.3 0.6 rg 45 ${y} Td (${sanitizeForPdf(title)}) Tj ET`
-    );
+    streamLines.push(`BT /F1 10.5 Tf 0.15 0.3 0.6 rg 45 ${y} Td (${sanitizeForPdf(title)}) Tj ET`);
     y -= 16;
   };
 
   const addField = (label: string, value: string | number | null | undefined) => {
     streamLines.push(
-      `BT /F1 9 Tf 0.25 0.25 0.25 rg 55 ${y} Td (${sanitizeForPdf(`${label} :`)}) Tj ET`
+      `BT /F1 9 Tf 0.25 0.25 0.25 rg 55 ${y} Td (${sanitizeForPdf(`${label} :`)}) Tj ET`,
     );
     streamLines.push(
-      `BT /F2 9 Tf 0.1 0.1 0.1 rg 210 ${y} Td (${sanitizeForPdf(String(value ?? ''))}) Tj ET`
+      `BT /F2 9 Tf 0.1 0.1 0.1 rg 210 ${y} Td (${sanitizeForPdf(String(value ?? ''))}) Tj ET`,
     );
     y -= 14;
   };
@@ -102,11 +100,13 @@ export function generateConventionPdf(
   // 1. Informations de réservation
   addSectionTitle('1. INFORMATIONS GENERALES DE LA RESERVATION');
   addField('Reference de reservation', reservation.reference);
-  addField('Titre de l\'evenement', reservation.titre_evenement || 'Non precise');
-  addField('Nature de l\'evenement', reservation.nature_evenement || 'AUTRE');
+  addField("Titre de l'evenement", reservation.titre_evenement || 'Non precise');
+  addField("Nature de l'evenement", reservation.nature_evenement || 'AUTRE');
   addField(
     'Nombre de personnes attendu',
-    reservation.nombre_personnes_attendu ? String(reservation.nombre_personnes_attendu) : 'Non renseigne'
+    reservation.nombre_personnes_attendu
+      ? String(reservation.nombre_personnes_attendu)
+      : 'Non renseigne',
   );
   addField('Date de demande initiale', formatDateFr(reservation.date_demande));
   addField('Date de validation officielle', formatDateFr(reservation.date_decision || new Date()));
@@ -114,7 +114,9 @@ export function generateConventionPdf(
 
   // 2. Identification du demandeur
   addSectionTitle('2. BENEFICIAIRE (DEMANDEUR)');
-  const demandeurNomComplet = `${reservation.demandeur?.prenom || ''} ${reservation.demandeur?.nom || ''}`.trim() || 'Identite non renseignee';
+  const demandeurNomComplet =
+    `${reservation.demandeur?.prenom || ''} ${reservation.demandeur?.nom || ''}`.trim() ||
+    'Identite non renseignee';
   addField('Nom et prenom', demandeurNomComplet);
   if (reservation.demandeur?.organisation_nom) {
     addField('Organisme / Structure', reservation.demandeur.organisation_nom);
@@ -125,7 +127,7 @@ export function generateConventionPdf(
   if (reservation.demandeur?.ville) {
     addField(
       'Commune de residence',
-      `${reservation.demandeur?.code_postal || ''} ${reservation.demandeur.ville}`.trim()
+      `${reservation.demandeur?.code_postal || ''} ${reservation.demandeur.ville}`.trim(),
     );
   }
 
@@ -135,7 +137,10 @@ export function generateConventionPdf(
     reservation.rooms.forEach((room, index) => {
       const roomNom = room.room_nom || room.room_code || `Salle #${index + 1}`;
       addField(`Salle ${index + 1}`, roomNom);
-      addField('Creneau reserve', `Du ${formatDateFr(room.date_debut)} au ${formatDateFr(room.date_fin)}`);
+      addField(
+        'Creneau reserve',
+        `Du ${formatDateFr(room.date_debut)} au ${formatDateFr(room.date_fin)}`,
+      );
       addField('Tarif creneau TTC', formatCents(room.prix_ttc_centimes));
       if (room.caution_centimes) {
         addField('Caution associee', formatCents(room.caution_centimes));
@@ -150,7 +155,7 @@ export function generateConventionPdf(
     reservation.equipments.forEach((eq, index) => {
       addField(
         `Equipement ${index + 1}`,
-        `${eq.equipment_nom || 'Materiel'} (Qte : ${eq.quantite}) - ${formatCents(eq.prix_total_ttc_centimes)}`
+        `${eq.equipment_nom || 'Materiel'} (Qte : ${eq.quantite}) - ${formatCents(eq.prix_total_ttc_centimes)}`,
       );
     });
   }
@@ -167,20 +172,20 @@ export function generateConventionPdf(
   addSectionTitle('5. ENGAGEMENTS ET DISPOSITIONS REGLEMENTAIRES');
   streamLines.push(
     `BT /F2 8 Tf 0.25 0.25 0.25 rg 45 ${y} Td (${sanitizeForPdf(
-      "La presente convention constitue le titre formel d'autorisation d'occupation temporaire des locaux communaux."
-    )}) Tj ET`
+      "La presente convention constitue le titre formel d'autorisation d'occupation temporaire des locaux communaux.",
+    )}) Tj ET`,
   );
   y -= 11;
   streamLines.push(
     `BT /F2 8 Tf 0.25 0.25 0.25 rg 45 ${y} Td (${sanitizeForPdf(
-      "Le demandeur atteste avoir pris connaissance du reglement interieur et s'engage a restituer les lieux en parfait etat."
-    )}) Tj ET`
+      "Le demandeur atteste avoir pris connaissance du reglement interieur et s'engage a restituer les lieux en parfait etat.",
+    )}) Tj ET`,
   );
   y -= 11;
   streamLines.push(
     `BT /F2 8 Tf 0.25 0.25 0.25 rg 45 ${y} Td (${sanitizeForPdf(
-      "En cas d'annulation ou de degradation, les dispositions tarifaires et retenues de caution s'appliqueront de plein droit."
-    )}) Tj ET`
+      "En cas d'annulation ou de degradation, les dispositions tarifaires et retenues de caution s'appliqueront de plein droit.",
+    )}) Tj ET`,
   );
   y -= 22;
 
@@ -189,13 +194,13 @@ export function generateConventionPdf(
   y -= 12;
   streamLines.push(
     `BT /F1 8.5 Tf 0.15 0.3 0.6 rg 45 ${y} Td (${sanitizeForPdf(
-      `PubliLoc - Plateforme municipale de reservation | Document certifie le ${new Date().toLocaleDateString('fr-FR')}`
-    )}) Tj ET`
+      `PubliLoc - Plateforme municipale de reservation | Document certifie le ${new Date().toLocaleDateString('fr-FR')}`,
+    )}) Tj ET`,
   );
   streamLines.push(
     `BT /F2 8 Tf 0.4 0.4 0.4 rg 410 ${y} Td (${sanitizeForPdf(
-      `Convention CONV-${reservation.reference}`
-    )}) Tj ET`
+      `Convention CONV-${reservation.reference}`,
+    )}) Tj ET`,
   );
 
   // Construction de la structure PDF 1.4

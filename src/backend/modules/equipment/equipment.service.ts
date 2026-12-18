@@ -130,7 +130,7 @@ export class EquipmentService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<EquipmentEntity> {
     // 1. Validation de cohérence métier
     this.validateEquipmentConsistency(data);
@@ -171,7 +171,7 @@ export class EquipmentService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<EquipmentEntity> {
     // 1. Vérification de l'existence
     const existing = await this.repo.findById(id);
@@ -194,7 +194,7 @@ export class EquipmentService {
       }
       if (data.quantite_stock < existing.quantite_en_maintenance) {
         throw new ValidationError(
-          `Le nouveau stock (${data.quantite_stock}) ne peut être inférieur aux ${existing.quantite_en_maintenance} unités actuellement immobilisées en maintenance.`
+          `Le nouveau stock (${data.quantite_stock}) ne peut être inférieur aux ${existing.quantite_en_maintenance} unités actuellement immobilisées en maintenance.`,
         );
       }
     }
@@ -226,7 +226,7 @@ export class EquipmentService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<EquipmentEntity> {
     const existing = await this.repo.findById(id);
     if (!existing) {
@@ -259,7 +259,7 @@ export class EquipmentService {
     params?: {
       statut?: EquipmentMaintenanceStatus;
       correlationId?: string;
-    }
+    },
   ): Promise<EquipmentMaintenanceEntity[]> {
     const equipment = await this.repo.findById(equipmentId);
     if (!equipment) {
@@ -278,7 +278,7 @@ export class EquipmentService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<EquipmentMaintenanceEntity> {
     // 1. Vérification de l'existence du matériel
     const equipment = await this.repo.findById(equipmentId);
@@ -294,7 +294,7 @@ export class EquipmentService {
     // 3. Plafond garanti : une maintenance ne peut immobiliser plus que le stock total
     if (data.quantite > equipment.quantite_stock) {
       throw new ValidationError(
-        `Impossible d'immobiliser ${data.quantite} unités : le stock physique total est de ${equipment.quantite_stock} unités.`
+        `Impossible d'immobiliser ${data.quantite} unités : le stock physique total est de ${equipment.quantite_stock} unités.`,
       );
     }
 
@@ -305,7 +305,7 @@ export class EquipmentService {
 
       if (data.quantite > stockDisponible) {
         throw new ValidationError(
-          `Impossible d'immobiliser ${data.quantite} unités : seulement ${stockDisponible} unité(s) disponible(s) (${activeMaintenanceQuantity} déjà en maintenance sur un stock de ${equipment.quantite_stock}).`
+          `Impossible d'immobiliser ${data.quantite} unités : seulement ${stockDisponible} unité(s) disponible(s) (${activeMaintenanceQuantity} déjà en maintenance sur un stock de ${equipment.quantite_stock}).`,
         );
       }
     }
@@ -340,7 +340,7 @@ export class EquipmentService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<EquipmentMaintenanceEntity> {
     const equipment = await this.repo.findById(equipmentId);
     if (!equipment) {
@@ -353,7 +353,9 @@ export class EquipmentService {
     }
 
     if (maintenance.statut !== 'EN_COURS') {
-      throw new ValidationError(`Cette maintenance est déjà clôturée avec le statut "${maintenance.statut}".`);
+      throw new ValidationError(
+        `Cette maintenance est déjà clôturée avec le statut "${maintenance.statut}".`,
+      );
     }
 
     const closed = await this.repo.closeMaintenance(equipmentId, maintenanceId, data);
@@ -385,7 +387,7 @@ export class EquipmentService {
     context: {
       user: JwtUserPayload;
       correlationId?: string;
-    }
+    },
   ): Promise<EquipmentMaintenanceEntity> {
     const equipment = await this.repo.findById(equipmentId);
     if (!equipment) {
@@ -403,7 +405,7 @@ export class EquipmentService {
       }
       if (data.quantite > equipment.quantite_stock) {
         throw new ValidationError(
-          `Impossible d'immobiliser ${data.quantite} unités : le stock physique total est de ${equipment.quantite_stock} unités.`
+          `Impossible d'immobiliser ${data.quantite} unités : le stock physique total est de ${equipment.quantite_stock} unités.`,
         );
       }
 
@@ -412,12 +414,12 @@ export class EquipmentService {
       if (targetStatut === 'EN_COURS') {
         const otherActiveQuantity = await this.repo.getActiveMaintenancesQuantity(
           equipmentId,
-          maintenanceId
+          maintenanceId,
         );
         const maxAllowed = equipment.quantite_stock - otherActiveQuantity;
         if (data.quantite > maxAllowed) {
           throw new ValidationError(
-            `La quantité (${data.quantite}) dépasse la capacité disponible (${maxAllowed}).`
+            `La quantité (${data.quantite}) dépasse la capacité disponible (${maxAllowed}).`,
           );
         }
       }
@@ -449,7 +451,13 @@ export class EquipmentService {
       throw new ValidationError('La quantité en stock doit être positive ou nulle.');
     }
 
-    const validCategories: EquipmentCategory[] = ['MOBILIER', 'AUDIOVISUEL', 'CUISINE', 'SCENIQUE', 'AUTRE'];
+    const validCategories: EquipmentCategory[] = [
+      'MOBILIER',
+      'AUDIOVISUEL',
+      'CUISINE',
+      'SCENIQUE',
+      'AUTRE',
+    ];
     if (!validCategories.includes(data.categorie)) {
       throw new ValidationError(`Catégorie invalide : "${data.categorie}".`);
     }

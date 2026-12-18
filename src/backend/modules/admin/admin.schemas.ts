@@ -14,10 +14,7 @@ import { USER_ROLES } from '../auth/auth.types';
  * Rôles strictement autorisés pour le provisioning d'agents communaux
  * CITOYEN et tout autre rôle sont explicitement exclus.
  */
-export const ADMIN_CREATABLE_ROLES = [
-  USER_ROLES.GESTIONNAIRE,
-  USER_ROLES.ADMINISTRATEUR,
-] as const;
+export const ADMIN_CREATABLE_ROLES = [USER_ROLES.GESTIONNAIRE, USER_ROLES.ADMINISTRATEUR] as const;
 
 export type AdminCreatableRole = (typeof ADMIN_CREATABLE_ROLES)[number];
 

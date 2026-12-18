@@ -50,7 +50,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = res1.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -58,7 +58,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
     await query(
       `INSERT INTO user_profiles (user_id, profile_type, nom, prenom, telephone, adresse_ligne1, code_postal, ville)
        VALUES ($1, 'PARTICULIER_RESIDENT', 'Martin', 'Camille', '0612345678', '10 rue de la République', '38090', 'Villefontaine');`,
-      [citoyenUserId]
+      [citoyenUserId],
     );
 
     citoyenToken = authService.generateToken({
@@ -73,7 +73,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [otherCitoyenEmail, USER_ROLES.CITOYEN]
+      [otherCitoyenEmail, USER_ROLES.CITOYEN],
     );
     otherCitoyenUserId = res2.rows[0].id;
     createdUserIds.push(otherCitoyenUserId);
@@ -95,7 +95,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
          'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
          'https://storage.publiloc.fr/test/conv.pdf', 'NON_VERIFIE', '{}'::jsonb, $2
        ) RETURNING id;`,
-      [`DOC-OTP-${testRunId}`, citoyenUserId]
+      [`DOC-OTP-${testRunId}`, citoyenUserId],
     );
     documentId = docRes.rows[0].id;
     createdDocIds.push(documentId);
@@ -122,7 +122,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({}),
-      }
+      },
     );
 
     const res = await postOtpRequestRoute(req, {
@@ -142,7 +142,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
           Authorization: `Bearer ${otherCitoyenToken}`,
         },
         body: JSON.stringify({}),
-      }
+      },
     );
 
     const res = await postOtpRequestRoute(req, {
@@ -162,7 +162,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
           Authorization: `Bearer ${citoyenToken}`,
         },
         body: JSON.stringify({}),
-      }
+      },
     );
 
     const res = await postOtpRequestRoute(req, {
@@ -179,7 +179,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
     // Check DB session
     const dbSession = await query<any>(
       `SELECT * FROM signature_otp_sessions WHERE document_id = $1 AND user_id = $2;`,
-      [documentId, citoyenUserId]
+      [documentId, citoyenUserId],
     );
     assert.strictEqual(dbSession.rows.length, 1);
     assert.strictEqual(dbSession.rows[0].attempts_count, 0);
@@ -198,7 +198,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
           Authorization: `Bearer ${citoyenToken}`,
         },
         body: JSON.stringify({ code: '000000' }),
-      }
+      },
     );
 
     const res = await postOtpVerifyRoute(req, {
@@ -212,7 +212,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
 
     const dbSession = await query<any>(
       `SELECT * FROM signature_otp_sessions WHERE document_id = $1 AND user_id = $2;`,
-      [documentId, citoyenUserId]
+      [documentId, citoyenUserId],
     );
     assert.strictEqual(dbSession.rows[0].attempts_count, 1);
   });
@@ -228,7 +228,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
           Authorization: `Bearer ${citoyenToken}`,
         },
         body: JSON.stringify({ code: '111111' }),
-      }
+      },
     );
     const res2 = await postOtpVerifyRoute(req2, {
       params: Promise.resolve({ id: documentId }),
@@ -247,7 +247,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
           Authorization: `Bearer ${citoyenToken}`,
         },
         body: JSON.stringify({ code: '222222' }),
-      }
+      },
     );
     const res3 = await postOtpVerifyRoute(req3, {
       params: Promise.resolve({ id: documentId }),
@@ -258,10 +258,13 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
 
     const dbSession = await query<any>(
       `SELECT * FROM signature_otp_sessions WHERE document_id = $1 AND user_id = $2;`,
-      [documentId, citoyenUserId]
+      [documentId, citoyenUserId],
     );
     assert.strictEqual(dbSession.rows[0].attempts_count, 3);
-    assert.ok(dbSession.rows[0].consumed_at !== null, 'Session must be marked consumed after 3 failed attempts');
+    assert.ok(
+      dbSession.rows[0].consumed_at !== null,
+      'Session must be marked consumed after 3 failed attempts',
+    );
   });
 
   it('6. should successfully verify valid OTP code, record ELECTRONIQUE_OTP signature, and consume session', async () => {
@@ -272,7 +275,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
     // Invalidate earlier sessions
     await query(
       `UPDATE signature_otp_sessions SET consumed_at = CURRENT_TIMESTAMP WHERE document_id = $1 AND user_id = $2;`,
-      [documentId, citoyenUserId]
+      [documentId, citoyenUserId],
     );
 
     // Insert active session
@@ -282,7 +285,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
        ) VALUES (
          $1, $2, 'USAGER', $3, 3, CURRENT_TIMESTAMP + INTERVAL '10 minutes'
        );`,
-      [documentId, citoyenUserId, knownHash]
+      [documentId, citoyenUserId, knownHash],
     );
 
     // Submit valid code
@@ -297,7 +300,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
           'X-Forwarded-For': '198.51.100.42',
         },
         body: JSON.stringify({ code: knownCode }),
-      }
+      },
     );
 
     const res = await postOtpVerifyRoute(req, {
@@ -318,7 +321,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
     // Verify DB signatures table
     const sigRes = await query<any>(
       `SELECT * FROM signatures WHERE document_id = $1 AND signed_by_user_id = $2;`,
-      [documentId, citoyenUserId]
+      [documentId, citoyenUserId],
     );
     assert.strictEqual(sigRes.rows.length, 1);
     assert.strictEqual(sigRes.rows[0].methode_signature, 'ELECTRONIQUE_OTP');
@@ -326,9 +329,12 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
     // Verify OTP session was consumed (usage unique)
     const sessionRes = await query<any>(
       `SELECT * FROM signature_otp_sessions WHERE document_id = $1 AND user_id = $2 AND otp_hash = $3;`,
-      [documentId, citoyenUserId, knownHash]
+      [documentId, citoyenUserId, knownHash],
     );
-    assert.ok(sessionRes.rows[0].consumed_at !== null, 'Session must be consumed upon successful signature');
+    assert.ok(
+      sessionRes.rows[0].consumed_at !== null,
+      'Session must be consumed upon successful signature',
+    );
   });
 
   it('7. should reject duplicate signature on already signed document with 409 Conflict', async () => {
@@ -341,7 +347,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
           Authorization: `Bearer ${citoyenToken}`,
         },
         body: JSON.stringify({}),
-      }
+      },
     );
 
     const res = await postOtpRequestRoute(req, {
@@ -355,15 +361,12 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
   });
 
   it('8. should list the newly created ELECTRONIQUE_OTP signature via GET /api/documents/:id/signatures', async () => {
-    const req = new NextRequest(
-      `http://localhost:3000/api/documents/${documentId}/signatures`,
-      {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${citoyenToken}`,
-        },
-      }
-    );
+    const req = new NextRequest(`http://localhost:3000/api/documents/${documentId}/signatures`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${citoyenToken}`,
+      },
+    });
 
     const res = await getSignaturesRoute(req, {
       params: Promise.resolve({ id: documentId }),
@@ -387,7 +390,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
          $1, 'CONVENTION', 'doc2.pdf', 'application/pdf', 100,
          'sha256test', 'https://storage/doc2.pdf', 'NON_VERIFIE', '{}'::jsonb, $2
        ) RETURNING id;`,
-      [`DOC-TEST-${testRunId}`, citoyenUserId]
+      [`DOC-TEST-${testRunId}`, citoyenUserId],
     );
     const doc2Id = doc2Res.rows[0].id;
     createdDocIds.push(doc2Id);
@@ -401,7 +404,7 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
           Authorization: `Bearer ${citoyenToken}`,
         },
         body: JSON.stringify({ methode_signature: 'TRACE_MANUSCRIT' }),
-      }
+      },
     );
 
     const resManuscript = await postSignaturesRoute(reqManuscript, {
@@ -409,17 +412,14 @@ describe('Signatures ELECTRONIQUE_OTP API Integration Tests', () => {
     });
     assert.strictEqual(resManuscript.status, 422);
 
-    const reqCert = new NextRequest(
-      `http://localhost:3000/api/documents/${doc2Id}/signatures`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${citoyenToken}`,
-        },
-        body: JSON.stringify({ methode_signature: 'CERTIFICAT' }),
-      }
-    );
+    const reqCert = new NextRequest(`http://localhost:3000/api/documents/${doc2Id}/signatures`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${citoyenToken}`,
+      },
+      body: JSON.stringify({ methode_signature: 'CERTIFICAT' }),
+    });
 
     const resCert = await postSignaturesRoute(reqCert, {
       params: Promise.resolve({ id: doc2Id }),

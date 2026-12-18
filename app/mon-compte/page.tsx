@@ -4,7 +4,13 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PublicLayout } from '@/src/ui/layout/PublicLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/src/ui/components/Card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/src/ui/components/Card';
 import { Button } from '@/src/ui/components/Button';
 import { Input } from '@/src/ui/components/Input';
 import { Switch } from '@/src/ui/components/Switch';
@@ -125,7 +131,7 @@ export default function UserAccountPage() {
         URL.revokeObjectURL(url);
         toast.success(
           'Export RGPD téléchargé',
-          "Le fichier JSON contenant l'intégralité de vos données personnelles a été généré avec succès."
+          "Le fichier JSON contenant l'intégralité de vos données personnelles a été généré avec succès.",
         );
       } else {
         toast.error('Erreur', res.error?.message || "Impossible d'exporter vos données.");
@@ -140,9 +146,7 @@ export default function UserAccountPage() {
   if (isLoading) {
     return (
       <PublicLayout
-        breadcrumbs={[
-          { label: 'Espace Usager', href: '/mon-compte', isCurrent: true },
-        ]}
+        breadcrumbs={[{ label: 'Espace Usager', href: '/mon-compte', isCurrent: true }]}
       >
         <div className="flex flex-col items-center justify-center py-20 gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-[var(--theme-primary)]" />
@@ -180,11 +184,7 @@ export default function UserAccountPage() {
         : 'Citoyen / Usager';
 
   return (
-    <PublicLayout
-      breadcrumbs={[
-        { label: 'Espace Usager', href: '/mon-compte', isCurrent: true },
-      ]}
-    >
+    <PublicLayout breadcrumbs={[{ label: 'Espace Usager', href: '/mon-compte', isCurrent: true }]}>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -194,9 +194,7 @@ export default function UserAccountPage() {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-                  {fullName}
-                </h1>
+                <h1 className="text-xl font-bold text-slate-900 tracking-tight">{fullName}</h1>
                 <span className="inline-flex items-center gap-1 text-xxs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                   <ShieldCheck className="w-3 h-3" aria-hidden="true" />
                   <span>
@@ -221,20 +219,32 @@ export default function UserAccountPage() {
           <div className="flex flex-wrap items-center gap-2">
             {userData.roleId === 'GESTIONNAIRE' && (
               <Link href="/gestionnaire">
-                <Button variant="primary" size="sm" leftIcon={<Layers className="w-4 h-4" aria-hidden="true" />}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  leftIcon={<Layers className="w-4 h-4" aria-hidden="true" />}
+                >
                   Espace Gestionnaire
                 </Button>
               </Link>
             )}
             {userData.roleId === 'ADMINISTRATEUR' && (
               <Link href="/admin">
-                <Button variant="primary" size="sm" leftIcon={<Shield className="w-4 h-4" aria-hidden="true" />}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  leftIcon={<Shield className="w-4 h-4" aria-hidden="true" />}
+                >
                   Administration Système
                 </Button>
               </Link>
             )}
             <Link href="/mes-reservations">
-              <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-4 h-4" aria-hidden="true" />}>
+              <Button
+                variant="outline"
+                size="sm"
+                rightIcon={<ArrowRight className="w-4 h-4" aria-hidden="true" />}
+              >
                 Consulter mes réservations
               </Button>
             </Link>
@@ -248,7 +258,8 @@ export default function UserAccountPage() {
               <CardHeader>
                 <CardTitle>Coordonnées &amp; Informations personnelles</CardTitle>
                 <CardDescription>
-                  Ces coordonnées sont utilisées pour l&apos;émission de vos conventions de mise à disposition.
+                  Ces coordonnées sont utilisées pour l&apos;émission de vos conventions de mise à
+                  disposition.
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-6">
@@ -395,12 +406,14 @@ export default function UserAccountPage() {
                   <span>Droit d&apos;accès &amp; Portabilité RGPD</span>
                 </CardTitle>
                 <CardDescription className="text-xxs text-indigo-900 font-medium">
-                  Articles 15 &amp; 20 du RGPD : téléchargez une copie certifiée de toutes vos informations enregistrées.
+                  Articles 15 &amp; 20 du RGPD : téléchargez une copie certifiée de toutes vos
+                  informations enregistrées.
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-5 pt-0 space-y-3">
                 <p className="text-xxs text-slate-600 leading-relaxed">
-                  L&apos;export inclut vos données de profil, justificatifs enregistrés, historique complet de vos réservations, factures et consentements.
+                  L&apos;export inclut vos données de profil, justificatifs enregistrés, historique
+                  complet de vos réservations, factures et consentements.
                 </p>
                 <Button
                   id="btn-export-rgpd-me"
@@ -430,7 +443,8 @@ export default function UserAccountPage() {
               <p className="text-xxs text-slate-600 leading-relaxed">
                 Le service gestionnaire de {commune.nomCommune} est joignable
                 {commune.telephone ? ` au ${commune.telephone}` : ''}
-                {commune.emailContact ? ` (${commune.emailContact})` : ''} pour toute question relative à votre dossier.
+                {commune.emailContact ? ` (${commune.emailContact})` : ''} pour toute question
+                relative à votre dossier.
               </p>
             </div>
           </div>
@@ -439,4 +453,3 @@ export default function UserAccountPage() {
     </PublicLayout>
   );
 }
-

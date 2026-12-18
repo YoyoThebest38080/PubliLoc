@@ -83,4 +83,3 @@ export type ThemeId =
   | 'azur_moderne'
   | 'nuit_minerale'
   | 'ebene_or';
-

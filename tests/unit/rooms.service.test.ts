@@ -61,7 +61,7 @@ describe('RoomsService Unit Tests', () => {
   it('should only query active rooms when listPublicRooms is invoked', async () => {
     let capturedFilters: unknown;
     const mockRepo: Partial<IRoomsRepository> = {
-      findAll: async (filters) => {
+      findAll: async filters => {
         capturedFilters = filters;
         return [createSampleRoom()];
       },
@@ -93,7 +93,7 @@ describe('RoomsService Unit Tests', () => {
         assert.ok(err instanceof NotFoundError);
         assert.match((err as NotFoundError).message, /inactive/i);
         return true;
-      }
+      },
     );
   });
 
@@ -104,10 +104,7 @@ describe('RoomsService Unit Tests', () => {
 
     const service = new RoomsService(mockRepo as IRoomsRepository);
 
-    await assert.rejects(
-      async () => service.getPublicRoomById('unknown-uuid'),
-      NotFoundError
-    );
+    await assert.rejects(async () => service.getPublicRoomById('unknown-uuid'), NotFoundError);
   });
 
   it('should return active room successfully when getPublicRoomById is called', async () => {
@@ -155,7 +152,7 @@ describe('RoomsService Unit Tests', () => {
         assert.ok(err instanceof ValidationError);
         assert.match((err as ValidationError).message, /surface/i);
         return true;
-      }
+      },
     );
   });
 
@@ -178,14 +175,14 @@ describe('RoomsService Unit Tests', () => {
         assert.ok(err instanceof ValidationError);
         assert.match((err as ValidationError).message, /capacité/i);
         return true;
-      }
+      },
     );
   });
 
   it('should reject creation with ConflictError if room code already exists', async () => {
     const existingRoom = createSampleRoom({ code: 'DUPLICATE_CODE' });
     const mockRepo: Partial<IRoomsRepository> = {
-      findByCode: async (code) => (code === 'DUPLICATE_CODE' ? existingRoom : null),
+      findByCode: async code => (code === 'DUPLICATE_CODE' ? existingRoom : null),
     };
 
     const service = new RoomsService(mockRepo as IRoomsRepository);
@@ -204,7 +201,7 @@ describe('RoomsService Unit Tests', () => {
         assert.ok(err instanceof ConflictError);
         assert.match((err as ConflictError).message, /existe déjà/i);
         return true;
-      }
+      },
     );
   });
 
@@ -221,7 +218,7 @@ describe('RoomsService Unit Tests', () => {
     let createdData: unknown;
     const mockRepo: Partial<IRoomsRepository> = {
       findByCode: async () => null,
-      create: async (data) => {
+      create: async data => {
         createdData = data;
         return {
           id: 'new-uuid',
@@ -259,8 +256,8 @@ describe('RoomsService Unit Tests', () => {
     let deactivatedId: string | null = null;
 
     const mockRepo: Partial<IRoomsRepository> = {
-      findById: async (id) => (id === existing.id ? existing : null),
-      deactivate: async (id) => {
+      findById: async id => (id === existing.id ? existing : null),
+      deactivate: async id => {
         deactivatedId = id;
         return { ...existing, actif: false };
       },
@@ -321,30 +318,31 @@ describe('RoomsService Unit Tests', () => {
     it('devrait retourner les créneaux occupés et calculer les dates indisponibles format YYYY-MM-DD', async () => {
       const roomId = 'b0100000-0000-4000-a000-000000000001';
       const mockRepo: Partial<IRoomsRepository> = {
-        findById: async () => ({
-          id: roomId,
-          code: 'NYMPHEAS',
-          nom: 'Salle des Nymphéas',
-          description: null,
-          surface_m2: 250,
-          capacite_assise: 120,
-          capacite_debout: 200,
-          cuisine_equipee: true,
-          sono_video: true,
-          acces_pmr: true,
-          climatisation: false,
-          parking_places: 50,
-          caution_defaut_centimes: 50000,
-          actif: true,
-          adresse: '1 rue des Fleurs',
-          code_postal: '38080',
-          ville: "L'Isle-d'Abeau",
-          parking: true,
-          reglement_interieur_doc_id: null,
-          created_at: new Date(),
-          updated_at: new Date(),
-          photos: [],
-        } as any),
+        findById: async () =>
+          ({
+            id: roomId,
+            code: 'NYMPHEAS',
+            nom: 'Salle des Nymphéas',
+            description: null,
+            surface_m2: 250,
+            capacite_assise: 120,
+            capacite_debout: 200,
+            cuisine_equipee: true,
+            sono_video: true,
+            acces_pmr: true,
+            climatisation: false,
+            parking_places: 50,
+            caution_defaut_centimes: 50000,
+            actif: true,
+            adresse: '1 rue des Fleurs',
+            code_postal: '38080',
+            ville: "L'Isle-d'Abeau",
+            parking: true,
+            reglement_interieur_doc_id: null,
+            created_at: new Date(),
+            updated_at: new Date(),
+            photos: [],
+          }) as any,
         getRoomOccupiedSlots: async () => [
           {
             id: 'slot-1',
@@ -387,7 +385,7 @@ describe('RoomsService Unit Tests', () => {
         },
         {
           message: 'Salle municipale introuvable',
-        }
+        },
       );
     });
   });

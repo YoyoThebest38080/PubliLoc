@@ -58,17 +58,13 @@ const QUICK_LOGIN_ACCOUNT_BY_ROLE: Record<UserRole, QuickLoginAccountMapping> = 
  * Retourne toujours `false` en production ou si NODE_ENV est vide.
  */
 export function isQuickLoginEnabled(
-  envMap: Record<string, string | undefined> = process.env
+  envMap: Record<string, string | undefined> = process.env,
 ): boolean {
   const nodeEnv = (envMap.NODE_ENV || '').trim().toLowerCase();
   const appEnv = (envMap.APP_ENV || '').trim().toLowerCase();
 
   // Verrou absolu : strictement inexistante en production ou sans environnement explicite
-  if (
-    !nodeEnv ||
-    PRODUCTION_ENV_VALUES.has(nodeEnv) ||
-    PRODUCTION_ENV_VALUES.has(appEnv)
-  ) {
+  if (!nodeEnv || PRODUCTION_ENV_VALUES.has(nodeEnv) || PRODUCTION_ENV_VALUES.has(appEnv)) {
     return false;
   }
 
@@ -80,7 +76,7 @@ export function isQuickLoginEnabled(
  * Retourne un tableau vide dès que la fonctionnalité n'est pas activée.
  */
 export function getQuickLoginProfiles(
-  envMap: Record<string, string | undefined> = process.env
+  envMap: Record<string, string | undefined> = process.env,
 ): QuickLoginProfileOption[] {
   if (!isQuickLoginEnabled(envMap)) {
     return [];

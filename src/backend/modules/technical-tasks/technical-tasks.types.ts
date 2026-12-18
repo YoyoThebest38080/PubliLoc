@@ -16,8 +16,7 @@ export const TECHNICAL_TASK_TYPES = {
   CONTROLE_SECURITE: 'CONTROLE_SECURITE',
 } as const;
 
-export type TechnicalTaskType =
-  (typeof TECHNICAL_TASK_TYPES)[keyof typeof TECHNICAL_TASK_TYPES];
+export type TechnicalTaskType = (typeof TECHNICAL_TASK_TYPES)[keyof typeof TECHNICAL_TASK_TYPES];
 
 export const TECHNICAL_TASK_PRIORITIES = {
   BASSE: 'BASSE',

@@ -74,7 +74,7 @@ describe('Signatures TRACE_MANUSCRIT API Integration Tests', () => {
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = userRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -82,7 +82,7 @@ describe('Signatures TRACE_MANUSCRIT API Integration Tests', () => {
     await query(
       `INSERT INTO user_profiles (user_id, profile_type, nom, prenom, telephone, adresse_ligne1, code_postal, ville)
        VALUES ($1, 'PARTICULIER_RESIDENT', 'Dupont', 'Marie', '0600000000', '1 place de la Mairie', '38090', 'Villefontaine');`,
-      [citoyenUserId]
+      [citoyenUserId],
     );
 
     citoyenToken = authService.generateToken({
@@ -101,7 +101,7 @@ describe('Signatures TRACE_MANUSCRIT API Integration Tests', () => {
          $1, 'CONVENTION', 'convention_test_trace.pdf', 'application/pdf', 15000,
          'sha256_mock_hash_for_test', 'local://conventions/test.pdf', 'NON_VERIFIE', '{}'::jsonb, $2
        ) RETURNING id;`,
-      [`DOC-TRACE-${testRunId}`, citoyenUserId]
+      [`DOC-TRACE-${testRunId}`, citoyenUserId],
     );
     documentId = docRes.rows[0].id;
     createdDocIds.push(documentId);
@@ -110,18 +110,11 @@ describe('Signatures TRACE_MANUSCRIT API Integration Tests', () => {
   after(async () => {
     // Nettoyage en cascade
     if (createdDocIds.length > 0) {
-      await query(
-        `DELETE FROM signatures WHERE document_id = ANY($1::uuid[]);`,
-        [createdDocIds]
-      );
-      await query(
-        `DELETE FROM documents WHERE metadata->>'document_cible_id' = ANY($1::text[]);`,
-        [createdDocIds]
-      );
-      await query(
-        `DELETE FROM documents WHERE id = ANY($1::uuid[]);`,
-        [createdDocIds]
-      );
+      await query(`DELETE FROM signatures WHERE document_id = ANY($1::uuid[]);`, [createdDocIds]);
+      await query(`DELETE FROM documents WHERE metadata->>'document_cible_id' = ANY($1::text[]);`, [
+        createdDocIds,
+      ]);
+      await query(`DELETE FROM documents WHERE id = ANY($1::uuid[]);`, [createdDocIds]);
     }
     if (createdUserIds.length > 0) {
       await query(`DELETE FROM user_profiles WHERE user_id = ANY($1::uuid[]);`, [createdUserIds]);
@@ -130,19 +123,16 @@ describe('Signatures TRACE_MANUSCRIT API Integration Tests', () => {
   });
 
   it('1. devrait rejeter TRACE_MANUSCRIT si aucune image de tracé n’est fournie (422)', async () => {
-    const req = new NextRequest(
-      `http://localhost:3000/api/documents/${documentId}/signatures`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${citoyenToken}`,
-        },
-        body: JSON.stringify({
-          methode_signature: 'TRACE_MANUSCRIT',
-        }),
-      }
-    );
+    const req = new NextRequest(`http://localhost:3000/api/documents/${documentId}/signatures`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${citoyenToken}`,
+      },
+      body: JSON.stringify({
+        methode_signature: 'TRACE_MANUSCRIT',
+      }),
+    });
 
     const res = await postSignaturesRoute(req, {
       params: Promise.resolve({ id: documentId }),
@@ -156,20 +146,17 @@ describe('Signatures TRACE_MANUSCRIT API Integration Tests', () => {
   it('2. devrait rejeter TRACE_MANUSCRIT si l’image est corrompue ou trop petite (422)', async () => {
     // Image trop petite (< 500 octets)
     const smallPng = createDummyPngBuffer(120, 60, 200);
-    const req = new NextRequest(
-      `http://localhost:3000/api/documents/${documentId}/signatures`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${citoyenToken}`,
-        },
-        body: JSON.stringify({
-          methode_signature: 'TRACE_MANUSCRIT',
-          trace_image: `data:image/png;base64,${smallPng.toString('base64')}`,
-        }),
-      }
-    );
+    const req = new NextRequest(`http://localhost:3000/api/documents/${documentId}/signatures`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${citoyenToken}`,
+      },
+      body: JSON.stringify({
+        methode_signature: 'TRACE_MANUSCRIT',
+        trace_image: `data:image/png;base64,${smallPng.toString('base64')}`,
+      }),
+    });
 
     const res = await postSignaturesRoute(req, {
       params: Promise.resolve({ id: documentId }),
@@ -185,23 +172,20 @@ describe('Signatures TRACE_MANUSCRIT API Integration Tests', () => {
     const validPng = createDummyPngBuffer(280, 110, 850);
     const dataUrl = `data:image/png;base64,${validPng.toString('base64')}`;
 
-    const req = new NextRequest(
-      `http://localhost:3000/api/documents/${documentId}/signatures`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${citoyenToken}`,
-          'User-Agent': 'PubliLocTablet/1.0',
-          'x-forwarded-for': '192.168.1.100',
-        },
-        body: JSON.stringify({
-          methode_signature: 'TRACE_MANUSCRIT',
-          trace_image: dataUrl,
-          role_signataire: 'USAGER',
-        }),
-      }
-    );
+    const req = new NextRequest(`http://localhost:3000/api/documents/${documentId}/signatures`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${citoyenToken}`,
+        'User-Agent': 'PubliLocTablet/1.0',
+        'x-forwarded-for': '192.168.1.100',
+      },
+      body: JSON.stringify({
+        methode_signature: 'TRACE_MANUSCRIT',
+        trace_image: dataUrl,
+        role_signataire: 'USAGER',
+      }),
+    });
 
     const res = await postSignaturesRoute(req, {
       params: Promise.resolve({ id: documentId }),
@@ -226,7 +210,7 @@ describe('Signatures TRACE_MANUSCRIT API Integration Tests', () => {
       `SELECT id, methode_signature, certificat_reference, signature_hash
        FROM signatures
        WHERE id = $1;`,
-      [body.data.id]
+      [body.data.id],
     );
     assert.strictEqual(sigInDb.rowCount, 1);
     assert.strictEqual(sigInDb.rows[0].methode_signature, 'TRACE_MANUSCRIT');
@@ -242,7 +226,7 @@ describe('Signatures TRACE_MANUSCRIT API Integration Tests', () => {
       `SELECT id, mime_type, metadata
        FROM documents
        WHERE id = $1;`,
-      [traceDocId]
+      [traceDocId],
     );
     assert.strictEqual(docInDb.rowCount, 1);
     assert.strictEqual(docInDb.rows[0].mime_type, 'image/png');
@@ -260,25 +244,22 @@ describe('Signatures TRACE_MANUSCRIT API Integration Tests', () => {
          $1, 'CONVENTION', 'convention_formal.pdf', 'application/pdf', 10000,
          'sha256_mock_formal', 'local://conventions/formal.pdf', 'NON_VERIFIE', '{}'::jsonb, $2
        ) RETURNING id;`,
-      [`DOC-FORMAL-${testRunId}`, citoyenUserId]
+      [`DOC-FORMAL-${testRunId}`, citoyenUserId],
     );
     const doc2Id = doc2Res.rows[0].id;
     createdDocIds.push(doc2Id);
 
-    const req = new NextRequest(
-      `http://localhost:3000/api/documents/${doc2Id}/signatures`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${citoyenToken}`,
-        },
-        body: JSON.stringify({
-          methode_signature: 'VALIDATION_FORMELLE',
-          role_signataire: 'USAGER',
-        }),
-      }
-    );
+    const req = new NextRequest(`http://localhost:3000/api/documents/${doc2Id}/signatures`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${citoyenToken}`,
+      },
+      body: JSON.stringify({
+        methode_signature: 'VALIDATION_FORMELLE',
+        role_signataire: 'USAGER',
+      }),
+    });
 
     const res = await postSignaturesRoute(req, {
       params: Promise.resolve({ id: doc2Id }),
@@ -291,19 +272,16 @@ describe('Signatures TRACE_MANUSCRIT API Integration Tests', () => {
   });
 
   it('5. non-régression : CERTIFICAT reste rejetée avec 422', async () => {
-    const req = new NextRequest(
-      `http://localhost:3000/api/documents/${documentId}/signatures`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${citoyenToken}`,
-        },
-        body: JSON.stringify({
-          methode_signature: 'CERTIFICAT',
-        }),
-      }
-    );
+    const req = new NextRequest(`http://localhost:3000/api/documents/${documentId}/signatures`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${citoyenToken}`,
+      },
+      body: JSON.stringify({
+        methode_signature: 'CERTIFICAT',
+      }),
+    });
 
     const res = await postSignaturesRoute(req, {
       params: Promise.resolve({ id: documentId }),

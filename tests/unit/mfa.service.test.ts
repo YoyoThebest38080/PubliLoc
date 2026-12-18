@@ -17,15 +17,24 @@ import {
   generateBackupCodes,
   hashBackupCode,
 } from '../../src/backend/modules/auth/mfa.service';
-import { IAuthRepository, CreateUserData, UserWithProfile } from '../../src/backend/modules/auth/auth.repository';
+import {
+  IAuthRepository,
+  CreateUserData,
+  UserWithProfile,
+} from '../../src/backend/modules/auth/auth.repository';
 import { encryptSecret } from '../../src/backend/utils/encryption';
-import { ForbiddenError, UnauthorizedError, BadRequestError } from '../../src/backend/errors/app-error';
+import {
+  ForbiddenError,
+  UnauthorizedError,
+  BadRequestError,
+} from '../../src/backend/errors/app-error';
 import { JwtUserPayload, UserEntity, USER_ROLES } from '../../src/backend/modules/auth/auth.types';
 
 describe('MfaService Unit Tests', () => {
   before(() => {
     process.env.APP_ENCRYPTION_KEY =
-      process.env.APP_ENCRYPTION_KEY || '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+      process.env.APP_ENCRYPTION_KEY ||
+      '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
   });
 
   const createMockRepo = (initialUsers: UserWithProfile[] = []): IAuthRepository => {
@@ -33,10 +42,10 @@ describe('MfaService Unit Tests', () => {
 
     return {
       findByEmail: async (email: string) => {
-        return users.find((u) => u.user.email.toLowerCase() === email.toLowerCase()) || null;
+        return users.find(u => u.user.email.toLowerCase() === email.toLowerCase()) || null;
       },
       findById: async (id: string) => {
-        return users.find((u) => u.user.id === id) || null;
+        return users.find(u => u.user.id === id) || null;
       },
       createUser: async (data: CreateUserData) => {
         const newUser: UserWithProfile = {
@@ -64,20 +73,20 @@ describe('MfaService Unit Tests', () => {
         return newUser;
       },
       updateLastLogin: async (userId: string) => {
-        const found = users.find((u) => u.user.id === userId);
+        const found = users.find(u => u.user.id === userId);
         if (found) {
           found.user.last_login_at = new Date();
         }
       },
       updatePassword: async (userId: string, newPasswordHash: string) => {
-        const found = users.find((u) => u.user.id === userId);
+        const found = users.find(u => u.user.id === userId);
         if (!found) throw new Error('User not found');
         found.user.password_hash = newPasswordHash;
         return found;
       },
       roleExists: async () => true,
       enableMfa: async (userId, encryptedSecret, backupCodes) => {
-        const found = users.find((u) => u.user.id === userId);
+        const found = users.find(u => u.user.id === userId);
         if (found) {
           found.user.mfa_enabled = true;
           found.user.mfa_secret = encryptedSecret;
@@ -85,8 +94,8 @@ describe('MfaService Unit Tests', () => {
           found.user.mfa_enrolled_at = new Date();
         }
       },
-      disableMfa: async (userId) => {
-        const found = users.find((u) => u.user.id === userId);
+      disableMfa: async userId => {
+        const found = users.find(u => u.user.id === userId);
         if (found) {
           found.user.mfa_enabled = false;
           found.user.mfa_secret = null;
@@ -95,7 +104,7 @@ describe('MfaService Unit Tests', () => {
         }
       },
       updateBackupCodes: async (userId, backupCodes) => {
-        const found = users.find((u) => u.user.id === userId);
+        const found = users.find(u => u.user.id === userId);
         if (found) {
           found.user.mfa_backup_codes = backupCodes;
         }
@@ -114,7 +123,10 @@ describe('MfaService Unit Tests', () => {
 
     // Format XXXX-XXXX
     for (const code of codes) {
-      assert.match(code, /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/);
+      assert.match(
+        code,
+        /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/,
+      );
     }
 
     // Hachage normalisé SHA-256
@@ -185,7 +197,7 @@ describe('MfaService Unit Tests', () => {
         assert.ok(err instanceof ForbiddenError);
         assert.ok(err.message.includes('GESTIONNAIRE et ADMINISTRATEUR'));
         return true;
-      }
+      },
     );
   });
 
@@ -257,7 +269,7 @@ describe('MfaService Unit Tests', () => {
         assert.ok(err instanceof BadRequestError);
         assert.ok(err.message.includes('invalide'));
         return true;
-      }
+      },
     );
   });
 
@@ -377,7 +389,7 @@ describe('MfaService Unit Tests', () => {
         assert.ok(err instanceof UnauthorizedError);
         assert.ok(err.message.includes('incorrect'));
         return true;
-      }
+      },
     );
 
     // Succès mot de passe correct
@@ -437,14 +449,14 @@ describe('MfaService Unit Tests', () => {
       updated_at: new Date(),
     };
 
-    const mockRepo = createMockRepo([
-      { user: gestUser },
-      { user: otherAdminUser },
-    ]);
+    const mockRepo = createMockRepo([{ user: gestUser }, { user: otherAdminUser }]);
     const service = new MfaService(mockRepo);
 
     // 1. Succès : ADMINISTRATEUR réinitialise un GESTIONNAIRE
-    const resetResult = await service.adminResetMfa('99999999-9999-4999-8999-999999999999', adminUser);
+    const resetResult = await service.adminResetMfa(
+      '99999999-9999-4999-8999-999999999999',
+      adminUser,
+    );
     assert.strictEqual(resetResult.success, true);
     assert.strictEqual(resetResult.targetUserId, '99999999-9999-4999-8999-999999999999');
 
@@ -460,7 +472,7 @@ describe('MfaService Unit Tests', () => {
         assert.ok(err instanceof ForbiddenError);
         assert.ok(err.message.includes('désactiver son propre MFA'));
         return true;
-      }
+      },
     );
 
     // 3. Interdiction de réinitialiser un autre ADMINISTRATEUR
@@ -472,7 +484,7 @@ describe('MfaService Unit Tests', () => {
         assert.ok(err instanceof ForbiddenError);
         assert.ok(err.message.includes('ne s’applique qu’aux comptes GESTIONNAIRE'));
         return true;
-      }
+      },
     );
 
     // 4. Interdiction si l'appelant n'est pas ADMINISTRATEUR (ex: GESTIONNAIRE)
@@ -490,7 +502,7 @@ describe('MfaService Unit Tests', () => {
         assert.ok(err instanceof ForbiddenError);
         assert.ok(err.message.includes('strictement réservée au rôle ADMINISTRATEUR'));
         return true;
-      }
+      },
     );
   });
 });

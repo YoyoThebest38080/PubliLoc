@@ -30,17 +30,14 @@ import {
   Repeat,
 } from 'lucide-react';
 
-const RoomLocationMap = dynamic(
-  () => import('@/src/frontend/components/rooms/RoomLocationMap'),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-64 sm:h-72 w-full rounded-2xl bg-slate-100 border border-slate-200 animate-pulse flex items-center justify-center text-xs text-slate-400">
-        Chargement de la carte OpenStreetMap...
-      </div>
-    ),
-  }
-);
+const RoomLocationMap = dynamic(() => import('@/src/frontend/components/rooms/RoomLocationMap'), {
+  ssr: false,
+  loading: () => (
+    <div className="h-64 sm:h-72 w-full rounded-2xl bg-slate-100 border border-slate-200 animate-pulse flex items-center justify-center text-xs text-slate-400">
+      Chargement de la carte OpenStreetMap...
+    </div>
+  ),
+});
 
 interface EquipmentData {
   id: string;
@@ -103,7 +100,7 @@ interface RoomData {
 }
 
 function inferNatureEvenement(
-  eventName: string
+  eventName: string,
 ): 'MARIAGE' | 'ANNIVERSAIRE' | 'SPECTACLE' | 'REUNION' | 'CONGRES' | 'FESTIVITE' | 'AUTRE' {
   const lower = eventName.toLowerCase();
   if (lower.includes('mariage') || lower.includes('noce')) return 'MARIAGE';
@@ -191,12 +188,14 @@ export default function RoomDetailPage() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [activePhotoUri, setActivePhotoUri] = useState<string | null>(null);
-  const [roomPhotos, setRoomPhotos] = useState<Array<{
-    id: string;
-    uri: string;
-    legende: string;
-    isPrincipale: boolean;
-  }>>([]);
+  const [roomPhotos, setRoomPhotos] = useState<
+    Array<{
+      id: string;
+      uri: string;
+      legende: string;
+      isPrincipale: boolean;
+    }>
+  >([]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [applicantType, setApplicantType] = useState('Particulier résident');
@@ -223,12 +222,16 @@ export default function RoomDetailPage() {
 
   // Configuration de récurrence (Série)
   const [isRecurring, setIsRecurring] = useState(false);
-  const [recurrenceFreq, setRecurrenceFreq] = useState<'HEBDOMADAIRE' | 'MENSUELLE'>('HEBDOMADAIRE');
+  const [recurrenceFreq, setRecurrenceFreq] = useState<'HEBDOMADAIRE' | 'MENSUELLE'>(
+    'HEBDOMADAIRE',
+  );
   const [recurrenceInterval, setRecurrenceInterval] = useState(1);
   const [recurrenceCount, setRecurrenceCount] = useState(4);
   const [recurrenceEndDate, setRecurrenceEndDate] = useState('');
   const [recurrenceEndType, setRecurrenceEndType] = useState<'count' | 'date'>('count');
-  const [recurrenceConflictMode, setRecurrenceConflictMode] = useState<'IGNORER_CONFLITS' | 'TOUT_OU_RIEN'>('IGNORER_CONFLITS');
+  const [recurrenceConflictMode, setRecurrenceConflictMode] = useState<
+    'IGNORER_CONFLITS' | 'TOUT_OU_RIEN'
+  >('IGNORER_CONFLITS');
 
   const [roomEquipments, setRoomEquipments] = useState<EquipmentData[]>([]);
   const [isEquipmentsLoading, setIsEquipmentsLoading] = useState<boolean>(true);
@@ -286,7 +289,12 @@ export default function RoomDetailPage() {
     const end = endDate || startDate;
 
     if (end < startDate) {
-      return { hasConflict: true, conflictingDates: [startDate], totalDays: 0, isInvalidRange: true };
+      return {
+        hasConflict: true,
+        conflictingDates: [startDate],
+        totalDays: 0,
+        isInvalidRange: true,
+      };
     }
 
     const unavailSet = new Set(unavailableDates);
@@ -343,7 +351,10 @@ export default function RoomDetailPage() {
 
     const durationMs = Math.max(0, baseEnd.getTime() - baseStart.getTime());
     const maxCount = recurrenceEndType === 'count' ? Math.min(recurrenceCount || 4, 52) : 52;
-    const limitDate = recurrenceEndType === 'date' && recurrenceEndDate ? new Date(`${recurrenceEndDate}T23:59:59`) : null;
+    const limitDate =
+      recurrenceEndType === 'date' && recurrenceEndDate
+        ? new Date(`${recurrenceEndDate}T23:59:59`)
+        : null;
 
     let curr = new Date(baseStart);
     let count = 0;
@@ -401,13 +412,13 @@ export default function RoomDetailPage() {
     try {
       const [resDayRes, resHourRes, extDayRes] = await Promise.all([
         apiClient.get<any[]>(
-          `/api/tariffs/rooms/${targetRoomId}?userProfileType=PARTICULIER_RESIDENT&uniteTarification=JOURNEE&date=${today}`
+          `/api/tariffs/rooms/${targetRoomId}?userProfileType=PARTICULIER_RESIDENT&uniteTarification=JOURNEE&date=${today}`,
         ),
         apiClient.get<any[]>(
-          `/api/tariffs/rooms/${targetRoomId}?userProfileType=PARTICULIER_RESIDENT&uniteTarification=HEURE&date=${today}`
+          `/api/tariffs/rooms/${targetRoomId}?userProfileType=PARTICULIER_RESIDENT&uniteTarification=HEURE&date=${today}`,
         ),
         apiClient.get<any[]>(
-          `/api/tariffs/rooms/${targetRoomId}?userProfileType=PARTICULIER_EXTERIEUR&uniteTarification=JOURNEE&date=${today}`
+          `/api/tariffs/rooms/${targetRoomId}?userProfileType=PARTICULIER_EXTERIEUR&uniteTarification=JOURNEE&date=${today}`,
         ),
       ]);
 
@@ -475,19 +486,24 @@ export default function RoomDetailPage() {
 
   const loadPhotosForRoom = async (targetRoomId: string) => {
     try {
-      const res = await apiClient.get<Array<{
-        id: string;
-        storage_uri?: string;
-        storageUri?: string;
-        legende?: string | null;
-        is_principale?: boolean;
-        isPrincipale?: boolean;
-      }>>(`/api/rooms/${targetRoomId}/photos`);
+      const res = await apiClient.get<
+        Array<{
+          id: string;
+          storage_uri?: string;
+          storageUri?: string;
+          legende?: string | null;
+          is_principale?: boolean;
+          isPrincipale?: boolean;
+        }>
+      >(`/api/rooms/${targetRoomId}/photos`);
 
       if (res.success && Array.isArray(res.data) && res.data.length > 0) {
         const mapped = res.data.map((p, idx) => ({
           id: p.id || `photo-${idx}`,
-          uri: p.storage_uri || p.storageUri || 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80',
+          uri:
+            p.storage_uri ||
+            p.storageUri ||
+            'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80',
           legende: p.legende || '',
           isPrincipale: Boolean(p.is_principale ?? p.isPrincipale),
         }));
@@ -503,7 +519,10 @@ export default function RoomDetailPage() {
     setIsLoading(true);
     setError(null);
 
-    const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(codeOrId);
+    const isUuid =
+      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+        codeOrId,
+      );
 
     const resolveAndFetch = async () => {
       try {
@@ -550,7 +569,10 @@ export default function RoomDetailPage() {
     let isMounted = true;
     if (!codeOrId) return;
 
-    const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(codeOrId);
+    const isUuid =
+      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+        codeOrId,
+      );
 
     const fetchInitial = async () => {
       try {
@@ -594,7 +616,9 @@ export default function RoomDetailPage() {
                 .filter(eq => eq.defaultRoomId === targetId && eq.actif);
               setRoomEquipments(matching);
             } else {
-              setEquipmentsError(eqRes.error?.message || 'Impossible de charger le matériel rattaché');
+              setEquipmentsError(
+                eqRes.error?.message || 'Impossible de charger le matériel rattaché',
+              );
             }
           } catch {
             if (isMounted) setEquipmentsError('Erreur de communication avec le serveur');
@@ -660,7 +684,8 @@ export default function RoomDetailPage() {
     if (endDateTime.getTime() <= startDateTime.getTime()) {
       setSubmitError({
         title: 'Créneau non valide',
-        message: 'La date et heure de fin doivent être strictement postérieures à la date et heure de début.',
+        message:
+          'La date et heure de fin doivent être strictement postérieures à la date et heure de début.',
       });
       return;
     }
@@ -678,10 +703,7 @@ export default function RoomDetailPage() {
         title: 'Alerte : Réservation bloquée',
         message: `La période demandée contient ${periodValidation.conflictingDates.length} journée(s) non disponible(s) (${datesFormatted}). La réservation est strictement bloquée.`,
       });
-      toast.error(
-        'Réservation bloquée',
-        'La période choisie contient des journées indisponibles.'
-      );
+      toast.error('Réservation bloquée', 'La période choisie contient des journées indisponibles.');
       return;
     }
 
@@ -706,9 +728,7 @@ export default function RoomDetailPage() {
             recurrence: {
               frequence: recurrenceFreq,
               intervalle: recurrenceInterval || 1,
-              ...(recurrenceEndType === 'count'
-                ? { nombreOccurrences: recurrenceCount || 4 }
-                : {}),
+              ...(recurrenceEndType === 'count' ? { nombreOccurrences: recurrenceCount || 4 } : {}),
               ...(recurrenceEndType === 'date' && recurrenceEndDate
                 ? { dateFinSerie: new Date(`${recurrenceEndDate}T23:59:59`).toISOString() }
                 : {}),
@@ -736,10 +756,16 @@ export default function RoomDetailPage() {
       if (res.status === 201 && json.success && json.data) {
         const isSeries = Boolean(json.data.isSeries || json.data.serie);
         const reference = isSeries
-          ? (json.data.serie?.reference || json.data.reference)
-          : (json.data.reference || `RES-${new Date().getFullYear()}-000000`);
-        const occurrencesCount = json.data.occurrencesCreees ? json.data.occurrencesCreees.length : (isSeries ? (json.data.serie?.occurrences_creees ?? 1) : 1);
-        const conflictsCount = json.data.occurrencesEnConflit ? json.data.occurrencesEnConflit.length : 0;
+          ? json.data.serie?.reference || json.data.reference
+          : json.data.reference || `RES-${new Date().getFullYear()}-000000`;
+        const occurrencesCount = json.data.occurrencesCreees
+          ? json.data.occurrencesCreees.length
+          : isSeries
+            ? (json.data.serie?.occurrences_creees ?? 1)
+            : 1;
+        const conflictsCount = json.data.occurrencesEnConflit
+          ? json.data.occurrencesEnConflit.length
+          : 0;
 
         setCreatedReservation({
           id: json.data.id || json.data.serie?.id,
@@ -752,7 +778,7 @@ export default function RoomDetailPage() {
           isSeries ? 'Série enregistrée avec succès' : 'Demande enregistrée avec succès',
           isSeries
             ? `Votre série a été créée sous la référence ${reference} (${occurrencesCount} occurrence(s)).`
-            : `Votre dossier d'option a été transmis sous la référence ${reference}.`
+            : `Votre dossier d'option a été transmis sous la référence ${reference}.`,
         );
       } else if (res.status === 409) {
         const errorMsg = json.error?.message || 'Un conflit de créneau empêche la réservation.';
@@ -769,7 +795,8 @@ export default function RoomDetailPage() {
 
         const errorMsg = isProfileIncomplete
           ? "Votre profil utilisateur est incomplet. Veuillez compléter l'ensemble de vos coordonnées (nom, prénom, téléphone, adresse) sur votre espace Mon Compte avant de pouvoir effectuer une réservation."
-          : (json.error?.message || 'Certaines informations de votre demande sont incomplètes ou non conformes.');
+          : json.error?.message ||
+            'Certaines informations de votre demande sont incomplètes ou non conformes.';
 
         setSubmitError({
           title: isProfileIncomplete ? 'Profil usager incomplet' : 'Demande non valide',
@@ -779,10 +806,7 @@ export default function RoomDetailPage() {
             : undefined,
         });
 
-        toast.error(
-          isProfileIncomplete ? 'Profil incomplet' : 'Demande non valide',
-          errorMsg
-        );
+        toast.error(isProfileIncomplete ? 'Profil incomplet' : 'Demande non valide', errorMsg);
       } else if (res.status === 401) {
         const errorMsg =
           'Vous devez être connecté à votre compte usager pour effectuer une demande de réservation.';
@@ -869,7 +893,8 @@ export default function RoomDetailPage() {
           <div className="space-y-2">
             <h1 className="text-xl font-bold text-slate-900">Salle municipale indisponible</h1>
             <p className="text-sm text-slate-600">
-              {error || 'La salle demandée est introuvable ou n’est pas ouverte à la réservation publique.'}
+              {error ||
+                'La salle demandée est introuvable ou n’est pas ouverte à la réservation publique.'}
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -888,23 +913,29 @@ export default function RoomDetailPage() {
   }
 
   // Build photos list from real API (/api/rooms/[id]/photos), room.photos, or default placeholder
-  const apiPhotos = roomPhotos.length > 0
-    ? roomPhotos
-    : (room.photos && room.photos.length > 0)
-      ? room.photos.map((p, idx) => ({
-          id: p.id || `photo-${idx}`,
-          uri: p.storage_uri || 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80',
-          legende: p.legende || room.nom,
-          isPrincipale: Boolean(p.is_principale),
-        }))
-      : [{
-          id: 'default-photo',
-          uri: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80',
-          legende: room.nom,
-          isPrincipale: true,
-        }];
+  const apiPhotos =
+    roomPhotos.length > 0
+      ? roomPhotos
+      : room.photos && room.photos.length > 0
+        ? room.photos.map((p, idx) => ({
+            id: p.id || `photo-${idx}`,
+            uri:
+              p.storage_uri ||
+              'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80',
+            legende: p.legende || room.nom,
+            isPrincipale: Boolean(p.is_principale),
+          }))
+        : [
+            {
+              id: 'default-photo',
+              uri: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80',
+              legende: room.nom,
+              isPrincipale: true,
+            },
+          ];
 
-  const mainPhoto = activePhotoUri || apiPhotos.find(p => p.isPrincipale)?.uri || apiPhotos[0]?.uri || '';
+  const mainPhoto =
+    activePhotoUri || apiPhotos.find(p => p.isPrincipale)?.uri || apiPhotos[0]?.uri || '';
   const secondaryPhotos = apiPhotos.filter(p => p.uri !== mainPhoto);
 
   return (
@@ -942,7 +973,9 @@ export default function RoomDetailPage() {
 
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
-              <span>{room.adresse}, {room.codePostal} {room.ville}</span>
+              <span>
+                {room.adresse}, {room.codePostal} {room.ville}
+              </span>
             </div>
           </div>
 
@@ -1021,9 +1054,7 @@ export default function RoomDetailPage() {
                 <h2 className="text-base font-bold text-slate-900 tracking-tight">
                   Équipements et mobilier rattachés
                 </h2>
-                {isEquipmentsLoading && (
-                  <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
-                )}
+                {isEquipmentsLoading && <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />}
               </div>
 
               {isEquipmentsLoading ? (
@@ -1055,7 +1086,8 @@ export default function RoomDetailPage() {
                 </ul>
               ) : (
                 <p className="text-xs text-slate-500">
-                  Mobilier standard disponible sur réservation logistique. Contactez le service fêtes et cérémonies.
+                  Mobilier standard disponible sur réservation logistique. Contactez le service
+                  fêtes et cérémonies.
                 </p>
               )}
             </div>
@@ -1118,7 +1150,9 @@ export default function RoomDetailPage() {
                 </div>
                 <div className="flex items-center justify-between pt-2">
                   <span className="text-slate-500">Accessibilité PMR</span>
-                  <span className={`font-semibold inline-flex items-center gap-1 ${room.accesPmr ? 'text-emerald-700' : 'text-slate-500'}`}>
+                  <span
+                    className={`font-semibold inline-flex items-center gap-1 ${room.accesPmr ? 'text-emerald-700' : 'text-slate-500'}`}
+                  >
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>{room.accesPmr ? 'Conforme' : 'Non accessible'}</span>
                   </span>
@@ -1183,7 +1217,9 @@ export default function RoomDetailPage() {
                       <div className="flex items-baseline justify-between mt-1">
                         {tariffs.residentDayPrice !== null ? (
                           <>
-                            <span className="text-xl font-black text-slate-900">{tariffs.residentDayPrice} €</span>
+                            <span className="text-xl font-black text-slate-900">
+                              {tariffs.residentDayPrice} €
+                            </span>
                             <span className="text-slate-500 text-xxs">par journée (8h-23h)</span>
                           </>
                         ) : (
@@ -1206,7 +1242,9 @@ export default function RoomDetailPage() {
                       <div className="flex items-baseline justify-between mt-1">
                         {tariffs.extDayPrice !== null ? (
                           <>
-                            <span className="text-xl font-bold text-slate-800">{tariffs.extDayPrice} €</span>
+                            <span className="text-xl font-bold text-slate-800">
+                              {tariffs.extDayPrice} €
+                            </span>
                             <span className="text-slate-500 text-xxs">par journée</span>
                           </>
                         ) : (
@@ -1221,7 +1259,9 @@ export default function RoomDetailPage() {
                       <span>Caution demandée :</span>
                       {tariffs.cautionPrice !== null ? (
                         <strong className="text-slate-900 font-bold">
-                          {tariffs.cautionPrice > 0 ? `${tariffs.cautionPrice} € (chèque)` : 'Aucune caution requise'}
+                          {tariffs.cautionPrice > 0
+                            ? `${tariffs.cautionPrice} € (chèque)`
+                            : 'Aucune caution requise'}
                         </strong>
                       ) : (
                         <span className="text-slate-500 italic">Non renseignée</span>
@@ -1270,17 +1310,27 @@ export default function RoomDetailPage() {
               <p className="text-xs text-slate-600 max-w-md mx-auto">
                 {createdReservation.isSeries ? (
                   <>
-                    Votre série récurrente pour la salle <strong className="text-slate-800">{room.nom}</strong> a bien été initialisée avec{' '}
-                    <strong className="text-emerald-700">{createdReservation.occurrencesCount} séance(s)</strong> créée(s).
-                    {Boolean(createdReservation.conflictsCount && createdReservation.conflictsCount > 0) && (
+                    Votre série récurrente pour la salle{' '}
+                    <strong className="text-slate-800">{room.nom}</strong> a bien été initialisée
+                    avec{' '}
+                    <strong className="text-emerald-700">
+                      {createdReservation.occurrencesCount} séance(s)
+                    </strong>{' '}
+                    créée(s).
+                    {Boolean(
+                      createdReservation.conflictsCount && createdReservation.conflictsCount > 0,
+                    ) && (
                       <span className="block text-amber-700 font-medium mt-1">
-                        {createdReservation.conflictsCount} date(s) en conflit ont été ignorées selon vos préférences.
+                        {createdReservation.conflictsCount} date(s) en conflit ont été ignorées
+                        selon vos préférences.
                       </span>
                     )}
                   </>
                 ) : (
                   <>
-                    Votre demande de réservation pour la salle <strong className="text-slate-800">{room.nom}</strong> a bien été enregistrée et est transmise à l&apos;instruction.
+                    Votre demande de réservation pour la salle{' '}
+                    <strong className="text-slate-800">{room.nom}</strong> a bien été enregistrée et
+                    est transmise à l&apos;instruction.
                   </>
                 )}
               </p>
@@ -1301,7 +1351,8 @@ export default function RoomDetailPage() {
             <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 text-left flex items-start gap-2.5 max-w-md mx-auto">
               <Info className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
               <p>
-                Vous recevrez une notification lorsque votre dossier sera instruit par les services municipaux. Vous pouvez suivre son avancement depuis votre espace usager.
+                Vous recevrez une notification lorsque votre dossier sera instruit par les services
+                municipaux. Vous pouvez suivre son avancement depuis votre espace usager.
               </p>
             </div>
 
@@ -1319,9 +1370,7 @@ export default function RoomDetailPage() {
                 Fermer
               </Button>
               <Link href="/mes-reservations">
-                <Button size="sm">
-                  Consulter mes réservations
-                </Button>
+                <Button size="sm">Consulter mes réservations</Button>
               </Link>
             </div>
           </div>
@@ -1354,7 +1403,10 @@ export default function RoomDetailPage() {
                 value={applicantType}
                 onChange={e => setApplicantType(e.target.value)}
                 options={[
-                  { value: 'Particulier résident', label: `Particulier résidant à ${shortCommuneName}` },
+                  {
+                    value: 'Particulier résident',
+                    label: `Particulier résidant à ${shortCommuneName}`,
+                  },
                   { value: 'Association loi 1901', label: 'Association communale loi 1901' },
                   { value: 'Entreprise', label: 'Entreprise / Professionnel' },
                   { value: 'Particulier extérieur', label: 'Particulier extérieur' },
@@ -1380,7 +1432,10 @@ export default function RoomDetailPage() {
                 <div className="space-y-1.5">
                   <p className="text-xs text-rose-950 font-medium">
                     La période sélectionnée (du {startDate} au {endDate || startDate}) contient{' '}
-                    <strong>{periodValidation.conflictingDates.length} journée(s) non disponible(s)</strong> :
+                    <strong>
+                      {periodValidation.conflictingDates.length} journée(s) non disponible(s)
+                    </strong>{' '}
+                    :
                   </p>
                   <div className="flex flex-wrap gap-1.5 py-0.5">
                     {periodValidation.conflictingDates.map(d => (
@@ -1393,7 +1448,10 @@ export default function RoomDetailPage() {
                     ))}
                   </div>
                   <p className="text-xxs text-rose-800">
-                    Cette salle municipale n&apos;est pas disponible sur l&apos;ensemble de ces dates. La transmission de votre demande est <strong>strictement bloquée</strong>. Veuillez sélectionner une période entièrement libre dans le calendrier ci-dessous.
+                    Cette salle municipale n&apos;est pas disponible sur l&apos;ensemble de ces
+                    dates. La transmission de votre demande est <strong>strictement bloquée</strong>
+                    . Veuillez sélectionner une période entièrement libre dans le calendrier
+                    ci-dessous.
                   </p>
                 </div>
               </Alert>
@@ -1401,7 +1459,10 @@ export default function RoomDetailPage() {
 
             {/* Calendrier interactif de consultation des disponibilités et de sélection des dates */}
             <div className="space-y-1.5" role="group" aria-labelledby="label-calendrier-dispo">
-              <span id="label-calendrier-dispo" className="block text-xs font-semibold text-slate-900">
+              <span
+                id="label-calendrier-dispo"
+                className="block text-xs font-semibold text-slate-900"
+              >
                 Disponibilités &amp; sélection des dates (début et fin)
               </span>
               {availabilityError && (
@@ -1453,8 +1514,8 @@ export default function RoomDetailPage() {
                   periodValidation.conflictingDates.includes(endDate)
                     ? 'Date de fin indisponible'
                     : periodValidation.isInvalidRange
-                    ? 'Doit être postérieure ou égale à la date de début'
-                    : undefined
+                      ? 'Doit être postérieure ou égale à la date de début'
+                      : undefined
                 }
               />
             </div>
@@ -1524,14 +1585,17 @@ export default function RoomDetailPage() {
 
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Intervalle (toutes les N {recurrenceFreq === 'HEBDOMADAIRE' ? 'semaines' : 'mois'})
+                        Intervalle (toutes les N{' '}
+                        {recurrenceFreq === 'HEBDOMADAIRE' ? 'semaines' : 'mois'})
                       </label>
                       <input
                         type="number"
                         min={1}
                         max={52}
                         value={recurrenceInterval}
-                        onChange={e => setRecurrenceInterval(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                        onChange={e =>
+                          setRecurrenceInterval(Math.max(1, parseInt(e.target.value, 10) || 1))
+                        }
                         className="w-full h-10 px-3 text-xs bg-white border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[var(--theme-primary)]"
                       />
                     </div>
@@ -1542,11 +1606,13 @@ export default function RoomDetailPage() {
                       Limite de la série
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-xs transition-colors ${
-                        recurrenceEndType === 'count'
-                          ? 'border-[var(--theme-primary)] bg-[var(--theme-primary)]/5 font-semibold text-slate-900'
-                          : 'border-slate-200 bg-white text-slate-600'
-                      }`}>
+                      <label
+                        className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-xs transition-colors ${
+                          recurrenceEndType === 'count'
+                            ? 'border-[var(--theme-primary)] bg-[var(--theme-primary)]/5 font-semibold text-slate-900'
+                            : 'border-slate-200 bg-white text-slate-600'
+                        }`}
+                      >
                         <input
                           type="radio"
                           name="recurrenceEndType"
@@ -1561,16 +1627,22 @@ export default function RoomDetailPage() {
                           max={52}
                           value={recurrenceCount}
                           disabled={recurrenceEndType !== 'count'}
-                          onChange={e => setRecurrenceCount(Math.max(2, Math.min(52, parseInt(e.target.value, 10) || 2)))}
+                          onChange={e =>
+                            setRecurrenceCount(
+                              Math.max(2, Math.min(52, parseInt(e.target.value, 10) || 2)),
+                            )
+                          }
                           className="w-16 h-7 px-2 text-xs bg-white border border-slate-300 rounded-md ml-auto"
                         />
                       </label>
 
-                      <label className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-xs transition-colors ${
-                        recurrenceEndType === 'date'
-                          ? 'border-[var(--theme-primary)] bg-[var(--theme-primary)]/5 font-semibold text-slate-900'
-                          : 'border-slate-200 bg-white text-slate-600'
-                      }`}>
+                      <label
+                        className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-xs transition-colors ${
+                          recurrenceEndType === 'date'
+                            ? 'border-[var(--theme-primary)] bg-[var(--theme-primary)]/5 font-semibold text-slate-900'
+                            : 'border-slate-200 bg-white text-slate-600'
+                        }`}
+                      >
                         <input
                           type="radio"
                           name="recurrenceEndType"
@@ -1595,11 +1667,13 @@ export default function RoomDetailPage() {
                       Gestion des conflits de créneau
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <label className={`p-2.5 rounded-xl border cursor-pointer flex items-start gap-2 ${
-                        recurrenceConflictMode === 'IGNORER_CONFLITS'
-                          ? 'border-[var(--theme-primary)] bg-[var(--theme-primary)]/5 text-slate-900 font-medium'
-                          : 'border-slate-200 bg-white text-slate-600'
-                      }`}>
+                      <label
+                        className={`p-2.5 rounded-xl border cursor-pointer flex items-start gap-2 ${
+                          recurrenceConflictMode === 'IGNORER_CONFLITS'
+                            ? 'border-[var(--theme-primary)] bg-[var(--theme-primary)]/5 text-slate-900 font-medium'
+                            : 'border-slate-200 bg-white text-slate-600'
+                        }`}
+                      >
                         <input
                           type="radio"
                           name="conflictMode"
@@ -1615,11 +1689,13 @@ export default function RoomDetailPage() {
                         </div>
                       </label>
 
-                      <label className={`p-2.5 rounded-xl border cursor-pointer flex items-start gap-2 ${
-                        recurrenceConflictMode === 'TOUT_OU_RIEN'
-                          ? 'border-[var(--theme-primary)] bg-[var(--theme-primary)]/5 text-slate-900 font-medium'
-                          : 'border-slate-200 bg-white text-slate-600'
-                      }`}>
+                      <label
+                        className={`p-2.5 rounded-xl border cursor-pointer flex items-start gap-2 ${
+                          recurrenceConflictMode === 'TOUT_OU_RIEN'
+                            ? 'border-[var(--theme-primary)] bg-[var(--theme-primary)]/5 text-slate-900 font-medium'
+                            : 'border-slate-200 bg-white text-slate-600'
+                        }`}
+                      >
                         <input
                           type="radio"
                           name="conflictMode"
@@ -1662,11 +1738,13 @@ export default function RoomDetailPage() {
                             <span className="font-semibold">
                               Séance {occ.index} &bull; {occ.displayDate} ({startTime} - {endTime})
                             </span>
-                            <span className={`px-1.5 py-0.5 rounded font-bold uppercase tracking-wider ${
-                              occ.hasConflict
-                                ? 'bg-rose-200 text-rose-900'
-                                : 'bg-emerald-200 text-emerald-900'
-                            }`}>
+                            <span
+                              className={`px-1.5 py-0.5 rounded font-bold uppercase tracking-wider ${
+                                occ.hasConflict
+                                  ? 'bg-rose-200 text-rose-900'
+                                  : 'bg-emerald-200 text-emerald-900'
+                              }`}
+                            >
                               {occ.hasConflict ? 'Indisponible' : 'Disponible'}
                             </span>
                           </div>
@@ -1681,7 +1759,8 @@ export default function RoomDetailPage() {
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
               <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
               <p>
-                Cette démarche constitue une option. Elle sera formellement validée après vérification du justificatif de domicile et réception de la convention signée.
+                Cette démarche constitue une option. Elle sera formellement validée après
+                vérification du justificatif de domicile et réception de la convention signée.
               </p>
             </div>
 
@@ -1705,22 +1784,30 @@ export default function RoomDetailPage() {
                 disabled={
                   isSubmitting ||
                   (!isRecurring && (isPeriodBlocked || !startDate)) ||
-                  (isRecurring && (!startDate || previewOccurrences.length === 0 || (recurrenceConflictMode === 'TOUT_OU_RIEN' && previewOccurrences.some(o => o.hasConflict))))
+                  (isRecurring &&
+                    (!startDate ||
+                      previewOccurrences.length === 0 ||
+                      (recurrenceConflictMode === 'TOUT_OU_RIEN' &&
+                        previewOccurrences.some(o => o.hasConflict))))
                 }
                 className={
                   (!isRecurring && isPeriodBlocked) ||
-                  (isRecurring && recurrenceConflictMode === 'TOUT_OU_RIEN' && previewOccurrences.some(o => o.hasConflict))
+                  (isRecurring &&
+                    recurrenceConflictMode === 'TOUT_OU_RIEN' &&
+                    previewOccurrences.some(o => o.hasConflict))
                     ? 'bg-rose-100 text-rose-700 hover:bg-rose-100 border border-rose-300 cursor-not-allowed opacity-80'
                     : undefined
                 }
               >
-                {(!isRecurring && isPeriodBlocked)
+                {!isRecurring && isPeriodBlocked
                   ? 'Réservation bloquée (créneau indisponible)'
-                  : isRecurring && recurrenceConflictMode === 'TOUT_OU_RIEN' && previewOccurrences.some(o => o.hasConflict)
-                  ? 'Série bloquée (conflit en mode tout-ou-rien)'
-                  : isRecurring
-                  ? `Transmettre la série (${previewOccurrences.length} séance(s))`
-                  : 'Transmettre ma demande'}
+                  : isRecurring &&
+                      recurrenceConflictMode === 'TOUT_OU_RIEN' &&
+                      previewOccurrences.some(o => o.hasConflict)
+                    ? 'Série bloquée (conflit en mode tout-ou-rien)'
+                    : isRecurring
+                      ? `Transmettre la série (${previewOccurrences.length} séance(s))`
+                      : 'Transmettre ma demande'}
               </Button>
             </div>
           </form>

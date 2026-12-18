@@ -4,7 +4,13 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PublicLayout } from '@/src/ui/layout/PublicLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/src/ui/components/Card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/src/ui/components/Card';
 import { Button } from '@/src/ui/components/Button';
 import { Input } from '@/src/ui/components/Input';
 import { RadioGroup } from '@/src/ui/components/RadioGroup';
@@ -48,7 +54,7 @@ export default function RegisterPage() {
       setIsLoading(false);
       toast.success(
         'Compte créé avec succès !',
-        `Votre compte demandeur a été activé. Vous bénéficiez des tarifs résidents (${commune.nomCommune}).`
+        `Votre compte demandeur a été activé. Vous bénéficiez des tarifs résidents (${commune.nomCommune}).`,
       );
       router.push('/mon-compte');
     }, 800);
@@ -70,7 +76,8 @@ export default function RegisterPage() {
             Créer un compte demandeur PubliLoc
           </h1>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            La création de compte vous permet de réserver les salles communales au tarif résident ou associatif.
+            La création de compte vous permet de réserver les salles communales au tarif résident ou
+            associatif.
           </p>
         </div>
 
@@ -168,7 +175,10 @@ export default function RegisterPage() {
 
               {/* Proof upload block */}
               <div className="space-y-2">
-                <span id="label-justificatif" className="block text-xs font-semibold text-slate-700">
+                <span
+                  id="label-justificatif"
+                  className="block text-xs font-semibold text-slate-700"
+                >
                   Justificatif de domicile ou d&apos;attachement local (moins de 3 mois)
                 </span>
                 <div
@@ -211,7 +221,12 @@ export default function RegisterPage() {
                   label={
                     <span>
                       J&apos;ai pris connaissance et j&apos;accepte le{' '}
-                      <Link href="/reglement-interieur" target="_blank" rel="noopener noreferrer" className="text-[var(--theme-primary)] underline font-semibold">
+                      <Link
+                        href="/reglement-interieur"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[var(--theme-primary)] underline font-semibold"
+                      >
                         règlement général d&apos;utilisation des salles communales
                       </Link>{' '}
                       ({commune.nomCommune}).

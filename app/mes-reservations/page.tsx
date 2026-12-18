@@ -10,10 +10,7 @@ import { Modal } from '@/src/ui/components/Modal';
 import { useToast } from '@/src/ui/components/Toast';
 import { SignatureCanvas, SignatureCanvasRef } from '@/src/ui/components/SignatureCanvas';
 import { apiClient } from '@/src/frontend/services/api-client';
-import {
-  formatEventNature,
-  formatCentimesToEuros,
-} from '@/src/frontend/utils/format';
+import { formatEventNature, formatCentimesToEuros } from '@/src/frontend/utils/format';
 import {
   isReservationEligibleForIcal,
   generateReservationIcal,
@@ -78,7 +75,10 @@ function InvoiceStatusBadge({ statut }: { statut: string }) {
 }
 
 const ETAT_GENERAL_CONFIG: Record<string, { label: string; badgeClass: string }> = {
-  EXCELLENT: { label: 'Excellent état', badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  EXCELLENT: {
+    label: 'Excellent état',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  },
   BON: { label: 'Bon état', badgeClass: 'bg-green-50 text-green-800 border-green-200' },
   SATISFAISANT: { label: 'Satisfaisant', badgeClass: 'bg-blue-50 text-blue-800 border-blue-200' },
   DEGRADE: { label: 'Dégradé', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
@@ -196,8 +196,14 @@ function normalizeReservation(r: any): NormalizedReservation {
     roomAdresse: slot.room_adresse ?? slot.roomAdresse ?? undefined,
     roomCodePostal: slot.room_code_postal ?? slot.roomCodePostal ?? undefined,
     roomVille: slot.room_ville ?? slot.roomVille ?? undefined,
-    dateDebut: typeof slot.date_debut === 'string' ? slot.date_debut : (slot.date_debut?.toISOString?.() ?? slot.dateDebut),
-    dateFin: typeof slot.date_fin === 'string' ? slot.date_fin : (slot.date_fin?.toISOString?.() ?? slot.dateFin),
+    dateDebut:
+      typeof slot.date_debut === 'string'
+        ? slot.date_debut
+        : (slot.date_debut?.toISOString?.() ?? slot.dateDebut),
+    dateFin:
+      typeof slot.date_fin === 'string'
+        ? slot.date_fin
+        : (slot.date_fin?.toISOString?.() ?? slot.dateFin),
     tariffId: slot.tariff_id ?? slot.tariffId ?? null,
     prixTtcCentimes: Number(slot.prix_ttc_centimes ?? slot.prixTtcCentimes ?? 0),
     cautionCentimes: Number(slot.caution_centimes ?? slot.cautionCentimes ?? 0),
@@ -210,10 +216,16 @@ function normalizeReservation(r: any): NormalizedReservation {
     equipmentId: eq.equipment_id ?? eq.equipmentId,
     equipmentNom: eq.equipment_nom ?? eq.equipmentNom ?? 'Matériel non renseigné',
     quantite: Number(eq.quantite ?? 1),
-    dateDebut: typeof eq.date_debut === 'string' ? eq.date_debut : (eq.date_debut?.toISOString?.() ?? eq.dateDebut),
-    dateFin: typeof eq.date_fin === 'string' ? eq.date_fin : (eq.date_fin?.toISOString?.() ?? eq.dateFin),
+    dateDebut:
+      typeof eq.date_debut === 'string'
+        ? eq.date_debut
+        : (eq.date_debut?.toISOString?.() ?? eq.dateDebut),
+    dateFin:
+      typeof eq.date_fin === 'string' ? eq.date_fin : (eq.date_fin?.toISOString?.() ?? eq.dateFin),
     tariffId: eq.tariff_id ?? eq.tariffId ?? null,
-    prixUnitaireTtcCentimes: Number(eq.prix_unitaire_ttc_centimes ?? eq.prixUnitaireTtcCentimes ?? 0),
+    prixUnitaireTtcCentimes: Number(
+      eq.prix_unitaire_ttc_centimes ?? eq.prixUnitaireTtcCentimes ?? 0,
+    ),
     prixTotalTtcCentimes: Number(eq.prix_total_ttc_centimes ?? eq.prixTotalTtcCentimes ?? 0),
     statutPreparation: eq.statut_preparation ?? eq.statutPreparation ?? 'A_PREPARER',
   }));
@@ -234,8 +246,14 @@ function normalizeReservation(r: any): NormalizedReservation {
     cautionTotaleCentimes: Number(r.caution_totale_centimes ?? r.cautionTotaleCentimes ?? 0),
     statutPaiement: r.statut_paiement ?? r.statutPaiement ?? 'EN_ATTENTE',
     statutCaution: r.statut_caution ?? r.statutCaution ?? 'NON_DEPOSEE',
-    dateDemande: typeof r.date_demande === 'string' ? r.date_demande : (r.date_demande?.toISOString?.() ?? r.dateDemande),
-    dateDecision: typeof r.date_decision === 'string' ? r.date_decision : (r.date_decision?.toISOString?.() ?? r.dateDecision ?? null),
+    dateDemande:
+      typeof r.date_demande === 'string'
+        ? r.date_demande
+        : (r.date_demande?.toISOString?.() ?? r.dateDemande),
+    dateDecision:
+      typeof r.date_decision === 'string'
+        ? r.date_decision
+        : (r.date_decision?.toISOString?.() ?? r.dateDecision ?? null),
     reservationRooms,
     reservationEquipments,
   };
@@ -268,7 +286,9 @@ export default function MyReservationsPage() {
   } | null>(null);
   const [isSigning, setIsSigning] = useState<boolean>(false);
   const [signingError, setSigningError] = useState<string | null>(null);
-  const [signatureMethod, setSignatureMethod] = useState<'TRACE_MANUSCRIT' | 'VALIDATION_FORMELLE'>('TRACE_MANUSCRIT');
+  const [signatureMethod, setSignatureMethod] = useState<'TRACE_MANUSCRIT' | 'VALIDATION_FORMELLE'>(
+    'TRACE_MANUSCRIT',
+  );
   const [isTraceValid, setIsTraceValid] = useState<boolean>(false);
   const signatureCanvasRef = useRef<SignatureCanvasRef | null>(null);
 
@@ -284,7 +304,10 @@ export default function MyReservationsPage() {
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        toast.error('Échec de l’initiation', data.message || 'Impossible d’initier le télépaiement PayFiP.');
+        toast.error(
+          'Échec de l’initiation',
+          data.message || 'Impossible d’initier le télépaiement PayFiP.',
+        );
         setPayingInvoiceId(null);
         return;
       }
@@ -326,7 +349,8 @@ export default function MyReservationsPage() {
           const map: Record<string, any> = {};
           for (const doc of res.data) {
             const resId = doc.metadata?.reservation_id || doc.metadata?.reservationId;
-            const resRef = doc.metadata?.reservation_reference || doc.metadata?.reservationReference;
+            const resRef =
+              doc.metadata?.reservation_reference || doc.metadata?.reservationReference;
             if (resId) map[resId] = doc;
             if (resRef) map[resRef] = doc;
             if (doc.reference && doc.reference.startsWith('CONV-')) {
@@ -348,7 +372,7 @@ export default function MyReservationsPage() {
               } catch {
                 // ignore
               }
-            })
+            }),
           );
           setSignaturesByDocument(sigMap);
         }
@@ -368,14 +392,14 @@ export default function MyReservationsPage() {
 
           // Récupération des états des lieux pour les réservations VALIDEE ou TERMINEE
           const eligibleReservations = normalized.filter(
-            r => r.statut === 'VALIDEE' || r.statut === 'TERMINEE'
+            r => r.statut === 'VALIDEE' || r.statut === 'TERMINEE',
           );
           if (eligibleReservations.length > 0) {
             Promise.all(
               eligibleReservations.map(async r => {
                 try {
                   const edlRes = await apiClient.get<CitizenEtatDesLieuxDetail[]>(
-                    `/api/etats-des-lieux?reservation_id=${r.id}`
+                    `/api/etats-des-lieux?reservation_id=${r.id}`,
                   );
                   if (edlRes.success && Array.isArray(edlRes.data)) {
                     return { id: r.id, data: edlRes.data };
@@ -384,7 +408,7 @@ export default function MyReservationsPage() {
                   // Silently ignore
                 }
                 return { id: r.id, data: [] };
-              })
+              }),
             ).then(results => {
               const edlMap: Record<string, CitizenEtatDesLieuxDetail[]> = {};
               for (const item of results) {
@@ -443,7 +467,9 @@ export default function MyReservationsPage() {
     if (signatureMethod === 'TRACE_MANUSCRIT') {
       const traceData = signatureCanvasRef.current?.toDataURL('image/png');
       if (!traceData || signatureCanvasRef.current?.isEmpty()) {
-        setSigningError('Veuillez apposer un tracé manuscrit valide avant de confirmer la signature.');
+        setSigningError(
+          'Veuillez apposer un tracé manuscrit valide avant de confirmer la signature.',
+        );
         return;
       }
       payload = {
@@ -470,14 +496,14 @@ export default function MyReservationsPage() {
         signatureMethod === 'TRACE_MANUSCRIT' ? 'Signature enregistrée' : 'Acquittement validé',
         signatureMethod === 'TRACE_MANUSCRIT'
           ? "Votre signature manuscrite de la convention d'occupation a bien été enregistrée et rattachée au document."
-          : "Votre acquittement formel de la convention d'occupation a bien été enregistré."
+          : "Votre acquittement formel de la convention d'occupation a bien été enregistré.",
       );
       setSelectedForSigning(null);
       fetchConventions();
     } else {
       setSigningError(
         response.error?.message ||
-          "Une erreur est survenue lors de l'enregistrement de votre signature."
+          "Une erreur est survenue lors de l'enregistrement de votre signature.",
       );
     }
   };
@@ -485,7 +511,7 @@ export default function MyReservationsPage() {
   const handleDownload = (res: NormalizedReservation) => {
     toast.info(
       'Téléchargement convention',
-      `Génération de la convention de mise à disposition pour la référence ${res.reference}...`
+      `Génération de la convention de mise à disposition pour la référence ${res.reference}...`,
     );
   };
 
@@ -500,10 +526,13 @@ export default function MyReservationsPage() {
       triggerIcalDownload(icsContent, fileName);
       toast.success(
         'Export calendrier réussi',
-        `Le fichier calendrier (.ics) pour la réservation ${res.reference} a été téléchargé.`
+        `Le fichier calendrier (.ics) pour la réservation ${res.reference} a été téléchargé.`,
       );
     } catch (err: any) {
-      toast.error('Erreur export calendrier', err.message || 'Impossible d\'exporter la réservation.');
+      toast.error(
+        'Erreur export calendrier',
+        err.message || "Impossible d'exporter la réservation.",
+      );
     }
   };
 
@@ -522,10 +551,13 @@ export default function MyReservationsPage() {
       triggerIcalDownload(icsContent, fileName);
       toast.success(
         'Export calendrier global réussi',
-        'L\'ensemble de vos réservations validées et terminées a été exporté au format .ics.'
+        "L'ensemble de vos réservations validées et terminées a été exporté au format .ics.",
       );
     } catch (err: any) {
-      toast.error('Erreur export calendrier', err.message || 'Impossible d\'exporter les réservations.');
+      toast.error(
+        'Erreur export calendrier',
+        err.message || "Impossible d'exporter les réservations.",
+      );
     }
   };
 
@@ -552,13 +584,13 @@ export default function MyReservationsPage() {
                 statutCreneau: 'ANNULE',
               })),
             };
-          })
+          }),
         );
         setSelectedForCancel(null);
         setMotifAnnulation('');
         toast.success(
           'Réservation annulée',
-          'Votre demande d’annulation a bien été enregistrée et le créneau communal a été libéré.'
+          'Votre demande d’annulation a bien été enregistrée et le créneau communal a été libéré.',
         );
       } else {
         const errMsg = res.error?.message || 'Erreur lors de l’annulation de la réservation.';
@@ -589,7 +621,8 @@ export default function MyReservationsPage() {
               Mes Réservations &amp; Demandes d&apos;Espaces
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Suivez l&apos;état d&apos;instruction de vos dossiers auprès du service gestionnaire ({commune.nomCommune}).
+              Suivez l&apos;état d&apos;instruction de vos dossiers auprès du service gestionnaire (
+              {commune.nomCommune}).
             </p>
           </div>
 
@@ -632,7 +665,10 @@ export default function MyReservationsPage() {
         {/* Reservations list */}
         {isLoading ? (
           <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 flex flex-col items-center justify-center space-y-3">
-            <Loader2 className="w-7 h-7 animate-spin text-[var(--theme-primary)]" aria-hidden="true" />
+            <Loader2
+              className="w-7 h-7 animate-spin text-[var(--theme-primary)]"
+              aria-hidden="true"
+            />
             <p className="text-xs text-slate-500">Chargement de vos dossiers de réservation...</p>
           </div>
         ) : (
@@ -671,14 +707,16 @@ export default function MyReservationsPage() {
                   res.statut === 'REFUSEE';
 
                 const convention =
-                  conventionsByReservation[res.id] ||
-                  conventionsByReservation[res.reference];
+                  conventionsByReservation[res.id] || conventionsByReservation[res.reference];
                 const signatures = convention ? signaturesByDocument[convention.id] || [] : [];
                 const userSig = signatures.find(
-                  s => s.role_signataire === 'USAGER' || (currentUserId && s.signed_by_user_id === currentUserId)
+                  s =>
+                    s.role_signataire === 'USAGER' ||
+                    (currentUserId && s.signed_by_user_id === currentUserId),
                 );
                 const isAcquitted = Boolean(userSig);
-                const signatureDate = userSig?.date_signature || userSig?.dateSignature || userSig?.created_at;
+                const signatureDate =
+                  userSig?.date_signature || userSig?.dateSignature || userSig?.created_at;
 
                 return (
                   <Card key={res.id} className="hover:border-slate-300 transition-colors">
@@ -728,7 +766,10 @@ export default function MyReservationsPage() {
 
                         {materialsList.length > 0 && (
                           <div className="flex items-center gap-2 pt-1 text-xxs text-slate-600">
-                            <Package className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+                            <Package
+                              className="w-3.5 h-3.5 text-slate-500 shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>Matériel affecté : {materialsList.join(', ')}</span>
                           </div>
                         )}
@@ -765,7 +806,8 @@ export default function MyReservationsPage() {
                             );
                           })()}
                           <span className="text-xxs text-slate-400 block">
-                            Caution : {formatCentimesToEuros(res.cautionTotaleCentimes)} ({res.statutCaution.toLowerCase()})
+                            Caution : {formatCentimesToEuros(res.cautionTotaleCentimes)} (
+                            {res.statutCaution.toLowerCase()})
                           </span>
                         </div>
 
@@ -842,7 +884,9 @@ export default function MyReservationsPage() {
                         <div className="flex items-start gap-3">
                           <div
                             className={`p-2 rounded-lg shrink-0 ${
-                              isAcquitted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                              isAcquitted
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : 'bg-amber-100 text-amber-700'
                             }`}
                           >
                             {isAcquitted ? (
@@ -854,12 +898,16 @@ export default function MyReservationsPage() {
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-xs font-bold text-slate-900">
-                                Convention d&apos;occupation : {convention.reference || `CONV-${res.reference}`}
+                                Convention d&apos;occupation :{' '}
+                                {convention.reference || `CONV-${res.reference}`}
                               </span>
                               {isAcquitted ? (
                                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xxs font-semibold text-emerald-800">
                                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                                  Acquittée {signatureDate ? `le ${new Date(signatureDate).toLocaleDateString('fr-FR')}` : ''}
+                                  Acquittée{' '}
+                                  {signatureDate
+                                    ? `le ${new Date(signatureDate).toLocaleDateString('fr-FR')}`
+                                    : ''}
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xxs font-semibold text-amber-900">
@@ -912,12 +960,15 @@ export default function MyReservationsPage() {
                             Facturation &amp; Échéances
                           </span>
                           <span className="text-xxs text-slate-400">
-                            ({invoicesByReservation[res.id].length} facture{invoicesByReservation[res.id].length > 1 ? 's' : ''})
+                            ({invoicesByReservation[res.id].length} facture
+                            {invoicesByReservation[res.id].length > 1 ? 's' : ''})
                           </span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                           {invoicesByReservation[res.id].map(inv => {
-                            const montantTtc = Number(inv.montant_ttc_centimes ?? inv.montantTtcCentimes ?? 0);
+                            const montantTtc = Number(
+                              inv.montant_ttc_centimes ?? inv.montantTtcCentimes ?? 0,
+                            );
                             const echeance = inv.date_echeance || inv.dateEcheance;
                             return (
                               <div
@@ -932,7 +983,10 @@ export default function MyReservationsPage() {
                                 </div>
                                 <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
                                   <span className="text-slate-500 text-xxs">
-                                    Échéance : {echeance ? new Date(echeance).toLocaleDateString('fr-FR') : '-'}
+                                    Échéance :{' '}
+                                    {echeance
+                                      ? new Date(echeance).toLocaleDateString('fr-FR')
+                                      : '-'}
                                   </span>
                                   <strong className="text-slate-900 font-bold text-xs">
                                     {formatCentimesToEuros(montantTtc)} TTC
@@ -1007,7 +1061,9 @@ export default function MyReservationsPage() {
                                             : 'bg-indigo-50 text-indigo-800 border-indigo-200'
                                         }`}
                                       >
-                                        {isEntree ? "État des lieux d'entrée" : 'État des lieux de sortie'}
+                                        {isEntree
+                                          ? "État des lieux d'entrée"
+                                          : 'État des lieux de sortie'}
                                       </span>
                                       <span
                                         className={`px-2 py-0.5 rounded text-xxs font-semibold border ${etatConfig.badgeClass}`}
@@ -1021,16 +1077,22 @@ export default function MyReservationsPage() {
                                       <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                       <span>
                                         Réalisé le{' '}
-                                        {new Date(edl.date_realisation).toLocaleDateString('fr-FR', {
-                                          day: '2-digit',
-                                          month: '2-digit',
-                                          year: 'numeric',
-                                        })}{' '}
+                                        {new Date(edl.date_realisation).toLocaleDateString(
+                                          'fr-FR',
+                                          {
+                                            day: '2-digit',
+                                            month: '2-digit',
+                                            year: 'numeric',
+                                          },
+                                        )}{' '}
                                         à{' '}
-                                        {new Date(edl.date_realisation).toLocaleTimeString('fr-FR', {
-                                          hour: '2-digit',
-                                          minute: '2-digit',
-                                        })}
+                                        {new Date(edl.date_realisation).toLocaleTimeString(
+                                          'fr-FR',
+                                          {
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                          },
+                                        )}
                                       </span>
                                     </div>
 
@@ -1150,10 +1212,20 @@ export default function MyReservationsPage() {
               </div>
             )}
             <p className="text-slate-600">
-              Êtes-vous certain de vouloir annuler votre réservation <strong className="text-slate-900">{selectedForCancel.titreEvenement}</strong> (référence <span className="font-mono font-bold text-slate-800">{selectedForCancel.reference}</span>) ? Cette démarche libérera les créneaux communaux et annulera les réservations associées.
+              Êtes-vous certain de vouloir annuler votre réservation{' '}
+              <strong className="text-slate-900">{selectedForCancel.titreEvenement}</strong>{' '}
+              (référence{' '}
+              <span className="font-mono font-bold text-slate-800">
+                {selectedForCancel.reference}
+              </span>
+              ) ? Cette démarche libérera les créneaux communaux et annulera les réservations
+              associées.
             </p>
             <div>
-              <label htmlFor="motif-annulation-input" className="block font-medium text-slate-700 mb-1">
+              <label
+                htmlFor="motif-annulation-input"
+                className="block font-medium text-slate-700 mb-1"
+              >
                 Motif de l&apos;annulation (optionnel) :
               </label>
               <textarea
@@ -1215,8 +1287,8 @@ export default function MyReservationsPage() {
                 {isSigning
                   ? 'Enregistrement...'
                   : signatureMethod === 'TRACE_MANUSCRIT'
-                  ? 'Valider et apposer la signature'
-                  : "Confirmer l'acquittement formel"}
+                    ? 'Valider et apposer la signature'
+                    : "Confirmer l'acquittement formel"}
               </Button>
             </div>
           }
@@ -1230,7 +1302,11 @@ export default function MyReservationsPage() {
             )}
 
             {/* Sélecteur de méthode de signature */}
-            <div role="tablist" aria-label="Mode de signature de la convention" className="flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <div
+              role="tablist"
+              aria-label="Mode de signature de la convention"
+              className="flex rounded-xl bg-slate-100 p-1 border border-slate-200"
+            >
               <button
                 role="tab"
                 type="button"
@@ -1275,7 +1351,8 @@ export default function MyReservationsPage() {
               <div className="flex justify-between">
                 <span className="text-slate-500">Réservation :</span>
                 <span className="font-semibold text-slate-800">
-                  {selectedForSigning.reservation.reference} — {selectedForSigning.reservation.titreEvenement}
+                  {selectedForSigning.reservation.reference} —{' '}
+                  {selectedForSigning.reservation.titreEvenement}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -1291,7 +1368,10 @@ export default function MyReservationsPage() {
             {/* Zone de capture manuscrite */}
             {signatureMethod === 'TRACE_MANUSCRIT' && (
               <div className="space-y-1" role="group" aria-labelledby="label-signature-manuscrite">
-                <span id="label-signature-manuscrite" className="block text-xs font-semibold text-slate-700">
+                <span
+                  id="label-signature-manuscrite"
+                  className="block text-xs font-semibold text-slate-700"
+                >
                   Votre signature manuscrite :
                 </span>
                 <SignatureCanvas
@@ -1304,10 +1384,14 @@ export default function MyReservationsPage() {
             )}
 
             <p className="text-slate-600 leading-relaxed">
-              En confirmant cet acte de signature, vous attestez sur l&apos;honneur avoir pris connaissance et accepter l&apos;ensemble des clauses et conditions particulières de la présente convention municipale d&apos;occupation ainsi que le règlement général des salles de la commune.
+              En confirmant cet acte de signature, vous attestez sur l&apos;honneur avoir pris
+              connaissance et accepter l&apos;ensemble des clauses et conditions particulières de la
+              présente convention municipale d&apos;occupation ainsi que le règlement général des
+              salles de la commune.
             </p>
             <p className="text-xxs text-slate-400 italic">
-              Conformément aux règles administratives, cet acte est horodaté et rattaché de façon probante à votre compte usager avec calcul d&apos;empreinte SHA-256.
+              Conformément aux règles administratives, cet acte est horodaté et rattaché de façon
+              probante à votre compte usager avec calcul d&apos;empreinte SHA-256.
             </p>
           </div>
         </Modal>
@@ -1315,5 +1399,3 @@ export default function MyReservationsPage() {
     </PublicLayout>
   );
 }
-
-

@@ -28,11 +28,7 @@ import {
 } from './payfip.types';
 
 export type { IPayfipClient };
-import {
-  PayfipNetworkError,
-  PayfipSoapFaultError,
-  PayfipError,
-} from './payfip.errors';
+import { PayfipNetworkError, PayfipSoapFaultError, PayfipError } from './payfip.errors';
 import { logger } from '../../utils/logger';
 
 function escapeXml(unsafe: string | number | undefined | null): string {
@@ -46,7 +42,10 @@ function escapeXml(unsafe: string | number | undefined | null): string {
 }
 
 function extractXmlTag(xml: string, tagName: string): string | null {
-  const regex = new RegExp(`<(?:[\\w-]+:)?${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w-]+:)?${tagName}>`, 'i');
+  const regex = new RegExp(
+    `<(?:[\\w-]+:)?${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w-]+:)?${tagName}>`,
+    'i',
+  );
   const match = xml.match(regex);
   return match ? match[1].trim() : null;
 }
@@ -69,7 +68,7 @@ export class PayfipClient implements IPayfipClient {
   private async sendSoapRequest(
     endpoint: string,
     soapAction: string,
-    soapBodyXml: string
+    soapBodyXml: string,
   ): Promise<string> {
     const envelope = `<?xml version="1.0" encoding="UTF-8"?>
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="${this.targetNamespace}">
@@ -122,7 +121,7 @@ export class PayfipClient implements IPayfipClient {
         response.status as any,
         'PAYFIP_HTTP_ERROR',
         undefined,
-        { status: response.status, responseText }
+        { status: response.status, responseText },
       );
     }
 
@@ -134,7 +133,7 @@ export class PayfipClient implements IPayfipClient {
    * Délivre l'idOp officiel retourné par la DGFiP
    */
   async creerPaiementSecurise(
-    params: PayfipCreerPaiementParams
+    params: PayfipCreerPaiementParams,
   ): Promise<PayfipCreerPaiementResult> {
     const isProd = params.mode === 'PRODUCTION';
     const endpoint = isProd ? this.endpointProd : this.endpointTest;
@@ -182,7 +181,7 @@ export class PayfipClient implements IPayfipClient {
         undefined,
         'PAYFIP_MISSING_IDOP',
         undefined,
-        { responseXml }
+        { responseXml },
       );
     }
 
@@ -199,7 +198,7 @@ export class PayfipClient implements IPayfipClient {
    * Interroge PayFiP pour obtenir le résultat certifié de la transaction
    */
   async recupererDetailPaiementSecurise(
-    params: PayfipDetailPaiementParams
+    params: PayfipDetailPaiementParams,
   ): Promise<PayfipDetailPaiementResult> {
     const isProd = params.mode === 'PRODUCTION';
     const endpoint = isProd ? this.endpointProd : this.endpointTest;

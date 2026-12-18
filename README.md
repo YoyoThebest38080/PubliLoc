@@ -410,12 +410,14 @@ Pour valider le flux complet contre l'environnement de test officiel de la DGFiP
    - `secret_token` : Jeton d'authentification partagé pour la notification serveur
 
 2. **Émettre une initiation de test** :
+
    ```bash
    curl -X POST http://localhost:3000/api/payments/payfip/initiate \
      -H "Content-Type: application/json" \
      -H "Authorization: Bearer <TOKEN_JWT_CITOYEN>" \
      -d '{"invoice_id": "<UUID_FACTURE>"}'
    ```
+
    PayFiP contacte l'endpoint SOAP test `https://tipi.budget.gouv.fr/tpa/services/securite`, délivre un `idOp` officiel et renvoie l'URL de redirection `https://tipi.budget.gouv.fr/tpa/paiementws.web?idop=<idOp>`.
 
 3. **Simuler ou exécuter la notification de résultat** :
@@ -438,12 +440,14 @@ Pour valider la transmission réelle contre l'environnement de qualification off
    - PubliLoc interroge automatiquement l'annuaire Chorus Pro (`/cpro/structures/v1/rechercher` et `/cpro/utilisateurs/v1/monCompte/recuperer/rattachements`) pour résoudre `idStructureCPP` et `idUtilisateurCourant`.
 
 3. **Émettre une facture test** :
+
    ```bash
    curl -X POST http://localhost:3000/api/invoices/<UUID_FACTURE>/chorus-pro/transmit \
      -H "Content-Type: application/json" \
      -H "Authorization: Bearer <TOKEN_GESTIONNAIRE>" \
      -d '{"destinataire_siret": "21380193100018"}'
    ```
+
    La facture est soumise avec succès, un identifiant `CPP-...` réel est retourné et le flux Factur-X XML EN 16931 est archivé.
 
 4. **Acquitter la validation en conditions réelles** :

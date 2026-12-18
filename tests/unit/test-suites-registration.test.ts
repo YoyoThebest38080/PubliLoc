@@ -15,20 +15,20 @@ describe('Test Suites Registration & Completeness', () => {
     if (!result.valid) {
       assert.fail(
         `Des suites d'intégration ne sont pas enregistrées dans package.json :\n${result.errors.join(
-          '\n'
-        )}`
+          '\n',
+        )}`,
       );
     }
 
     assert.strictEqual(result.valid, true);
     assert.ok(
       result.registeredInTest >= 19,
-      `Au moins 19 suites d'intégration doivent être enregistrées dans 'test' (trouvé : ${result.registeredInTest})`
+      `Au moins 19 suites d'intégration doivent être enregistrées dans 'test' (trouvé : ${result.registeredInTest})`,
     );
     assert.strictEqual(
       result.totalIntegrationTests,
       result.registeredInTest + 1,
-      'Le nombre total de suites doit correspondre aux suites enregistrées dans test + 1 isolée (database-integrity.test.ts)'
+      'Le nombre total de suites doit correspondre aux suites enregistrées dans test + 1 isolée (database-integrity.test.ts)',
     );
   });
 });

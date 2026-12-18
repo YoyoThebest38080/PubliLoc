@@ -14,9 +14,7 @@ import {
   AdminService,
   generateSecureTemporaryPassword,
 } from '../../src/backend/modules/admin/admin.service';
-import {
-  adminCreateUserSchema,
-} from '../../src/backend/modules/admin/admin.schemas';
+import { adminCreateUserSchema } from '../../src/backend/modules/admin/admin.schemas';
 import {
   IAuthRepository,
   CreateUserData,
@@ -38,10 +36,10 @@ describe('Admin Service & Schemas Unit Tests', () => {
 
     return {
       findByEmail: async (email: string) => {
-        return users.find((u) => u.user.email.toLowerCase() === email.toLowerCase()) || null;
+        return users.find(u => u.user.email.toLowerCase() === email.toLowerCase()) || null;
       },
       findById: async (id: string) => {
-        return users.find((u) => u.user.id === id) || null;
+        return users.find(u => u.user.id === id) || null;
       },
       createUser: async (data: CreateUserData) => {
         const newUser: UserWithProfile = {
@@ -66,7 +64,7 @@ describe('Admin Service & Schemas Unit Tests', () => {
       },
       updateLastLogin: async () => {},
       updatePassword: async (userId: string, newPasswordHash: string) => {
-        const found = users.find((u) => u.user.id === userId);
+        const found = users.find(u => u.user.id === userId);
         if (!found) {
           throw new Error('User not found');
         }
@@ -133,7 +131,7 @@ describe('Admin Service & Schemas Unit Tests', () => {
       const result = adminCreateUserSchema.safeParse(input);
       assert.strictEqual(result.success, false);
       if (!result.success) {
-        const roleIssue = result.error.issues.find((i) => i.path.includes('role'));
+        const roleIssue = result.error.issues.find(i => i.path.includes('role'));
         assert.ok(roleIssue, 'Should have a validation error on role');
       }
     });
@@ -181,7 +179,7 @@ describe('Admin Service & Schemas Unit Tests', () => {
       const service = new AdminService(mockRepo);
 
       let auditLogCaptured: any = null;
-      service.insertAuditLog = async (params) => {
+      service.insertAuditLog = async params => {
         auditLogCaptured = params;
         return {
           id: 'audit-123',
@@ -210,7 +208,7 @@ describe('Admin Service & Schemas Unit Tests', () => {
           correlationId: 'corr-test-1',
           ipAddress: '192.168.1.50',
           userAgent: 'Mozilla/5.0 TestAgent',
-        }
+        },
       );
 
       // 1. Vérification de l'utilisateur créé
@@ -233,7 +231,11 @@ describe('Admin Service & Schemas Unit Tests', () => {
       assert.strictEqual(created.user.must_change_password, true);
       assert.notStrictEqual(created.user.password_hash, result.temporaryPassword);
       const isMatch = await bcrypt.compare(result.temporaryPassword, created.user.password_hash!);
-      assert.strictEqual(isMatch, true, 'Bcrypt hash in database must match temporary plain password');
+      assert.strictEqual(
+        isMatch,
+        true,
+        'Bcrypt hash in database must match temporary plain password',
+      );
 
       // 4. Vérification de la journalisation dans audit_logs
       assert.ok(auditLogCaptured);
@@ -241,8 +243,14 @@ describe('Admin Service & Schemas Unit Tests', () => {
       assert.strictEqual(auditLogCaptured.action, 'ACTION_ADMIN');
       assert.strictEqual(auditLogCaptured.entiteType, 'UTILISATEUR');
       assert.strictEqual(auditLogCaptured.entiteId, result.user.id);
-      assert.strictEqual((auditLogCaptured.details as Record<string, unknown>).role, 'GESTIONNAIRE');
-      assert.strictEqual((auditLogCaptured.details as Record<string, unknown>).mustChangePassword, true);
+      assert.strictEqual(
+        (auditLogCaptured.details as Record<string, unknown>).role,
+        'GESTIONNAIRE',
+      );
+      assert.strictEqual(
+        (auditLogCaptured.details as Record<string, unknown>).mustChangePassword,
+        true,
+      );
     });
 
     it('should throw ConflictError when email already exists', async () => {
@@ -267,14 +275,14 @@ describe('Admin Service & Schemas Unit Tests', () => {
             },
             {
               adminUser: adminUserPayload,
-            }
+            },
           );
         },
         (err: unknown) => {
           assert.ok(err instanceof ConflictError);
           assert.strictEqual(err.statusCode, 409);
           return true;
-        }
+        },
       );
     });
   });

@@ -48,7 +48,7 @@ describe('Invoice Template API Integration Tests (/api/invoice-template)', () =>
   before(async () => {
     // 1. Sauvegarde de l'état initial de la configuration du gabarit (id = 1)
     const currentRes = await query<InvoiceTemplateConfigEntity>(
-      'SELECT * FROM invoice_template_config WHERE id = 1 LIMIT 1;'
+      'SELECT * FROM invoice_template_config WHERE id = 1 LIMIT 1;',
     );
     assert.ok(currentRes.rows[0], 'Le gabarit de facturation (id = 1) doit exister initialement');
     originalTemplateState = { ...currentRes.rows[0] };
@@ -58,7 +58,7 @@ describe('Invoice Template API Integration Tests (/api/invoice-template)', () =>
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [adminEmail, USER_ROLES.ADMINISTRATEUR]
+      [adminEmail, USER_ROLES.ADMINISTRATEUR],
     );
     adminUserId = adminRes.rows[0].id;
     createdUserIds.push(adminUserId);
@@ -74,7 +74,7 @@ describe('Invoice Template API Integration Tests (/api/invoice-template)', () =>
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [gestEmail, USER_ROLES.GESTIONNAIRE]
+      [gestEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -90,7 +90,7 @@ describe('Invoice Template API Integration Tests (/api/invoice-template)', () =>
       `INSERT INTO users (email, password_hash, role_id, statut, consent_rgpd_at, consent_rgpd_version)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF', CURRENT_TIMESTAMP, 'v1.0')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citoyenRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -133,7 +133,7 @@ describe('Invoice Template API Integration Tests (/api/invoice-template)', () =>
           originalTemplateState.mentions_legales_pied_page,
           originalTemplateState.logo_document_id,
           originalTemplateState.updated_at,
-        ]
+        ],
       );
     }
 
@@ -239,11 +239,14 @@ describe('Invoice Template API Integration Tests (/api/invoice-template)', () =>
     assert.strictEqual(body.data.adresseLigne2, 'CS 80012');
     assert.strictEqual(body.data.emailContact, 'regie.recettes@mairie-ida.fr');
     assert.strictEqual(body.data.ibanMasque, 'FR76 1234 **** **** **** 9876');
-    assert.strictEqual(body.data.mentionsLegalesPiedPage, 'Régie de recettes municipale habilitée par arrêté du Maire.');
+    assert.strictEqual(
+      body.data.mentionsLegalesPiedPage,
+      'Régie de recettes municipale habilitée par arrêté du Maire.',
+    );
 
     // Vérification directe en base
     const dbCheck = await query<InvoiceTemplateConfigEntity>(
-      'SELECT * FROM invoice_template_config WHERE id = 1;'
+      'SELECT * FROM invoice_template_config WHERE id = 1;',
     );
     assert.strictEqual(dbCheck.rows[0].nom_entite, 'Mairie de L’Isle-d’Abeau (Service Régie)');
     assert.strictEqual(dbCheck.rows[0].email_contact, 'regie.recettes@mairie-ida.fr');
@@ -319,7 +322,7 @@ describe('Invoice Template API Integration Tests (/api/invoice-template)', () =>
     assert.strictEqual(body.error.code, 'BAD_REQUEST');
     assert.match(
       body.error.message,
-      /Le document spécifié pour le logo .* est introuvable\. Veuillez téléverser le document au préalable/
+      /Le document spécifié pour le logo .* est introuvable\. Veuillez téléverser le document au préalable/,
     );
   });
 });

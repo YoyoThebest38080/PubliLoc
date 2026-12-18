@@ -15,7 +15,10 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
 import { NextRequest } from 'next/server';
-import { GET as getEquipmentRoute, POST as postEquipmentRoute } from '../../app/api/equipment/route';
+import {
+  GET as getEquipmentRoute,
+  POST as postEquipmentRoute,
+} from '../../app/api/equipment/route';
 import {
   GET as getEquipmentByIdRoute,
   PATCH as patchEquipmentRoute,
@@ -25,9 +28,7 @@ import {
   GET as getMaintenancesRoute,
   POST as postMaintenanceRoute,
 } from '../../app/api/equipment/[id]/maintenances/route';
-import {
-  POST as closeMaintenanceRoute,
-} from '../../app/api/equipment/[id]/maintenances/[maintenanceId]/close/route';
+import { POST as closeMaintenanceRoute } from '../../app/api/equipment/[id]/maintenances/[maintenanceId]/close/route';
 import { query, closePool } from '../../src/backend/database/pool';
 import { authService } from '../../src/backend/modules/auth/auth.service';
 import { USER_ROLES } from '../../src/backend/modules/auth/auth.types';
@@ -55,7 +56,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF')
        RETURNING id;`,
-      [gestionnaireEmail, USER_ROLES.GESTIONNAIRE]
+      [gestionnaireEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -71,7 +72,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash', $2, 'ACTIF')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -95,7 +96,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
         'MOBILIER',
         100,
         1500,
-      ]
+      ],
     );
     activeEquipId = activeRes.rows[0].id;
     createdEquipmentIds.push(activeEquipId);
@@ -113,7 +114,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
         'AUDIOVISUEL',
         5,
         5000,
-      ]
+      ],
     );
     inactiveEquipId = inactiveRes.rows[0].id;
     createdEquipmentIds.push(inactiveEquipId);
@@ -131,7 +132,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
         'SCENIQUE',
         20,
         10000,
-      ]
+      ],
     );
     equipWithMaintenanceId = withMaintRes.rows[0].id;
     createdEquipmentIds.push(equipWithMaintenanceId);
@@ -141,7 +142,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
       `INSERT INTO equipment_maintenances (
         equipment_id, quantite, motif, statut, enregistre_par_user_id
        ) VALUES ($1, 6, 'Vérification charnières', 'EN_COURS', $2);`,
-      [equipWithMaintenanceId, gestionnaireUserId]
+      [equipWithMaintenanceId, gestionnaireUserId],
     );
   });
 
@@ -173,8 +174,14 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.ok(Array.isArray(json.data));
 
       const codes = json.data.map((e: { code: string }) => e.code);
-      assert.ok(codes.includes(`TEST_EQ_ACT_${testRunId}`), 'Le matériel actif doit figurer dans le résultat');
-      assert.ok(!codes.includes(`TEST_EQ_INACT_${testRunId}`), 'Le matériel inactif NE DOIT PAS figurer dans le résultat');
+      assert.ok(
+        codes.includes(`TEST_EQ_ACT_${testRunId}`),
+        'Le matériel actif doit figurer dans le résultat',
+      );
+      assert.ok(
+        !codes.includes(`TEST_EQ_INACT_${testRunId}`),
+        'Le matériel inactif NE DOIT PAS figurer dans le résultat',
+      );
     });
 
     it('GET /api/equipment : calcule rigoureusement le stock disponible (quantite_stock - en_maintenance)', async () => {
@@ -188,7 +195,11 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
       assert.ok(itemWithMaint, 'Le matériel avec maintenance doit être retourné');
       assert.strictEqual(itemWithMaint.quantite_stock, 20);
       assert.strictEqual(itemWithMaint.quantite_en_maintenance, 6);
-      assert.strictEqual(itemWithMaint.quantite_disponible, 14, 'Le stock disponible doit être 20 - 6 = 14');
+      assert.strictEqual(
+        itemWithMaint.quantite_disponible,
+        14,
+        'Le stock disponible doit être 20 - 6 = 14',
+      );
     });
 
     it('GET /api/equipment/:id : retourne 200 avec le stock calculé pour un matériel actif', async () => {
@@ -365,10 +376,16 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
       const publicListRes = await getEquipmentRoute(publicListReq);
       const publicListJson = await publicListRes.json();
       const stillPublic = publicListJson.data.some((e: { id: string }) => e.id === activeEquipId);
-      assert.strictEqual(stillPublic, false, 'Le matériel désactivé ne doit plus figurer dans le listing public');
+      assert.strictEqual(
+        stillPublic,
+        false,
+        'Le matériel désactivé ne doit plus figurer dans le listing public',
+      );
 
       // 4. Vérification que l'accès au détail public retourne désormais 404
-      const publicDetailReq = new NextRequest(`http://localhost:3000/api/equipment/${activeEquipId}`);
+      const publicDetailReq = new NextRequest(
+        `http://localhost:3000/api/equipment/${activeEquipId}`,
+      );
       const publicDetailRes = await getEquipmentByIdRoute(publicDetailReq, {
         params: Promise.resolve({ id: activeEquipId }),
       });
@@ -395,7 +412,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
             quantite: 2,
             motif: 'Tentative citoyen non autorisée',
           }),
-        }
+        },
       );
 
       const res = await postMaintenanceRoute(req, {
@@ -417,7 +434,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
             quantite: 50, // Stock total = 20
             motif: 'Dépassement du stock physique',
           }),
-        }
+        },
       );
 
       const res = await postMaintenanceRoute(req, {
@@ -444,7 +461,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
             quantite: 4,
             motif: 'Révision des pieds télescopiques',
           }),
-        }
+        },
       );
 
       const res = await postMaintenanceRoute(req, {
@@ -459,7 +476,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
       // Vérification du stock disponible mis à jour : 20 - (6 + 4) = 10
       const detailReq = new NextRequest(
-        `http://localhost:3000/api/equipment/${equipWithMaintenanceId}`
+        `http://localhost:3000/api/equipment/${equipWithMaintenanceId}`,
       );
       const detailRes = await getEquipmentByIdRoute(detailReq, {
         params: Promise.resolve({ id: equipWithMaintenanceId }),
@@ -474,7 +491,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
         `http://localhost:3000/api/equipment/${equipWithMaintenanceId}/maintenances`,
         {
           headers: { authorization: `Bearer ${gestionnaireToken}` },
-        }
+        },
       );
 
       const res = await getMaintenancesRoute(req, {
@@ -500,7 +517,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
           body: JSON.stringify({
             statut: 'RESOLUE',
           }),
-        }
+        },
       );
 
       const res = await closeMaintenanceRoute(req, {
@@ -518,7 +535,7 @@ describe('Equipment API Integration Tests (PostgreSQL Cloud SQL)', () => {
 
       // Le stock disponible doit être restauré : 20 - 6 = 14
       const detailReq = new NextRequest(
-        `http://localhost:3000/api/equipment/${equipWithMaintenanceId}`
+        `http://localhost:3000/api/equipment/${equipWithMaintenanceId}`,
       );
       const detailRes = await getEquipmentByIdRoute(detailReq, {
         params: Promise.resolve({ id: equipWithMaintenanceId }),

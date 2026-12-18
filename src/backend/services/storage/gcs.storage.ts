@@ -59,7 +59,7 @@ export class GcsDocumentStorage implements IDocumentStorage {
       throw new AppError(
         "La variable d'environnement GCS_BUCKET_NAME est requise pour utiliser le fournisseur de stockage Google Cloud Storage.",
         HttpStatus.INTERNAL_SERVER_ERROR,
-        'GCS_CONFIG_ERROR'
+        'GCS_CONFIG_ERROR',
       );
     }
     return bucketName.trim();
@@ -102,7 +102,7 @@ export class GcsDocumentStorage implements IDocumentStorage {
     const match = trimmed.match(/^gs:\/\/([^/]+)\/(.+)$/);
     if (!match) {
       throw new ValidationError(
-        `Format d'URI GCS invalide : "${storageUri}". Format attendu : "gs://<bucket>/<chemin>"`
+        `Format d'URI GCS invalide : "${storageUri}". Format attendu : "gs://<bucket>/<chemin>"`,
       );
     }
     return {
@@ -114,10 +114,7 @@ export class GcsDocumentStorage implements IDocumentStorage {
   /**
    * Transfère un buffer binaire vers le bucket GCS et calcule son empreinte SHA-256.
    */
-  async uploadFile(
-    buffer: Buffer,
-    metadata: UploadFileMetadata
-  ): Promise<UploadResult> {
+  async uploadFile(buffer: Buffer, metadata: UploadFileMetadata): Promise<UploadResult> {
     if (!buffer || buffer.length === 0) {
       throw new ValidationError('Le contenu du fichier est vide ou invalide.');
     }
@@ -164,7 +161,7 @@ export class GcsDocumentStorage implements IDocumentStorage {
       throw new AppError(
         'Impossible de transférer le fichier vers Google Cloud Storage.',
         HttpStatus.INTERNAL_SERVER_ERROR,
-        'STORAGE_UPLOAD_ERROR'
+        'STORAGE_UPLOAD_ERROR',
       );
     }
 
@@ -191,7 +188,7 @@ export class GcsDocumentStorage implements IDocumentStorage {
    */
   async getDownloadUrl(
     storageUri: string,
-    expirationSeconds: number = 900
+    expirationSeconds: number = 900,
   ): Promise<DownloadUrlResult> {
     if (!storageUri || storageUri.trim() === '') {
       throw new ValidationError("L'URI de stockage est manquante ou invalide.");
@@ -202,9 +199,7 @@ export class GcsDocumentStorage implements IDocumentStorage {
     const file = bucket.file(objectPath);
 
     const validExpiration =
-      typeof expirationSeconds === 'number' && expirationSeconds > 0
-        ? expirationSeconds
-        : 900;
+      typeof expirationSeconds === 'number' && expirationSeconds > 0 ? expirationSeconds : 900;
 
     try {
       const [signedUrl] = await file.getSignedUrl({
@@ -226,7 +221,7 @@ export class GcsDocumentStorage implements IDocumentStorage {
       throw new AppError(
         "Impossible de générer l'URL d'accès au document sur Google Cloud Storage.",
         HttpStatus.INTERNAL_SERVER_ERROR,
-        'STORAGE_URL_ERROR'
+        'STORAGE_URL_ERROR',
       );
     }
   }
@@ -265,7 +260,7 @@ export class GcsDocumentStorage implements IDocumentStorage {
       throw new AppError(
         'Impossible de supprimer le fichier de Google Cloud Storage.',
         HttpStatus.INTERNAL_SERVER_ERROR,
-        'STORAGE_DELETE_ERROR'
+        'STORAGE_DELETE_ERROR',
       );
     }
   }

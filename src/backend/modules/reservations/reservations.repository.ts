@@ -28,7 +28,12 @@ import {
   ValiderSerieResult,
   RefuserSerieResult,
 } from './reservations.types';
-import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '../../errors/app-error';
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from '../../errors/app-error';
 
 export class ReservationsRepository implements IReservationsRepository {
   /**
@@ -53,12 +58,12 @@ export class ReservationsRepository implements IReservationsRepository {
             AND tstzrange(date_debut, date_fin, '[)') && tstzrange($2::timestamptz, $3::timestamptz, '[)')
           LIMIT 1;
           `,
-          [roomSlot.roomId, roomSlot.dateDebut.toISOString(), roomSlot.dateFin.toISOString()]
+          [roomSlot.roomId, roomSlot.dateDebut.toISOString(), roomSlot.dateFin.toISOString()],
         );
 
         if (overlapRes.rows.length > 0) {
           throw new ConflictError(
-            `Le créneau demandé pour la salle est déjà réservé ou fait l'objet d'une option temporaire confirmée.`
+            `Le créneau demandé pour la salle est déjà réservé ou fait l'objet d'une option temporaire confirmée.`,
           );
         }
       }
@@ -67,7 +72,7 @@ export class ReservationsRepository implements IReservationsRepository {
       let reference = data.reference;
       if (!reference) {
         const seqRes = await client.query<{ nextval: string }>(
-          "SELECT nextval('reservation_reference_seq') as nextval;"
+          "SELECT nextval('reservation_reference_seq') as nextval;",
         );
         const seqNumber = String(seqRes.rows[0].nextval).padStart(6, '0');
         const currentYear = new Date().getFullYear();
@@ -108,7 +113,7 @@ export class ReservationsRepository implements IReservationsRepository {
           data.montantTotalHtCentimes,
           data.montantTotalTtcCentimes,
           data.cautionTotaleCentimes,
-        ]
+        ],
       );
 
       const createdReservation = resResult.rows[0];
@@ -141,7 +146,7 @@ export class ReservationsRepository implements IReservationsRepository {
               roomSlot.tariffId ?? null,
               roomSlot.prixTtcCentimes,
               roomSlot.cautionCentimes,
-            ]
+            ],
           );
 
           insertedRooms.push(roomRes.rows[0]);
@@ -154,7 +159,7 @@ export class ReservationsRepository implements IReservationsRepository {
             slotError.message?.includes('exclusion constraint')
           ) {
             throw new ConflictError(
-              `Le créneau demandé pour la salle est déjà réservé ou fait l'objet d'une option temporaire confirmée.`
+              `Le créneau demandé pour la salle est déjà réservé ou fait l'objet d'une option temporaire confirmée.`,
             );
           }
           throw slotError;
@@ -190,7 +195,7 @@ export class ReservationsRepository implements IReservationsRepository {
             equip.tariffId ?? null,
             equip.prixUnitaireTtcCentimes,
             equip.prixTotalTtcCentimes,
-          ]
+          ],
         );
 
         insertedEquipments.push(equipRes.rows[0]);
@@ -210,7 +215,7 @@ export class ReservationsRepository implements IReservationsRepository {
         error.message?.includes('exclusion constraint')
       ) {
         throw new ConflictError(
-          `Le créneau demandé pour la salle est déjà réservé ou fait l'objet d'une option temporaire confirmée.`
+          `Le créneau demandé pour la salle est déjà réservé ou fait l'objet d'une option temporaire confirmée.`,
         );
       }
 
@@ -224,10 +229,9 @@ export class ReservationsRepository implements IReservationsRepository {
    * Lecture complète d'une réservation par identifiant unique
    */
   async findById(id: string): Promise<ReservationWithDetails | null> {
-    const res = await query<ReservationEntity>(
-      'SELECT * FROM reservations WHERE id = $1 LIMIT 1',
-      [id]
-    );
+    const res = await query<ReservationEntity>('SELECT * FROM reservations WHERE id = $1 LIMIT 1', [
+      id,
+    ]);
 
     if (res.rows.length === 0) {
       return null;
@@ -252,7 +256,7 @@ export class ReservationsRepository implements IReservationsRepository {
       WHERE rr.reservation_id = $1
       ORDER BY rr.date_debut ASC;
       `,
-      [id]
+      [id],
     );
 
     // Récupération des équipements associés avec métadonnées matériel
@@ -268,7 +272,7 @@ export class ReservationsRepository implements IReservationsRepository {
       WHERE re.reservation_id = $1
       ORDER BY re.created_at ASC;
       `,
-      [id]
+      [id],
     );
 
     // Récupération des informations demandeur
@@ -297,7 +301,7 @@ export class ReservationsRepository implements IReservationsRepository {
       WHERE u.id = $1
       LIMIT 1;
       `,
-      [reservation.user_id]
+      [reservation.user_id],
     );
 
     const demandeur = demandeurRes.rows[0];
@@ -332,7 +336,7 @@ export class ReservationsRepository implements IReservationsRepository {
       statut?: ReservationStatus;
       dateDebut?: string | Date;
       dateFin?: string | Date;
-    }
+    },
   ): Promise<{ items: ReservationWithDetails[]; total: number }> {
     return this.findAll({
       userId,
@@ -348,7 +352,7 @@ export class ReservationsRepository implements IReservationsRepository {
    * Consultation globale des réservations (gestionnaire / administrateur ou citoyen filtré)
    */
   async findAll(
-    filters?: ReservationQueryFilters
+    filters?: ReservationQueryFilters,
   ): Promise<{ items: ReservationWithDetails[]; total: number }> {
     const page = Math.max(1, filters?.page || 1);
     const limit = Math.min(100, Math.max(1, filters?.limit || 20));
@@ -392,7 +396,7 @@ export class ReservationsRepository implements IReservationsRepository {
           WHERE rr.reservation_id = r.id
             AND rr.date_debut <= $${paramIndex++}::timestamptz
             AND rr.date_fin >= $${paramIndex++}::timestamptz
-        )`
+        )`,
       );
       params.push(endStr, startStr);
     } else if (filters?.dateDebut) {
@@ -402,7 +406,7 @@ export class ReservationsRepository implements IReservationsRepository {
           SELECT 1 FROM reservation_rooms rr
           WHERE rr.reservation_id = r.id
             AND rr.date_fin >= $${paramIndex++}::timestamptz
-        )`
+        )`,
       );
       params.push(startStr);
     } else if (filters?.dateFin) {
@@ -412,7 +416,7 @@ export class ReservationsRepository implements IReservationsRepository {
           SELECT 1 FROM reservation_rooms rr
           WHERE rr.reservation_id = r.id
             AND rr.date_debut <= $${paramIndex++}::timestamptz
-        )`
+        )`,
       );
       params.push(endStr);
     }
@@ -464,7 +468,7 @@ export class ReservationsRepository implements IReservationsRepository {
       WHERE rr.reservation_id = ANY($1::uuid[])
       ORDER BY rr.date_debut ASC;
       `,
-      [reservationIds]
+      [reservationIds],
     );
 
     // 4. Chargement par lot du matériel associé
@@ -480,7 +484,7 @@ export class ReservationsRepository implements IReservationsRepository {
       WHERE re.reservation_id = ANY($1::uuid[])
       ORDER BY re.created_at ASC;
       `,
-      [reservationIds]
+      [reservationIds],
     );
 
     // 5. Chargement par lot des profils demandeurs
@@ -510,7 +514,7 @@ export class ReservationsRepository implements IReservationsRepository {
       LEFT JOIN user_profiles p ON p.user_id = u.id
       WHERE u.id = ANY($1::uuid[]);
       `,
-      [userIds]
+      [userIds],
     );
 
     // Regroupement par identifiant de réservation
@@ -559,10 +563,7 @@ export class ReservationsRepository implements IReservationsRepository {
    * - Met à jour les créneaux associés dans reservation_rooms vers statut_creneau = 'CONFIRME'
    * - Gère les conflits GiST d'anti-chevauchement (23P01)
    */
-  async validerReservation(
-    id: string,
-    gestionnaireId: string
-  ): Promise<ReservationWithDetails> {
+  async validerReservation(id: string, gestionnaireId: string): Promise<ReservationWithDetails> {
     const pool = getPool();
     const client = await pool.connect();
 
@@ -572,7 +573,7 @@ export class ReservationsRepository implements IReservationsRepository {
       // 1. Verrouillage pessimiste et contrôle d'état
       const checkRes = await client.query<ReservationEntity>(
         'SELECT * FROM reservations WHERE id = $1 FOR UPDATE;',
-        [id]
+        [id],
       );
 
       if (checkRes.rows.length === 0) {
@@ -583,7 +584,7 @@ export class ReservationsRepository implements IReservationsRepository {
 
       if (reservation.statut !== 'EN_ATTENTE_INSTRUCTION') {
         throw new BadRequestError(
-          `Impossible d'instruire cette réservation : son statut actuel est "${reservation.statut}". Seules les réservations au statut EN_ATTENTE_INSTRUCTION peuvent être validées.`
+          `Impossible d'instruire cette réservation : son statut actuel est "${reservation.statut}". Seules les réservations au statut EN_ATTENTE_INSTRUCTION peuvent être validées.`,
         );
       }
 
@@ -598,7 +599,7 @@ export class ReservationsRepository implements IReservationsRepository {
           updated_at = CURRENT_TIMESTAMP
         WHERE id = $1;
         `,
-        [id, gestionnaireId]
+        [id, gestionnaireId],
       );
 
       // 3. Confirmation des créneaux de salle associés
@@ -610,7 +611,7 @@ export class ReservationsRepository implements IReservationsRepository {
             statut_creneau = 'CONFIRME'
           WHERE reservation_id = $1;
           `,
-          [id]
+          [id],
         );
       } catch (slotError: any) {
         if (
@@ -620,7 +621,7 @@ export class ReservationsRepository implements IReservationsRepository {
           slotError.message?.includes('exclusion constraint')
         ) {
           throw new ConflictError(
-            `Impossible de valider la réservation : un créneau de salle entre en conflit avec une autre réservation déjà confirmée.`
+            `Impossible de valider la réservation : un créneau de salle entre en conflit avec une autre réservation déjà confirmée.`,
           );
         }
         throw slotError;
@@ -639,7 +640,7 @@ export class ReservationsRepository implements IReservationsRepository {
         error.message?.includes('exclusion constraint')
       ) {
         throw new ConflictError(
-          `Impossible de valider la réservation : un créneau de salle entre en conflit avec une autre réservation déjà confirmée.`
+          `Impossible de valider la réservation : un créneau de salle entre en conflit avec une autre réservation déjà confirmée.`,
         );
       }
 
@@ -652,10 +653,7 @@ export class ReservationsRepository implements IReservationsRepository {
   /**
    * Clôture d'une réservation validée vers le statut TERMINEE par un gestionnaire.
    */
-  async cloturerReservation(
-    id: string,
-    gestionnaireId: string
-  ): Promise<ReservationWithDetails> {
+  async cloturerReservation(id: string, gestionnaireId: string): Promise<ReservationWithDetails> {
     const pool = getPool();
     const client = await pool.connect();
 
@@ -664,7 +662,7 @@ export class ReservationsRepository implements IReservationsRepository {
 
       const checkRes = await client.query<ReservationEntity>(
         'SELECT * FROM reservations WHERE id = $1 FOR UPDATE;',
-        [id]
+        [id],
       );
 
       if (checkRes.rows.length === 0) {
@@ -675,7 +673,7 @@ export class ReservationsRepository implements IReservationsRepository {
 
       if (reservation.statut !== 'VALIDEE') {
         throw new BadRequestError(
-          `Impossible de clôturer cette réservation : son statut actuel est "${reservation.statut}". Seules les réservations au statut VALIDEE peuvent être clôturées.`
+          `Impossible de clôturer cette réservation : son statut actuel est "${reservation.statut}". Seules les réservations au statut VALIDEE peuvent être clôturées.`,
         );
       }
 
@@ -687,7 +685,7 @@ export class ReservationsRepository implements IReservationsRepository {
           updated_at = CURRENT_TIMESTAMP
         WHERE id = $1;
         `,
-        [id]
+        [id],
       );
 
       await client.query('COMMIT');
@@ -715,7 +713,7 @@ export class ReservationsRepository implements IReservationsRepository {
   async refuserReservation(
     id: string,
     gestionnaireId: string,
-    motifRefus: string
+    motifRefus: string,
   ): Promise<ReservationWithDetails> {
     const trimmedMotif = motifRefus?.trim();
     if (!trimmedMotif) {
@@ -731,7 +729,7 @@ export class ReservationsRepository implements IReservationsRepository {
       // 1. Verrouillage pessimiste et contrôle d'état
       const checkRes = await client.query<ReservationEntity>(
         'SELECT * FROM reservations WHERE id = $1 FOR UPDATE;',
-        [id]
+        [id],
       );
 
       if (checkRes.rows.length === 0) {
@@ -742,7 +740,7 @@ export class ReservationsRepository implements IReservationsRepository {
 
       if (reservation.statut !== 'EN_ATTENTE_INSTRUCTION') {
         throw new BadRequestError(
-          `Impossible d'instruire cette réservation : son statut actuel est "${reservation.statut}". Seules les réservations au statut EN_ATTENTE_INSTRUCTION peuvent être refusées.`
+          `Impossible d'instruire cette réservation : son statut actuel est "${reservation.statut}". Seules les réservations au statut EN_ATTENTE_INSTRUCTION peuvent être refusées.`,
         );
       }
 
@@ -758,7 +756,7 @@ export class ReservationsRepository implements IReservationsRepository {
           updated_at = CURRENT_TIMESTAMP
         WHERE id = $1;
         `,
-        [id, trimmedMotif, gestionnaireId]
+        [id, trimmedMotif, gestionnaireId],
       );
 
       // 3. Libération des créneaux de salle
@@ -769,7 +767,7 @@ export class ReservationsRepository implements IReservationsRepository {
           statut_creneau = 'ANNULE'
         WHERE reservation_id = $1;
         `,
-        [id]
+        [id],
       );
 
       await client.query('COMMIT');
@@ -794,7 +792,7 @@ export class ReservationsRepository implements IReservationsRepository {
   async annulerReservation(
     id: string,
     userId: string,
-    motifAnnulation?: string | null
+    motifAnnulation?: string | null,
   ): Promise<ReservationWithDetails> {
     const pool = getPool();
     const client = await pool.connect();
@@ -805,7 +803,7 @@ export class ReservationsRepository implements IReservationsRepository {
       // 1. Verrouillage pessimiste et contrôle d'état
       const checkRes = await client.query<ReservationEntity>(
         'SELECT * FROM reservations WHERE id = $1 FOR UPDATE;',
-        [id]
+        [id],
       );
 
       if (checkRes.rows.length === 0) {
@@ -817,24 +815,19 @@ export class ReservationsRepository implements IReservationsRepository {
       // Contrôle de propriété stricte : seul le propriétaire peut annuler sa réservation
       if (reservation.user_id !== userId) {
         throw new ForbiddenError(
-          "Vous n'êtes pas autorisé à annuler cette réservation car vous n'en êtes pas le propriétaire."
+          "Vous n'êtes pas autorisé à annuler cette réservation car vous n'en êtes pas le propriétaire.",
         );
       }
 
       // Éligibilité du statut
-      if (
-        reservation.statut !== 'EN_ATTENTE_INSTRUCTION' &&
-        reservation.statut !== 'VALIDEE'
-      ) {
+      if (reservation.statut !== 'EN_ATTENTE_INSTRUCTION' && reservation.statut !== 'VALIDEE') {
         throw new BadRequestError(
-          `Impossible d'annuler cette réservation : son statut actuel est "${reservation.statut}". Seules les réservations au statut EN_ATTENTE_INSTRUCTION ou VALIDEE peuvent être annulées.`
+          `Impossible d'annuler cette réservation : son statut actuel est "${reservation.statut}". Seules les réservations au statut EN_ATTENTE_INSTRUCTION ou VALIDEE peuvent être annulées.`,
         );
       }
 
       const cleanMotif =
-        motifAnnulation && motifAnnulation.trim().length > 0
-          ? motifAnnulation.trim()
-          : null;
+        motifAnnulation && motifAnnulation.trim().length > 0 ? motifAnnulation.trim() : null;
 
       // 2. Mise à jour de la réservation
       await client.query(
@@ -847,7 +840,7 @@ export class ReservationsRepository implements IReservationsRepository {
           updated_at = CURRENT_TIMESTAMP
         WHERE id = $1;
         `,
-        [id, cleanMotif]
+        [id, cleanMotif],
       );
 
       // 3. Libération des créneaux de salle associés
@@ -858,7 +851,7 @@ export class ReservationsRepository implements IReservationsRepository {
           statut_creneau = 'ANNULE'
         WHERE reservation_id = $1;
         `,
-        [id]
+        [id],
       );
 
       await client.query('COMMIT');
@@ -880,7 +873,7 @@ export class ReservationsRepository implements IReservationsRepository {
    */
   async getPaidReservationsByPeriod(
     dateDebutIso: string,
-    dateFinIso: string
+    dateFinIso: string,
   ): Promise<PaidReservationRoomRow[]> {
     const sql = `
       SELECT DISTINCT ON (r.id, rm.id)
@@ -920,7 +913,7 @@ export class ReservationsRepository implements IReservationsRepository {
     occurrencesDemandees?: number | null;
   }): Promise<ReservationSeriesEntity> {
     const seqRes = await query<{ nextval: string }>(
-      "SELECT nextval('reservation_series_reference_seq') as nextval;"
+      "SELECT nextval('reservation_series_reference_seq') as nextval;",
     );
     const seqNumber = String(seqRes.rows[0].nextval).padStart(6, '0');
     const currentYear = new Date().getFullYear();
@@ -967,14 +960,14 @@ export class ReservationsRepository implements IReservationsRepository {
   async findSeriesById(id: string): Promise<ReservationSeriesWithDetails | null> {
     const res = await query<ReservationSeriesEntity>(
       'SELECT * FROM reservation_series WHERE id = $1;',
-      [id]
+      [id],
     );
     if (res.rows.length === 0) return null;
     const serie = res.rows[0];
 
     const occRes = await query<{ id: string }>(
       'SELECT id FROM reservations WHERE serie_id = $1 ORDER BY occurrence_index ASC, created_at ASC;',
-      [id]
+      [id],
     );
     const occurrences: ReservationWithDetails[] = [];
     for (const row of occRes.rows) {
@@ -990,13 +983,13 @@ export class ReservationsRepository implements IReservationsRepository {
   async findSeriesByUserId(userId: string): Promise<ReservationSeriesWithDetails[]> {
     const res = await query<ReservationSeriesEntity>(
       'SELECT * FROM reservation_series WHERE user_id = $1 ORDER BY created_at DESC;',
-      [userId]
+      [userId],
     );
     const seriesList: ReservationSeriesWithDetails[] = [];
     for (const serie of res.rows) {
       const occRes = await query<{ id: string }>(
         'SELECT id FROM reservations WHERE serie_id = $1 ORDER BY occurrence_index ASC, created_at ASC;',
-        [serie.id]
+        [serie.id],
       );
       const occurrences: ReservationWithDetails[] = [];
       for (const row of occRes.rows) {
@@ -1014,7 +1007,7 @@ export class ReservationsRepository implements IReservationsRepository {
   async updateSeriesOccurrencesCount(seriesId: string, count: number): Promise<void> {
     await query(
       'UPDATE reservation_series SET occurrences_creees = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2;',
-      [count, seriesId]
+      [count, seriesId],
     );
   }
 
@@ -1025,7 +1018,7 @@ export class ReservationsRepository implements IReservationsRepository {
     seriesId: string,
     userId: string,
     motifAnnulation?: string | null,
-    aPartirDeDate?: Date | null
+    aPartirDeDate?: Date | null,
   ): Promise<AnnulerSerieResult> {
     const pool = getPool();
     const client = await pool.connect();
@@ -1035,7 +1028,7 @@ export class ReservationsRepository implements IReservationsRepository {
 
       const sRes = await client.query<ReservationSeriesEntity>(
         'SELECT * FROM reservation_series WHERE id = $1 FOR UPDATE;',
-        [seriesId]
+        [seriesId],
       );
       if (sRes.rows.length === 0) {
         throw new NotFoundError(`La série [${seriesId}] n'existe pas.`);
@@ -1055,7 +1048,7 @@ export class ReservationsRepository implements IReservationsRepository {
         WHERE r.serie_id = $1
         GROUP BY r.id, r.statut;
         `,
-        [seriesId]
+        [seriesId],
       );
 
       const annulees: string[] = [];
@@ -1065,7 +1058,9 @@ export class ReservationsRepository implements IReservationsRepository {
         const occDate = new Date(occ.date_debut);
         if (
           occDate.getTime() >= pivotDate.getTime() &&
-          !['ANNULEE_USAGER', 'ANNULEE_ADMIN', 'REFUSEE', 'TERMINEE', 'CLOTUREE'].includes(occ.statut)
+          !['ANNULEE_USAGER', 'ANNULEE_ADMIN', 'REFUSEE', 'TERMINEE', 'CLOTUREE'].includes(
+            occ.statut,
+          )
         ) {
           await client.query(
             `
@@ -1075,7 +1070,7 @@ export class ReservationsRepository implements IReservationsRepository {
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = $2;
             `,
-            [motifAnnulation || 'Annulation de la série par l’usager', occ.id]
+            [motifAnnulation || 'Annulation de la série par l’usager', occ.id],
           );
 
           await client.query(
@@ -1084,7 +1079,7 @@ export class ReservationsRepository implements IReservationsRepository {
             SET statut_creneau = 'ANNULE'
             WHERE reservation_id = $1;
             `,
-            [occ.id]
+            [occ.id],
           );
 
           annulees.push(occ.id);
@@ -1101,7 +1096,7 @@ export class ReservationsRepository implements IReservationsRepository {
             updated_at = CURRENT_TIMESTAMP
         WHERE id = $2;
         `,
-        [motifAnnulation || 'Annulation de la série', seriesId]
+        [motifAnnulation || 'Annulation de la série', seriesId],
       );
 
       await client.query('COMMIT');
@@ -1133,13 +1128,18 @@ export class ReservationsRepository implements IReservationsRepository {
 
       const sRes = await client.query<ReservationSeriesEntity>(
         'SELECT * FROM reservation_series WHERE id = $1 FOR UPDATE;',
-        [seriesId]
+        [seriesId],
       );
       if (sRes.rows.length === 0) {
         throw new NotFoundError(`La série [${seriesId}] n'existe pas.`);
       }
 
-      const occRes = await client.query<{ id: string; reference: string; statut: string; date_debut: string }>(
+      const occRes = await client.query<{
+        id: string;
+        reference: string;
+        statut: string;
+        date_debut: string;
+      }>(
         `
         SELECT r.id, r.reference, r.statut, MIN(rr.date_debut) as date_debut
         FROM reservations r
@@ -1148,7 +1148,7 @@ export class ReservationsRepository implements IReservationsRepository {
         GROUP BY r.id, r.reference, r.statut, r.occurrence_index
         ORDER BY r.occurrence_index ASC;
         `,
-        [seriesId]
+        [seriesId],
       );
 
       const validees: Array<{ id: string; reference: string }> = [];
@@ -1172,7 +1172,7 @@ export class ReservationsRepository implements IReservationsRepository {
             SET statut_creneau = 'CONFIRME'
             WHERE reservation_id = $1;
             `,
-            [occ.id]
+            [occ.id],
           );
 
           await client.query(
@@ -1184,7 +1184,7 @@ export class ReservationsRepository implements IReservationsRepository {
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = $2;
             `,
-            [gestionnaireId, occ.id]
+            [gestionnaireId, occ.id],
           );
 
           validees.push({ id: occ.id, reference: occ.reference });
@@ -1206,7 +1206,7 @@ export class ReservationsRepository implements IReservationsRepository {
             updated_at = CURRENT_TIMESTAMP
         WHERE id = $2;
         `,
-        [gestionnaireId, seriesId]
+        [gestionnaireId, seriesId],
       );
 
       await client.query('COMMIT');
@@ -1233,7 +1233,7 @@ export class ReservationsRepository implements IReservationsRepository {
   async refuserSerie(
     seriesId: string,
     gestionnaireId: string,
-    motifRefus: string
+    motifRefus: string,
   ): Promise<RefuserSerieResult> {
     const pool = getPool();
     const client = await pool.connect();
@@ -1243,7 +1243,7 @@ export class ReservationsRepository implements IReservationsRepository {
 
       const sRes = await client.query<ReservationSeriesEntity>(
         'SELECT * FROM reservation_series WHERE id = $1 FOR UPDATE;',
-        [seriesId]
+        [seriesId],
       );
       if (sRes.rows.length === 0) {
         throw new NotFoundError(`La série [${seriesId}] n'existe pas.`);
@@ -1260,7 +1260,7 @@ export class ReservationsRepository implements IReservationsRepository {
         WHERE serie_id = $3
           AND statut = 'EN_ATTENTE_INSTRUCTION';
         `,
-        [motifRefus, gestionnaireId, seriesId]
+        [motifRefus, gestionnaireId, seriesId],
       );
 
       await client.query(
@@ -1271,7 +1271,7 @@ export class ReservationsRepository implements IReservationsRepository {
           SELECT id FROM reservations WHERE serie_id = $1 AND statut = 'REFUSEE'
         );
         `,
-        [seriesId]
+        [seriesId],
       );
 
       await client.query(
@@ -1284,7 +1284,7 @@ export class ReservationsRepository implements IReservationsRepository {
             updated_at = CURRENT_TIMESTAMP
         WHERE id = $3;
         `,
-        [motifRefus, gestionnaireId, seriesId]
+        [motifRefus, gestionnaireId, seriesId],
       );
 
       await client.query('COMMIT');

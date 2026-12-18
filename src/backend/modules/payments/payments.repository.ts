@@ -34,7 +34,7 @@ export class PaymentsRepository implements IPaymentsRepository {
    */
   async createPaymentTransaction(
     data: CreatePaymentDto,
-    enregistreParUserId: string
+    enregistreParUserId: string,
   ): Promise<PaymentWithDetails> {
     const pool = getPool();
     const client = await pool.connect();
@@ -54,7 +54,7 @@ export class PaymentsRepository implements IPaymentsRepository {
          FROM invoices 
          WHERE id = $1 
          FOR UPDATE;`,
-        [data.invoiceId]
+        [data.invoiceId],
       );
 
       const invoice = invoiceRes.rows[0];
@@ -65,23 +65,25 @@ export class PaymentsRepository implements IPaymentsRepository {
       // 2. Vérification du statut de la facture (uniquement EMISE ou EN_RETARD)
       if (invoice.statut === 'PAYEE') {
         throw new BadRequestError(
-          `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est déjà intégralement réglée (statut "PAYEE").`
+          `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est déjà intégralement réglée (statut "PAYEE").`,
         );
       }
       if (invoice.statut === 'ANNULEE') {
         throw new BadRequestError(
-          `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est annulée (statut "ANNULEE").`
+          `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est annulée (statut "ANNULEE").`,
         );
       }
       if (invoice.statut !== 'EMISE' && invoice.statut !== 'EN_RETARD') {
         throw new BadRequestError(
-          `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est au statut "${invoice.statut}". Seules les factures au statut "EMISE" ou "EN_RETARD" peuvent recevoir des règlements.`
+          `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est au statut "${invoice.statut}". Seules les factures au statut "EMISE" ou "EN_RETARD" peuvent recevoir des règlements.`,
         );
       }
 
       // 3. Contrôle de positivité stricte du montant
       if (data.montantCentimes <= 0) {
-        throw new BadRequestError('Le montant du paiement doit être strictement supérieur à 0 centime.');
+        throw new BadRequestError(
+          'Le montant du paiement doit être strictement supérieur à 0 centime.',
+        );
       }
 
       // 4. Calcul de la somme des paiements déjà enregistrés au statut 'VALIDE' (hors 'REMBOURSEMENT')
@@ -91,7 +93,7 @@ export class PaymentsRepository implements IPaymentsRepository {
          WHERE invoice_id = $1
            AND statut = 'VALIDE'
            AND type != 'REMBOURSEMENT';`,
-        [data.invoiceId]
+        [data.invoiceId],
       );
 
       const sommeDejaPayee = parseInt(sumRes.rows[0]?.total_valide_centimes || '0', 10);
@@ -101,7 +103,7 @@ export class PaymentsRepository implements IPaymentsRepository {
       if (nouveauTotal > invoice.montant_ttc_centimes) {
         const soldeRestant = invoice.montant_ttc_centimes - sommeDejaPayee;
         throw new BadRequestError(
-          `Le montant du paiement (${data.montantCentimes} cts) excède le solde restant dû (${soldeRestant} cts) pour la facture [${invoice.reference}] dont le montant total est de ${invoice.montant_ttc_centimes} cts.`
+          `Le montant du paiement (${data.montantCentimes} cts) excède le solde restant dû (${soldeRestant} cts) pour la facture [${invoice.reference}] dont le montant total est de ${invoice.montant_ttc_centimes} cts.`,
         );
       }
 
@@ -130,7 +132,7 @@ export class PaymentsRepository implements IPaymentsRepository {
           data.datePaiement || null,
           statutPaiement,
           enregistreParUserId,
-        ]
+        ],
       );
 
       const createdPayment = insertRes.rows[0];
@@ -148,7 +150,7 @@ export class PaymentsRepository implements IPaymentsRepository {
                date_paiement = COALESCE($2::timestamptz, CURRENT_TIMESTAMP),
                updated_at = CURRENT_TIMESTAMP
            WHERE id = $1;`,
-          [data.invoiceId, data.datePaiement || null]
+          [data.invoiceId, data.datePaiement || null],
         );
       }
 
@@ -204,7 +206,7 @@ export class PaymentsRepository implements IPaymentsRepository {
       LEFT JOIN user_profiles up ON u.id = up.user_id
       LEFT JOIN users gest ON p.enregistre_par_user_id = gest.id
       WHERE p.id = $1;`,
-      [id]
+      [id],
     );
 
     return res.rows[0] || null;
@@ -246,7 +248,7 @@ export class PaymentsRepository implements IPaymentsRepository {
       LEFT JOIN users gest ON p.enregistre_par_user_id = gest.id
       WHERE p.invoice_id = $1
       ORDER BY p.date_paiement DESC, p.created_at DESC;`,
-      [invoiceId]
+      [invoiceId],
     );
 
     return res.rows;
@@ -314,7 +316,7 @@ export class PaymentsRepository implements IPaymentsRepository {
    */
   async getInvoiceSummaryForPayment(
     invoiceId: string,
-    client?: PoolClient
+    client?: PoolClient,
   ): Promise<InvoiceSummaryForPayment | null> {
     const q = client ? client.query.bind(client) : query;
     const res = await q<InvoiceSummaryForPayment>(
@@ -329,7 +331,7 @@ export class PaymentsRepository implements IPaymentsRepository {
       FROM invoices i
       JOIN reservations r ON i.reservation_id = r.id
       WHERE i.id = $1;`,
-      [invoiceId]
+      [invoiceId],
     );
 
     return res.rows[0] || null;
@@ -338,10 +340,7 @@ export class PaymentsRepository implements IPaymentsRepository {
   /**
    * Récupère la somme des paiements 'VALIDE' (hors 'REMBOURSEMENT') sur une facture
    */
-  async getSumValidePaymentsByInvoiceId(
-    invoiceId: string,
-    client?: PoolClient
-  ): Promise<number> {
+  async getSumValidePaymentsByInvoiceId(invoiceId: string, client?: PoolClient): Promise<number> {
     const q = client ? client.query.bind(client) : query;
     const res = await q<{ total: string }>(
       `SELECT COALESCE(SUM(montant_centimes), 0) AS total
@@ -349,7 +348,7 @@ export class PaymentsRepository implements IPaymentsRepository {
        WHERE invoice_id = $1
          AND statut = 'VALIDE'
          AND type != 'REMBOURSEMENT';`,
-      [invoiceId]
+      [invoiceId],
     );
 
     return parseInt(res.rows[0]?.total || '0', 10);

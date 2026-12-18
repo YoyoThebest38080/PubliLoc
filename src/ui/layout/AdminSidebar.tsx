@@ -85,7 +85,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
 
       if (e.key === 'Tab' && drawerRef.current) {
         const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         );
         if (focusable.length === 0) return;
 
@@ -119,7 +119,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
 
     apiClient
       .get<any>('/api/auth/me')
-      .then((res) => {
+      .then(res => {
         if (isMounted && res.success) {
           const u = res.data?.user || (res.data?.id ? res.data : null);
           const role = u?.roleId || u?.role || null;
@@ -138,7 +138,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
   const fetchPendingCount = useCallback(() => {
     apiClient
       .get<any>('/api/reservations?statut=EN_ATTENTE_INSTRUCTION&limit=1')
-      .then((res) => {
+      .then(res => {
         if (res.success && res.data) {
           const total = res.pagination?.total ?? (Array.isArray(res.data) ? res.data.length : 0);
           setPendingCount(total);
@@ -152,7 +152,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
   const fetchRoomsCount = useCallback(() => {
     apiClient
       .get<any[]>('/api/rooms?actif=true')
-      .then((res) => {
+      .then(res => {
         if (res.success && Array.isArray(res.data)) {
           setRoomsCount(res.data.length);
         }
@@ -165,7 +165,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
   const fetchEquipmentCount = useCallback(() => {
     apiClient
       .get<any[]>('/api/equipment?actif=true')
-      .then((res) => {
+      .then(res => {
         if (res.success && Array.isArray(res.data)) {
           setEquipmentCount(res.data.length);
         }
@@ -321,9 +321,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
                 <h2 className="text-xs font-bold text-slate-900 tracking-tight truncate">
                   Espace Gestionnaire
                 </h2>
-                <p className="text-xxs text-slate-500 truncate">
-                  {commune.nomCommune}
-                </p>
+                <p className="text-xxs text-slate-500 truncate">{commune.nomCommune}</p>
               </div>
             </div>
           )}
@@ -374,9 +372,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
                           }`}
                           aria-hidden="true"
                         />
-                        {!isCollapsed && (
-                          <span className="flex-1 truncate">{item.label}</span>
-                        )}
+                        {!isCollapsed && <span className="flex-1 truncate">{item.label}</span>}
                         {!isCollapsed && item.badge && (
                           <span
                             className={`text-xxs px-1.5 py-0.5 rounded-full font-bold ${
@@ -446,9 +442,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
                   <h2 className="text-xs font-bold text-slate-900 tracking-tight truncate">
                     Espace Gestionnaire
                   </h2>
-                  <p className="text-xxs text-slate-500 truncate">
-                    {commune.nomCommune}
-                  </p>
+                  <p className="text-xxs text-slate-500 truncate">{commune.nomCommune}</p>
                 </div>
               </div>
 

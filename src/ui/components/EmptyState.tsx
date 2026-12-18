@@ -9,13 +9,7 @@ export interface EmptyStateProps {
   className?: string;
 }
 
-export function EmptyState({
-  title,
-  description,
-  icon,
-  action,
-  className = '',
-}: EmptyStateProps) {
+export function EmptyState({ title, description, icon, action, className = '' }: EmptyStateProps) {
   return (
     <div
       className={`flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 ${className}`}
@@ -24,9 +18,7 @@ export function EmptyState({
         {icon || <Inbox className="w-6 h-6" aria-hidden="true" />}
       </div>
       <h3 className="text-sm font-bold text-slate-900 tracking-tight">{title}</h3>
-      <p className="text-xs text-slate-500 max-w-sm mt-1 mb-5 leading-relaxed">
-        {description}
-      </p>
+      <p className="text-xs text-slate-500 max-w-sm mt-1 mb-5 leading-relaxed">{description}</p>
       {action && <div>{action}</div>}
     </div>
   );

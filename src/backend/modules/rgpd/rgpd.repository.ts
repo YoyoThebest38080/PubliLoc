@@ -29,7 +29,7 @@ export class RgpdRepository implements IRgpdRepository {
       `SELECT rgpd_duree_conservation_annees, updated_at, updated_by_user_id 
        FROM commune_config 
        WHERE id = 1 
-       LIMIT 1;`
+       LIMIT 1;`,
     );
 
     const row = res.rows[0];
@@ -43,10 +43,7 @@ export class RgpdRepository implements IRgpdRepository {
   /**
    * Met à jour la durée de rétention en base
    */
-  async updateRetentionConfig(
-    years: number,
-    adminUserId?: string
-  ): Promise<RgpdRetentionConfig> {
+  async updateRetentionConfig(years: number, adminUserId?: string): Promise<RgpdRetentionConfig> {
     const res = await query<{
       rgpd_duree_conservation_annees: number;
       updated_at: Date;
@@ -58,7 +55,7 @@ export class RgpdRepository implements IRgpdRepository {
            updated_by_user_id = $2
        WHERE id = 1
        RETURNING rgpd_duree_conservation_annees, updated_at, updated_by_user_id;`,
-      [years, adminUserId || null]
+      [years, adminUserId || null],
     );
 
     const row = res.rows[0];
@@ -88,10 +85,7 @@ export class RgpdRepository implements IRgpdRepository {
    * - Aucune réservation passée récente dont l'activité est plus récente que le délai de rétention
    * - Aucune facture impayée (EMISE, EN_ATTENTE)
    */
-  async findEligibleUserIds(
-    retentionYears: number,
-    referenceDate?: Date
-  ): Promise<string[]> {
+  async findEligibleUserIds(retentionYears: number, referenceDate?: Date): Promise<string[]> {
     const cutoffDate = this.computeCutoffDate(retentionYears, referenceDate);
 
     const sql = `
@@ -126,7 +120,7 @@ export class RgpdRepository implements IRgpdRepository {
     `;
 
     const res = await query<{ id: string }>(sql, [cutoffDate]);
-    return res.rows.map((r) => r.id);
+    return res.rows.map(r => r.id);
   }
 
   /**
@@ -137,13 +131,13 @@ export class RgpdRepository implements IRgpdRepository {
 
     // 1. Nombre de comptes actifs
     const activeRes = await query<{ count: string }>(
-      `SELECT COUNT(*) as count FROM users WHERE statut = 'ACTIF';`
+      `SELECT COUNT(*) as count FROM users WHERE statut = 'ACTIF';`,
     );
     const comptesActifs = parseInt(activeRes.rows[0]?.count || '0', 10);
 
     // 2. Nombre de comptes déjà anonymisés
     const anonRes = await query<{ count: string }>(
-      `SELECT COUNT(*) as count FROM users WHERE statut = 'ANONYMISE';`
+      `SELECT COUNT(*) as count FROM users WHERE statut = 'ANONYMISE';`,
     );
     const comptesAnonymises = parseInt(anonRes.rows[0]?.count || '0', 10);
 
@@ -157,7 +151,7 @@ export class RgpdRepository implements IRgpdRepository {
        FROM audit_logs 
        WHERE action = 'ANONYMISATION' 
        ORDER BY created_at DESC 
-       LIMIT 1;`
+       LIMIT 1;`,
     );
     const derniereExecution = auditRes.rows[0]?.created_at
       ? new Date(auditRes.rows[0].created_at).toISOString()
@@ -182,10 +176,7 @@ export class RgpdRepository implements IRgpdRepository {
    * 5. audit_logs: consignation immuable SANS données personnelles
    * 6. Données comptables et réservations : préservées sans altération
    */
-  async anonymizeUser(
-    userId: string,
-    context: AnonymisationExecutionContext
-  ): Promise<boolean> {
+  async anonymizeUser(userId: string, context: AnonymisationExecutionContext): Promise<boolean> {
     const pool = getPool();
     const client = await pool.connect();
 
@@ -204,7 +195,7 @@ export class RgpdRepository implements IRgpdRepository {
              anonymized_at = CURRENT_TIMESTAMP,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $2 AND statut != 'ANONYMISE';`,
-        [anonymizedEmail, userId]
+        [anonymizedEmail, userId],
       );
 
       if ((updateUsersRes.rowCount ?? 0) === 0) {
@@ -230,14 +221,11 @@ export class RgpdRepository implements IRgpdRepository {
              justificatif_domicile_date = NULL,
              updated_at = CURRENT_TIMESTAMP
          WHERE user_id = $1;`,
-        [userId]
+        [userId],
       );
 
       // 3. Purge des notifications personnelles
-      await client.query(
-        `DELETE FROM notifications WHERE user_id = $1;`,
-        [userId]
-      );
+      await client.query(`DELETE FROM notifications WHERE user_id = $1;`, [userId]);
 
       // 4. Purge des justificatifs personnels sensibles téléversés
       await client.query(
@@ -252,7 +240,7 @@ export class RgpdRepository implements IRgpdRepository {
              updated_at = CURRENT_TIMESTAMP
          WHERE uploader_user_id = $1
            AND type IN ('JUSTIFICATIF_DOMICILE', 'ATTESTATION_ASSURANCE');`,
-        [userId]
+        [userId],
       );
 
       // 5. Journalisation d'audit SANS AUCUNE DONNÉE PERSONNELLE
@@ -282,7 +270,7 @@ export class RgpdRepository implements IRgpdRepository {
           context.userAgent || 'PubliLoc Core RGPD Service',
           userId,
           JSON.stringify(auditDetails),
-        ]
+        ],
       );
 
       await client.query('COMMIT');
@@ -337,7 +325,7 @@ export class RgpdRepository implements IRgpdRepository {
         params.entiteType,
         params.entiteId,
         JSON.stringify(params.details),
-      ]
+      ],
     );
   }
 
@@ -372,7 +360,7 @@ export class RgpdRepository implements IRgpdRepository {
        LEFT JOIN payments p ON p.invoice_id = i.id
        WHERE u.id = $1
        GROUP BY u.id;`,
-      [userId]
+      [userId],
     );
 
     const row = res.rows[0];

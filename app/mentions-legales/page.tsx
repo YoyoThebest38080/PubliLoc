@@ -38,7 +38,8 @@ export default function MentionsLegalesPage() {
             Mentions Légales &amp; Informations Réglementaires
           </h1>
           <p className="text-sm text-slate-600">
-            Informations relatives à l&apos;éditeur et à l&apos;hébergeur du service public numérique PubliLoc.
+            Informations relatives à l&apos;éditeur et à l&apos;hébergeur du service public
+            numérique PubliLoc.
           </p>
         </div>
 
@@ -52,7 +53,8 @@ export default function MentionsLegalesPage() {
           </CardHeader>
           <CardContent className="p-6 pt-0 space-y-4 text-xs text-slate-700 leading-relaxed">
             <p>
-              Le portail de réservation des espaces et équipements communaux est édité et administré par :
+              Le portail de réservation des espaces et équipements communaux est édité et administré
+              par :
             </p>
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
               <p className="font-bold text-slate-900 text-sm flex items-center gap-2">
@@ -81,7 +83,9 @@ export default function MentionsLegalesPage() {
 
             {commune.mentionsLegalesTexte && (
               <div className="p-4 bg-slate-50/50 border border-slate-200 rounded-xl space-y-2">
-                <p className="font-semibold text-slate-800 text-xs">Texte réglementaire communal :</p>
+                <p className="font-semibold text-slate-800 text-xs">
+                  Texte réglementaire communal :
+                </p>
                 <p className="whitespace-pre-wrap text-slate-600 text-xs leading-relaxed">
                   {commune.mentionsLegalesTexte}
                 </p>
@@ -100,10 +104,12 @@ export default function MentionsLegalesPage() {
           </CardHeader>
           <CardContent className="p-6 pt-0 text-xs text-slate-700 leading-relaxed space-y-2">
             <p>
-              Le directeur de la publication est le représentant légal de la collectivité, en sa qualité de Maire / Président de <strong>{commune.nomCommune}</strong>.
+              Le directeur de la publication est le représentant légal de la collectivité, en sa
+              qualité de Maire / Président de <strong>{commune.nomCommune}</strong>.
             </p>
             <p className="text-slate-500">
-              Responsable de la rédaction et de la validation des contenus éditoriaux : Service Fêtes, Cérémonies et Logistique Événementielle.
+              Responsable de la rédaction et de la validation des contenus éditoriaux : Service
+              Fêtes, Cérémonies et Logistique Événementielle.
             </p>
           </CardContent>
         </Card>
@@ -118,10 +124,16 @@ export default function MentionsLegalesPage() {
           </CardHeader>
           <CardContent className="p-6 pt-0 text-xs text-slate-700 leading-relaxed space-y-3">
             <p>
-              La plateforme logicielle PubliLoc et ses bases de données relationnelles sont hébergées sur une infrastructure cloud souveraine et sécurisée, localisée en Union Européenne, répondant aux exigences strictes du RGPD et certifiée ISO 27001 et Hébergement de Données de Santé (HDS).
+              La plateforme logicielle PubliLoc et ses bases de données relationnelles sont
+              hébergées sur une infrastructure cloud souveraine et sécurisée, localisée en Union
+              Européenne, répondant aux exigences strictes du RGPD et certifiée ISO 27001 et
+              Hébergement de Données de Santé (HDS).
             </p>
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xxs text-slate-600">
-              <span className="font-bold text-slate-800">Conception &amp; Architecture :</span> LTechnologie &amp; Conseil &mdash; Système d&apos;Information Communale conforme aux standards étatiques d&apos;interopérabilité et d&apos;accessibilité numérique (RGAA 4.1).
+              <span className="font-bold text-slate-800">Conception &amp; Architecture :</span>{' '}
+              LTechnologie &amp; Conseil &mdash; Système d&apos;Information Communale conforme aux
+              standards étatiques d&apos;interopérabilité et d&apos;accessibilité numérique (RGAA
+              4.1).
             </div>
           </CardContent>
         </Card>

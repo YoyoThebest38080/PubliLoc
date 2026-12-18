@@ -82,7 +82,7 @@ describe('DocumentsService Unit Tests', () => {
 
       const mockRepo: Partial<IDocumentsRepository> = {
         findByReference: async () => null,
-        create: async (data) => {
+        create: async data => {
           capturedInput = data;
           return createSampleDocument({
             reference: data.reference,
@@ -128,7 +128,7 @@ describe('DocumentsService Unit Tests', () => {
           assert(err instanceof ConflictError);
           assert(err.message.includes('existe déjà'));
           return true;
-        }
+        },
       );
     });
   });
@@ -142,14 +142,14 @@ describe('DocumentsService Unit Tests', () => {
         (err: unknown) => {
           assert(err instanceof UnauthorizedError);
           return true;
-        }
+        },
       );
     });
 
     it('should allow manager to list all documents with optional filters', async () => {
       let capturedFilters: DocumentFilterOptions | undefined;
       const mockRepo: Partial<IDocumentsRepository> = {
-        findAll: async (filters) => {
+        findAll: async filters => {
           capturedFilters = filters;
           return [createSampleDocument(), createSampleDocument({ id: 'doc-uuid-2' })];
         },
@@ -158,7 +158,7 @@ describe('DocumentsService Unit Tests', () => {
       const service = new DocumentsService(mockRepo as IDocumentsRepository);
       const docs = await service.listDocuments(
         { type: 'CONVENTION', uploader_user_id: 'citoyen-uuid-1' },
-        dummyManager
+        dummyManager,
       );
 
       assert.strictEqual(docs.length, 2);
@@ -169,7 +169,7 @@ describe('DocumentsService Unit Tests', () => {
     it('should restrict regular citizen to their own documents', async () => {
       let capturedFilters: DocumentFilterOptions | undefined;
       const mockRepo: Partial<IDocumentsRepository> = {
-        findAll: async (filters) => {
+        findAll: async filters => {
           capturedFilters = filters;
           return [createSampleDocument()];
         },
@@ -190,7 +190,7 @@ describe('DocumentsService Unit Tests', () => {
         (err: unknown) => {
           assert(err instanceof ForbiddenError);
           return true;
-        }
+        },
       );
     });
   });
@@ -208,7 +208,7 @@ describe('DocumentsService Unit Tests', () => {
         (err: unknown) => {
           assert(err instanceof NotFoundError);
           return true;
-        }
+        },
       );
     });
 
@@ -249,7 +249,7 @@ describe('DocumentsService Unit Tests', () => {
         (err: unknown) => {
           assert(err instanceof ForbiddenError);
           return true;
-        }
+        },
       );
     });
   });
@@ -260,11 +260,15 @@ describe('DocumentsService Unit Tests', () => {
 
       await assert.rejects(
         async () =>
-          service.updateVerificationStatus('doc-uuid-1', { statut_verification: 'VALIDE' }, dummyCitoyen),
+          service.updateVerificationStatus(
+            'doc-uuid-1',
+            { statut_verification: 'VALIDE' },
+            dummyCitoyen,
+          ),
         (err: unknown) => {
           assert(err instanceof ForbiddenError);
           return true;
-        }
+        },
       );
     });
 
@@ -277,11 +281,15 @@ describe('DocumentsService Unit Tests', () => {
 
       await assert.rejects(
         async () =>
-          service.updateVerificationStatus('doc-uuid-1', { statut_verification: 'VALIDE' }, dummyManager),
+          service.updateVerificationStatus(
+            'doc-uuid-1',
+            { statut_verification: 'VALIDE' },
+            dummyManager,
+          ),
         (err: unknown) => {
           assert(err instanceof NotFoundError);
           return true;
-        }
+        },
       );
     });
 
@@ -295,12 +303,16 @@ describe('DocumentsService Unit Tests', () => {
 
       await assert.rejects(
         async () =>
-          service.updateVerificationStatus(sample.id, { statut_verification: 'VALIDE' }, dummyManager),
+          service.updateVerificationStatus(
+            sample.id,
+            { statut_verification: 'VALIDE' },
+            dummyManager,
+          ),
         (err: unknown) => {
           assert(err instanceof ValidationError);
           assert(err.message.includes('purgé'));
           return true;
-        }
+        },
       );
     });
 
@@ -321,7 +333,7 @@ describe('DocumentsService Unit Tests', () => {
       const res = await service.updateVerificationStatus(
         initial.id,
         { statut_verification: 'VALIDE' },
-        dummyManager
+        dummyManager,
       );
 
       assert.strictEqual(capturedStatut, 'VALIDE');
@@ -350,7 +362,7 @@ describe('DocumentsService Unit Tests', () => {
       const res = await service.updateVerificationStatus(
         initial.id,
         { statut_verification: 'REJETE', motif_rejet: 'Document illisible' },
-        dummyAdmin
+        dummyAdmin,
       );
 
       assert.strictEqual(capturedStatut, 'REJETE');
@@ -371,13 +383,13 @@ describe('DocumentsService Unit Tests', () => {
           service.updateVerificationStatus(
             sample.id,
             { statut_verification: 'PURGE', motif_rejet: 'Droit à l effacement' },
-            dummyCitoyen
+            dummyCitoyen,
           ),
         (err: unknown) => {
           assert(err instanceof ForbiddenError);
           assert(err.message.includes('administrateurs'));
           return true;
-        }
+        },
       );
     });
 
@@ -394,13 +406,13 @@ describe('DocumentsService Unit Tests', () => {
           service.updateVerificationStatus(
             sample.id,
             { statut_verification: 'PURGE', motif_rejet: 'Purge demandée par usager' },
-            dummyManager
+            dummyManager,
           ),
         (err: unknown) => {
           assert(err instanceof ForbiddenError);
           assert(err.message.includes('administrateurs'));
           return true;
-        }
+        },
       );
     });
 
@@ -417,13 +429,13 @@ describe('DocumentsService Unit Tests', () => {
           service.updateVerificationStatus(
             sample.id,
             { statut_verification: 'PURGE', motif_rejet: '   ' },
-            dummyAdmin
+            dummyAdmin,
           ),
         (err: unknown) => {
           assert(err instanceof ValidationError);
           assert(err.message.includes('motif est obligatoire'));
           return true;
-        }
+        },
       );
     });
 
@@ -440,13 +452,13 @@ describe('DocumentsService Unit Tests', () => {
           service.updateVerificationStatus(
             sample.id,
             { statut_verification: 'VALIDE' },
-            dummyAdmin
+            dummyAdmin,
           ),
         (err: unknown) => {
           assert(err instanceof ValidationError);
           assert(err.message.includes('purgé'));
           return true;
-        }
+        },
       );
 
       await assert.rejects(
@@ -454,13 +466,13 @@ describe('DocumentsService Unit Tests', () => {
           service.updateVerificationStatus(
             sample.id,
             { statut_verification: 'PURGE', motif_rejet: 'Nouvelle tentative' },
-            dummyAdmin
+            dummyAdmin,
           ),
         (err: unknown) => {
           assert(err instanceof ValidationError);
           assert(err.message.includes('purgé'));
           return true;
-        }
+        },
       );
     });
 
@@ -472,7 +484,10 @@ describe('DocumentsService Unit Tests', () => {
       const updated = createSampleDocument({
         statut_verification: 'PURGE',
         storage_uri: '',
-        metadata: { motif_purge: 'Demande effacement RGPD', motif_rejet: 'Demande effacement RGPD' },
+        metadata: {
+          motif_purge: 'Demande effacement RGPD',
+          motif_rejet: 'Demande effacement RGPD',
+        },
       });
 
       let deletedUri: string | undefined;
@@ -488,7 +503,11 @@ describe('DocumentsService Unit Tests', () => {
         findById: async () => initial,
         updateVerificationStatus: async (id, statut, motif) => {
           dbUpdated = true;
-          assert.strictEqual(deletedUri, initial.storage_uri, 'Physical deletion must occur before DB update');
+          assert.strictEqual(
+            deletedUri,
+            initial.storage_uri,
+            'Physical deletion must occur before DB update',
+          );
           assert.strictEqual(statut, 'PURGE');
           assert.strictEqual(motif, 'Demande effacement RGPD');
           return updated;
@@ -497,13 +516,13 @@ describe('DocumentsService Unit Tests', () => {
 
       const service = new DocumentsService(
         mockRepo as IDocumentsRepository,
-        () => mockStorage as IDocumentStorage
+        () => mockStorage as IDocumentStorage,
       );
 
       const res = await service.updateVerificationStatus(
         initial.id,
         { statut_verification: 'PURGE', motif_rejet: 'Demande effacement RGPD' },
-        dummyAdmin
+        dummyAdmin,
       );
 
       assert.strictEqual(deletedUri, 'local://documents/2026/justif_123.pdf');
@@ -537,7 +556,7 @@ describe('DocumentsService Unit Tests', () => {
 
       const service = new DocumentsService(
         mockRepo as IDocumentsRepository,
-        () => mockStorage as IDocumentStorage
+        () => mockStorage as IDocumentStorage,
       );
 
       await assert.rejects(
@@ -545,15 +564,19 @@ describe('DocumentsService Unit Tests', () => {
           service.updateVerificationStatus(
             initial.id,
             { statut_verification: 'PURGE', motif_rejet: 'Purge automatique' },
-            dummyAdmin
+            dummyAdmin,
           ),
         (err: unknown) => {
           assert.strictEqual(err, storageError);
           return true;
-        }
+        },
       );
 
-      assert.strictEqual(dbUpdateCalled, false, 'Database must not be updated if physical deletion failed');
+      assert.strictEqual(
+        dbUpdateCalled,
+        false,
+        'Database must not be updated if physical deletion failed',
+      );
     });
 
     it('should proceed with database purge if physical file is already absent (ENOENT / 404)', async () => {
@@ -586,16 +609,20 @@ describe('DocumentsService Unit Tests', () => {
 
       const service = new DocumentsService(
         mockRepo as IDocumentsRepository,
-        () => mockStorage as IDocumentStorage
+        () => mockStorage as IDocumentStorage,
       );
 
       const res = await service.updateVerificationStatus(
         initial.id,
         { statut_verification: 'PURGE', motif_rejet: 'Purge fichier orphelin' },
-        dummyAdmin
+        dummyAdmin,
       );
 
-      assert.strictEqual(dbUpdateCalled, true, 'Database must be updated if file is already absent');
+      assert.strictEqual(
+        dbUpdateCalled,
+        true,
+        'Database must be updated if file is already absent',
+      );
       assert.strictEqual(res.statut_verification, 'PURGE');
       assert.strictEqual(res.storage_uri, '');
     });

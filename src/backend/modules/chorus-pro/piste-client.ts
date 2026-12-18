@@ -34,22 +34,20 @@ export interface IPisteChorusClient {
   getOAuthToken(config: ChorusProConfig): Promise<string>;
   soumettreFacture(
     params: ChorusProSoumettreParams,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProSoumettreResponse>;
   consulterFacture(
     identifiantFactureCPP: string | number,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProConsulterResponse>;
   rechercherStructure(
     siret: string,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProRechercherStructureResponse>;
-  recupererRattachements(
-    config: ChorusProConfig
-  ): Promise<ChorusProRattachementsResponse>;
+  recupererRattachements(config: ChorusProConfig): Promise<ChorusProRattachementsResponse>;
   recupererCoordonneesBancaires(
     idStructure: number,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProCoordBancairesResponse>;
 }
 
@@ -104,7 +102,7 @@ export class PisteChorusClient implements IPisteChorusClient {
         meta: { status: resp.status, body: errText },
       });
       throw new Error(
-        `Authentification PISTE échouée (${resp.status}): ${errText || 'Identifiants PISTE invalides'}`
+        `Authentification PISTE échouée (${resp.status}): ${errText || 'Identifiants PISTE invalides'}`,
       );
     }
 
@@ -124,9 +122,9 @@ export class PisteChorusClient implements IPisteChorusClient {
    * Construction de l'en-tête technique cpro-account
    */
   public getCproAccountHeader(config: ChorusProConfig): string {
-    return Buffer.from(
-      `${config.identifiantTechnique}:${config.motDePasseTechnique}`
-    ).toString('base64');
+    return Buffer.from(`${config.identifiantTechnique}:${config.motDePasseTechnique}`).toString(
+      'base64',
+    );
   }
 
   /**
@@ -143,7 +141,7 @@ export class PisteChorusClient implements IPisteChorusClient {
    */
   async soumettreFacture(
     params: ChorusProSoumettreParams,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProSoumettreResponse> {
     const url = `${this.getApiBaseUrl(config)}/factures/v1/soumettre`;
     const token = await this.getOAuthToken(config);
@@ -187,7 +185,7 @@ export class PisteChorusClient implements IPisteChorusClient {
    */
   async consulterFacture(
     identifiantFactureCPP: string | number,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProConsulterResponse> {
     const url = `${this.getApiBaseUrl(config)}/factures/v1/consulter/fournisseur`;
     const token = await this.getOAuthToken(config);
@@ -216,7 +214,7 @@ export class PisteChorusClient implements IPisteChorusClient {
    */
   async rechercherStructure(
     siret: string,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProRechercherStructureResponse> {
     const url = `${this.getApiBaseUrl(config)}/structures/v1/rechercher`;
     const token = await this.getOAuthToken(config);
@@ -246,9 +244,7 @@ export class PisteChorusClient implements IPisteChorusClient {
   /**
    * Récupération des rattachements de l'utilisateur technique pour obtenir idUtilisateurCourant
    */
-  async recupererRattachements(
-    config: ChorusProConfig
-  ): Promise<ChorusProRattachementsResponse> {
+  async recupererRattachements(config: ChorusProConfig): Promise<ChorusProRattachementsResponse> {
     const url = `${this.getApiBaseUrl(config)}/utilisateurs/v1/monCompte/recuperer/rattachements`;
     const token = await this.getOAuthToken(config);
     const cproHeader = this.getCproAccountHeader(config);
@@ -274,7 +270,7 @@ export class PisteChorusClient implements IPisteChorusClient {
    */
   async recupererCoordonneesBancaires(
     idStructure: number,
-    config: ChorusProConfig
+    config: ChorusProConfig,
   ): Promise<ChorusProCoordBancairesResponse> {
     const url = `${this.getApiBaseUrl(config)}/transverses/v1/recuperer/coordbanc/valides`;
     const token = await this.getOAuthToken(config);

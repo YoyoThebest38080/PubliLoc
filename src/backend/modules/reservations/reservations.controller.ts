@@ -24,7 +24,11 @@ import {
   reservationRevenusQuerySchema,
 } from './reservations.schemas';
 import { requireAuth, requireGestionnaire } from '../../middlewares/auth.middleware';
-import { validateRequestBody, validateQueryParams, validateInput } from '../../middlewares/validation.middleware';
+import {
+  validateRequestBody,
+  validateQueryParams,
+  validateInput,
+} from '../../middlewares/validation.middleware';
 import { ValidationError } from '../../errors/app-error';
 import {
   getOrCreateCorrelationId,
@@ -62,7 +66,7 @@ export class ReservationsController {
           success: true,
           data: reservation,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -70,7 +74,7 @@ export class ReservationsController {
       return handleControllerError(
         error,
         correlationId,
-        'ReservationsController.createReservation'
+        'ReservationsController.createReservation',
       );
     }
   }
@@ -99,7 +103,7 @@ export class ReservationsController {
             dateDebut: queryParams.dateDebut,
             dateFin: queryParams.dateFin,
           },
-          correlationId
+          correlationId,
         );
       } else {
         result = await this.service.getAllReservations(
@@ -111,7 +115,7 @@ export class ReservationsController {
             page: queryParams.page,
             limit: queryParams.limit,
           },
-          correlationId
+          correlationId,
         );
       }
 
@@ -150,7 +154,7 @@ export class ReservationsController {
             success: false,
             error: { message: 'Identifiant de réservation requis' },
           },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
         return withCorrelationHeader(response, correlationId);
       }
@@ -167,7 +171,7 @@ export class ReservationsController {
       return handleControllerError(
         error,
         correlationId,
-        'ReservationsController.getReservationById'
+        'ReservationsController.getReservationById',
       );
     }
   }
@@ -191,7 +195,7 @@ export class ReservationsController {
             success: false,
             error: { message: 'Identifiant de réservation requis' },
           },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
         return withCorrelationHeader(response, correlationId);
       }
@@ -208,7 +212,7 @@ export class ReservationsController {
       return handleControllerError(
         error,
         correlationId,
-        'ReservationsController.validerReservation'
+        'ReservationsController.validerReservation',
       );
     }
   }
@@ -243,7 +247,7 @@ export class ReservationsController {
       return handleControllerError(
         error,
         correlationId,
-        'ReservationsController.cloturerReservation'
+        'ReservationsController.cloturerReservation',
       );
     }
   }
@@ -267,7 +271,7 @@ export class ReservationsController {
             success: false,
             error: { message: 'Identifiant de réservation requis' },
           },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
         return withCorrelationHeader(response, correlationId);
       }
@@ -278,7 +282,7 @@ export class ReservationsController {
         id,
         user,
         body.motifRefus,
-        correlationId
+        correlationId,
       );
 
       const response = NextResponse.json({
@@ -291,7 +295,7 @@ export class ReservationsController {
       return handleControllerError(
         error,
         correlationId,
-        'ReservationsController.refuserReservation'
+        'ReservationsController.refuserReservation',
       );
     }
   }
@@ -316,7 +320,7 @@ export class ReservationsController {
             success: false,
             error: { message: 'Identifiant de réservation requis' },
           },
-          { status: HttpStatus.BAD_REQUEST }
+          { status: HttpStatus.BAD_REQUEST },
         );
         return withCorrelationHeader(response, correlationId);
       }
@@ -337,7 +341,7 @@ export class ReservationsController {
         id,
         user,
         body.motifAnnulation,
-        correlationId
+        correlationId,
       );
 
       const response = NextResponse.json({
@@ -350,7 +354,7 @@ export class ReservationsController {
       return handleControllerError(
         error,
         correlationId,
-        'ReservationsController.annulerReservation'
+        'ReservationsController.annulerReservation',
       );
     }
   }
@@ -384,7 +388,7 @@ export class ReservationsController {
       return handleControllerError(
         error,
         correlationId,
-        'ReservationsController.getReservationsRevenus'
+        'ReservationsController.getReservationsRevenus',
       );
     }
   }
@@ -401,9 +405,10 @@ export class ReservationsController {
       const input = await validateRequestBody(req, createReservationSchema);
 
       if (!input.recurrence) {
-        throw new ValidationError("Les paramètres de récurrence sont obligatoires pour créer une série.", [
-          { path: 'recurrence', message: 'Paramètre de récurrence requis' },
-        ]);
+        throw new ValidationError(
+          'Les paramètres de récurrence sont obligatoires pour créer une série.',
+          [{ path: 'recurrence', message: 'Paramètre de récurrence requis' }],
+        );
       }
 
       const result = await this.service.createReservationSeries(user.sub, input, {
@@ -415,16 +420,12 @@ export class ReservationsController {
           success: true,
           data: result,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'ReservationsController.createSeries'
-      );
+      return handleControllerError(error, correlationId, 'ReservationsController.createSeries');
     }
   }
 
@@ -446,11 +447,7 @@ export class ReservationsController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'ReservationsController.getUserSeries'
-      );
+      return handleControllerError(error, correlationId, 'ReservationsController.getUserSeries');
     }
   }
 
@@ -479,11 +476,7 @@ export class ReservationsController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'ReservationsController.getSeriesById'
-      );
+      return handleControllerError(error, correlationId, 'ReservationsController.getSeriesById');
     }
   }
 
@@ -513,11 +506,7 @@ export class ReservationsController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'ReservationsController.validerSerie'
-      );
+      return handleControllerError(error, correlationId, 'ReservationsController.validerSerie');
     }
   }
 
@@ -548,11 +537,7 @@ export class ReservationsController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'ReservationsController.refuserSerie'
-      );
+      return handleControllerError(error, correlationId, 'ReservationsController.refuserSerie');
     }
   }
 
@@ -585,7 +570,7 @@ export class ReservationsController {
         seriesId,
         user,
         input.motifAnnulation,
-        pivotDate
+        pivotDate,
       );
 
       const response = NextResponse.json({
@@ -595,11 +580,7 @@ export class ReservationsController {
 
       return withCorrelationHeader(response, correlationId);
     } catch (error: unknown) {
-      return handleControllerError(
-        error,
-        correlationId,
-        'ReservationsController.annulerSerie'
-      );
+      return handleControllerError(error, correlationId, 'ReservationsController.annulerSerie');
     }
   }
 }

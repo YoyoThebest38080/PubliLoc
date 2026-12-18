@@ -101,7 +101,9 @@ export function navigateMonth(currentDate: Date, direction: 'prev' | 'next'): Da
  */
 export function canNavigatePrev(currentDate: Date, minDate: Date = CALENDAR_MIN_DATE): boolean {
   const prevMonthDate = navigateMonth(currentDate, 'prev');
-  return prevMonthDate.getTime() >= new Date(minDate.getFullYear(), minDate.getMonth(), 1).getTime();
+  return (
+    prevMonthDate.getTime() >= new Date(minDate.getFullYear(), minDate.getMonth(), 1).getTime()
+  );
 }
 
 /**
@@ -109,7 +111,9 @@ export function canNavigatePrev(currentDate: Date, minDate: Date = CALENDAR_MIN_
  */
 export function canNavigateNext(currentDate: Date, maxDate: Date = CALENDAR_MAX_DATE): boolean {
   const nextMonthDate = navigateMonth(currentDate, 'next');
-  return nextMonthDate.getTime() <= new Date(maxDate.getFullYear(), maxDate.getMonth(), 1).getTime();
+  return (
+    nextMonthDate.getTime() <= new Date(maxDate.getFullYear(), maxDate.getMonth(), 1).getTime()
+  );
 }
 
 /**

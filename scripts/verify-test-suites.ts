@@ -40,9 +40,7 @@ export function verifyTestSuitesRegistration(rootDir: string = process.cwd()): V
   const testScript: string = packageJson.scripts?.test || '';
   const testIntegrityScript: string = packageJson.scripts?.['test:integrity'] || '';
 
-  const integrationFiles = fs
-    .readdirSync(integrationDir)
-    .filter((file) => file.endsWith('.test.ts'));
+  const integrationFiles = fs.readdirSync(integrationDir).filter(file => file.endsWith('.test.ts'));
 
   const errors: string[] = [];
   let registeredInTestCount = 0;
@@ -54,19 +52,19 @@ export function verifyTestSuitesRegistration(rootDir: string = process.cwd()): V
     if (file === 'database-integrity.test.ts') {
       if (!testIntegrityScript.includes(relativePath)) {
         errors.push(
-          `Le fichier isolé '${relativePath}' doit être référencé dans le script 'test:integrity' de package.json.`
+          `Le fichier isolé '${relativePath}' doit être référencé dans le script 'test:integrity' de package.json.`,
         );
       }
       if (testScript.includes(relativePath)) {
         errors.push(
-          `Le fichier isolé '${relativePath}' ne doit PAS être référencé dans le script 'test' standard de package.json afin de préserver son isolation transactionnelle.`
+          `Le fichier isolé '${relativePath}' ne doit PAS être référencé dans le script 'test' standard de package.json afin de préserver son isolation transactionnelle.`,
         );
       }
     } else {
       // All other integration tests must be registered in the test script
       if (!testScript.includes(relativePath)) {
         errors.push(
-          `Suite d'intégration non enregistrée : '${relativePath}' existe sur le disque mais n'est pas référencée dans le script 'test' de package.json.`
+          `Suite d'intégration non enregistrée : '${relativePath}' existe sur le disque mais n'est pas référencée dans le script 'test' de package.json.`,
         );
       } else {
         registeredInTestCount++;
@@ -94,7 +92,7 @@ if (process.argv[1] && process.argv[1].endsWith('verify-test-suites.ts')) {
     process.exit(1);
   } else {
     console.log(
-      `✅ Complétude des suites de tests vérifiée avec succès : ${result.registeredInTest} suites d'intégration enregistrées dans 'test', 1 suite isolée dans 'test:integrity' (total : ${result.totalIntegrationTests}).`
+      `✅ Complétude des suites de tests vérifiée avec succès : ${result.registeredInTest} suites d'intégration enregistrées dans 'test', 1 suite isolée dans 'test:integrity' (total : ${result.totalIntegrationTests}).`,
     );
     process.exit(0);
   }

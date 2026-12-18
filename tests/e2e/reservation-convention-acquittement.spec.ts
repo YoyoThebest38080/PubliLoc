@@ -82,7 +82,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash_e2e', $2, 'ACTIF')
        RETURNING id;`,
-      [gestEmail, USER_ROLES.GESTIONNAIRE]
+      [gestEmail, USER_ROLES.GESTIONNAIRE],
     );
     gestionnaireUserId = gestRes.rows[0].id;
     createdUserIds.push(gestionnaireUserId);
@@ -98,7 +98,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
       `INSERT INTO users (email, password_hash, role_id, statut)
        VALUES ($1, 'dummy_hash_e2e', $2, 'ACTIF')
        RETURNING id;`,
-      [citoyenEmail, USER_ROLES.CITOYEN]
+      [citoyenEmail, USER_ROLES.CITOYEN],
     );
     citoyenUserId = citRes.rows[0].id;
     createdUserIds.push(citoyenUserId);
@@ -116,7 +116,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
          adresse_ligne1, code_postal, ville, justificatif_domicile_valide
        ) VALUES ($1, 'PARTICULIER_RESIDENT', 'Dupont', 'Jean', '04 74 18 20 00',
                  '12 rue de la Paix', '38080', 'L''Isle-d''Abeau', TRUE);`,
-      [citoyenUserId]
+      [citoyenUserId],
     );
 
     // 3. Salle municipale de test
@@ -126,7 +126,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
         capacite_assise, capacite_debout, surface_m2, actif
        ) VALUES ($1, $2, 'Salle de test E2E pour convention', '1 Place de la Mairie', '38080', 'L''Isle-d''Abeau', 120, 180, 200, TRUE)
        RETURNING id;`,
-      [`ROOM_${testRunId}`, `Salle Polyvalente ${testRunId}`]
+      [`ROOM_${testRunId}`, `Salle Polyvalente ${testRunId}`],
     );
     testRoomId = roomRes.rows[0].id;
     createdRoomIds.push(testRoomId);
@@ -139,7 +139,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
         date_effet, actif
        ) VALUES ($1, 'PARTICULIER_RESIDENT', 'JOURNEE', 25000, 20.0, 30000, 50000, '2026-01-01', TRUE)
        RETURNING id;`,
-      [testRoomId]
+      [testRoomId],
     );
     testRoomTariffId = tariffRes.rows[0].id;
     createdRoomTariffIds.push(testRoomTariffId);
@@ -241,7 +241,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
         headers: {
           authorization: `Bearer ${gestionnaireToken}`,
         },
-      }
+      },
     );
 
     const res = await patchValiderReservationRoute(patchReq, {
@@ -276,7 +276,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
       `SELECT id, reference, type, nom_fichier, mime_type, taille_octets, storage_uri, checksum_sha256, uploader_user_id
        FROM documents
        WHERE reference = $1;`,
-      [expectedConvRef]
+      [expectedConvRef],
     );
 
     assert.strictEqual(docRes.rowCount, 1, 'Un document CONVENTION doit exister en base');
@@ -315,15 +315,28 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
     }
 
     assert.ok(Buffer.isBuffer(fileBuffer), 'Le fichier physique doit être lu comme un Buffer');
-    assert.strictEqual(fileBuffer.length, Number(doc.taille_octets), 'La taille physique doit correspondre aux métadonnées');
+    assert.strictEqual(
+      fileBuffer.length,
+      Number(doc.taille_octets),
+      'La taille physique doit correspondre aux métadonnées',
+    );
 
     // Vérification de la validité du format PDF
     const pdfStr = fileBuffer.toString('latin1');
-    assert.ok(pdfStr.startsWith('%PDF-1.4'), 'Le fichier doit commencer par le header PDF %PDF-1.4');
+    assert.ok(
+      pdfStr.startsWith('%PDF-1.4'),
+      'Le fichier doit commencer par le header PDF %PDF-1.4',
+    );
     assert.ok(pdfStr.trimEnd().endsWith('%%EOF'), 'Le fichier doit se terminer par %%EOF');
-    assert.ok(pdfStr.includes('xref'), 'Le fichier doit comporter la table de références croisées (xref)');
+    assert.ok(
+      pdfStr.includes('xref'),
+      'Le fichier doit comporter la table de références croisées (xref)',
+    );
     assert.ok(pdfStr.includes(expectedConvRef), 'Le PDF doit contenir la référence de convention');
-    assert.ok(pdfStr.includes(reservationReference), 'Le PDF doit contenir la référence de réservation');
+    assert.ok(
+      pdfStr.includes(reservationReference),
+      'Le PDF doit contenir la référence de réservation',
+    );
     assert.ok(pdfStr.includes('Dupont'), 'Le PDF doit mentionner le nom de l usager');
 
     // Vérification de l'empreinte SHA-256
@@ -331,7 +344,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
     assert.strictEqual(
       calculatedSha256,
       conventionChecksumExpected,
-      'L empreinte SHA-256 physique doit correspondre exactement aux métadonnées'
+      'L empreinte SHA-256 physique doit correspondre exactement aux métadonnées',
     );
   });
 
@@ -342,7 +355,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
         headers: {
           authorization: `Bearer ${citoyenToken}`,
         },
-      }
+      },
     );
 
     const downloadRes = await getDownloadDocumentRoute(downloadReq, {
@@ -353,7 +366,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
     assert.strictEqual(
       downloadRes.headers.get('content-type'),
       'application/pdf',
-      'Le Content-Type doit être application/pdf'
+      'Le Content-Type doit être application/pdf',
     );
 
     const arrayBuffer = await downloadRes.arrayBuffer();
@@ -363,7 +376,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
     assert.strictEqual(
       downloadedBuffer.length,
       parseInt(downloadRes.headers.get('content-length') || '0', 10),
-      'La taille reçue doit correspondre à Content-Length'
+      'La taille reçue doit correspondre à Content-Length',
     );
 
     // Contrôle d'intégrité binaire : checksum du flux téléchargé vs checksum attendu
@@ -371,7 +384,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
     assert.strictEqual(
       downloadedSha256,
       conventionChecksumExpected,
-      'Le flux binaire téléchargé doit avoir un checksum SHA-256 identique au fichier stocké'
+      'Le flux binaire téléchargé doit avoir un checksum SHA-256 identique au fichier stocké',
     );
   });
 
@@ -390,7 +403,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
           methode_signature: 'VALIDATION_FORMELLE',
           role_signataire: 'USAGER',
         }),
-      }
+      },
     );
 
     const sigRes = await postDocumentSignaturesRoute(postSigReq, {
@@ -408,7 +421,10 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
     assert.strictEqual(sigJson.data.methode_signature, 'VALIDATION_FORMELLE');
     assert.strictEqual(sigJson.data.ip_signataire, '192.168.1.42');
     assert.ok(sigJson.data.date_signature, 'La signature doit être horodatée via date_signature');
-    assert.ok(sigJson.data.signature_hash, 'L empreinte de signature SHA-256 doit être enregistrée');
+    assert.ok(
+      sigJson.data.signature_hash,
+      'L empreinte de signature SHA-256 doit être enregistrée',
+    );
     assert.strictEqual(typeof sigJson.data.signature_hash, 'string');
     assert.strictEqual(sigJson.data.signature_hash.length, 64);
   });
@@ -420,7 +436,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
         headers: {
           authorization: `Bearer ${citoyenToken}`,
         },
-      }
+      },
     );
 
     const listRes = await getDocumentSignaturesRoute(getSigReq, {
@@ -431,7 +447,11 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
 
     const listJson = await listRes.json();
     assert.strictEqual(listJson.success, true);
-    assert.strictEqual(listJson.meta.total, 1, 'Il doit y avoir exactement 1 signature enregistrée');
+    assert.strictEqual(
+      listJson.meta.total,
+      1,
+      'Il doit y avoir exactement 1 signature enregistrée',
+    );
     assert.strictEqual(listJson.data.length, 1);
 
     const signature = listJson.data[0];
@@ -449,7 +469,7 @@ describe('E2E: Parcours Convention & Acquittement Formel (Base Réelle)', () => 
         headers: {
           authorization: `Bearer ${gestionnaireToken}`,
         },
-      }
+      },
     );
     const gestViewRes = await getDocumentSignaturesRoute(gestViewReq, {
       params: Promise.resolve({ id: conventionDocumentId }),

@@ -165,7 +165,9 @@ export default function MaterialsManagementPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'TOUS' | 'ACTIF' | 'INACTIF' | 'MAINTENANCE'>('TOUS');
+  const [statusFilter, setStatusFilter] = useState<'TOUS' | 'ACTIF' | 'INACTIF' | 'MAINTENANCE'>(
+    'TOUS',
+  );
 
   // Equipment Detail & Edit Modal
   const [selectedEqForDetails, setSelectedEqForDetails] = useState<EquipmentData | null>(null);
@@ -264,7 +266,7 @@ export default function MaterialsManagementPage() {
 
   // Validation according to backend Zod constraints
   const validateEquipmentForm = (
-    data: EquipmentFormData
+    data: EquipmentFormData,
   ): { errors: Record<string, string>; isValid: boolean } => {
     const errors: Record<string, string> = {};
 
@@ -359,7 +361,7 @@ export default function MaterialsManagementPage() {
         setDetailModalMode('details');
         toast.success(
           'Matériel mis à jour',
-          `Les informations de « ${updated.nom} » ont été enregistrées avec succès.`
+          `Les informations de « ${updated.nom} » ont été enregistrées avec succès.`,
         );
       } else {
         const msg = res.error?.message || 'Erreur lors de la mise à jour de l’équipement';
@@ -385,7 +387,7 @@ export default function MaterialsManagementPage() {
         setSelectedEqForDetails(updated);
         toast.success(
           'Statut mis à jour',
-          `Le matériel « ${updated.nom} » est maintenant ${newActif ? 'actif et disponible' : 'désactivé (réformé / hors service)'}.`
+          `Le matériel « ${updated.nom} » est maintenant ${newActif ? 'actif et disponible' : 'désactivé (réformé / hors service)'}.`,
         );
       } else {
         toast.error('Erreur', res.error?.message || 'Impossible de modifier le statut');
@@ -439,7 +441,7 @@ export default function MaterialsManagementPage() {
         setIsCreateOpen(false);
         toast.success(
           'Équipement créé',
-          `Le matériel « ${created.nom} » (code : ${created.code}) a été ajouté au stock municipal.`
+          `Le matériel « ${created.nom} » (code : ${created.code}) a été ajouté au stock municipal.`,
         );
         loadEquipments();
       } else {
@@ -486,12 +488,12 @@ export default function MaterialsManagementPage() {
     try {
       const res = await apiClient.post<any>(
         `/api/equipment/${selectedEquipment.id}/maintenances/${maintenanceId}/close`,
-        { statut: 'RESOLUE' }
+        { statut: 'RESOLUE' },
       );
       if (res.success) {
         toast.success(
           'Immobilisation clôturée',
-          'Le matériel a été remis dans le stock disponible communal.'
+          'Le matériel a été remis dans le stock disponible communal.',
         );
         loadMaintenances(selectedEquipment.id);
         loadEquipments();
@@ -516,7 +518,7 @@ export default function MaterialsManagementPage() {
     if (qty > selectedEquipment.quantiteDisponible) {
       toast.error(
         'Stock insuffisant',
-        `Vous ne pouvez immobiliser que ${selectedEquipment.quantiteDisponible} unité(s) actuellement disponible(s).`
+        `Vous ne pouvez immobiliser que ${selectedEquipment.quantiteDisponible} unité(s) actuellement disponible(s).`,
       );
       return;
     }
@@ -527,17 +529,14 @@ export default function MaterialsManagementPage() {
 
     setIsSubmittingMaint(true);
     try {
-      const res = await apiClient.post<any>(
-        `/api/equipment/${selectedEquipment.id}/maintenances`,
-        {
-          quantite: qty,
-          motif: newMaintMotif.trim(),
-        }
-      );
+      const res = await apiClient.post<any>(`/api/equipment/${selectedEquipment.id}/maintenances`, {
+        quantite: qty,
+        motif: newMaintMotif.trim(),
+      });
       if (res.success) {
         toast.success(
           'Immobilisation enregistrée',
-          `${qty} unité(s) mise(s) en révision avec succès.`
+          `${qty} unité(s) mise(s) en révision avec succès.`,
         );
         setShowAddForm(false);
         setNewMaintQty('1');
@@ -560,7 +559,8 @@ export default function MaterialsManagementPage() {
   const maintenanceCount = equipments.filter(e => e.quantiteEnMaintenance > 0).length;
 
   // Tri et pagination
-  type EquipmentSortField = 'nom' | 'categorie' | 'stock' | 'disponible' | 'maintenance' | 'caution' | 'statut';
+  type EquipmentSortField =
+    'nom' | 'categorie' | 'stock' | 'disponible' | 'maintenance' | 'caution' | 'statut';
   type SortDirection = 'asc' | 'desc';
   const [sortField, setSortField] = useState<EquipmentSortField>('nom');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
@@ -628,7 +628,7 @@ export default function MaterialsManagementPage() {
           break;
         }
         case 'statut': {
-          comparison = (a.actif === b.actif ? 0 : a.actif ? -1 : 1);
+          comparison = a.actif === b.actif ? 0 : a.actif ? -1 : 1;
           break;
         }
       }
@@ -649,7 +649,9 @@ export default function MaterialsManagementPage() {
       <AdminLayout title="Parc de Matériel &amp; Équipements">
         <div className="p-16 flex flex-col items-center justify-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-[var(--theme-primary)]" />
-          <p className="text-xs text-slate-500 font-medium">Vérification des droits d’accès gestionnaire...</p>
+          <p className="text-xs text-slate-500 font-medium">
+            Vérification des droits d’accès gestionnaire...
+          </p>
         </div>
       </AdminLayout>
     );
@@ -667,7 +669,9 @@ export default function MaterialsManagementPage() {
             Accès réservé aux gestionnaires municipaux
           </h2>
           <p className="text-xs text-slate-600 leading-relaxed">
-            La gestion du parc de matériel et des équipements prêtés est réservée aux profils <span className="font-semibold text-slate-800">GESTIONNAIRE</span> et <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
+            La gestion du parc de matériel et des équipements prêtés est réservée aux profils{' '}
+            <span className="font-semibold text-slate-800">GESTIONNAIRE</span> et{' '}
+            <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
           </p>
           <div className="pt-2">
             <Link href="/connexion">
@@ -690,11 +694,7 @@ export default function MaterialsManagementPage() {
       title="Parc de Matériel &amp; Équipements Prêtés"
       subtitle="Suivi des stocks, maintenances et cautions unitaires conformément au schéma SQL communal."
       actions={
-        <Button
-          size="sm"
-          leftIcon={<Plus className="w-4 h-4" />}
-          onClick={handleOpenCreateModal}
-        >
+        <Button size="sm" leftIcon={<Plus className="w-4 h-4" />} onClick={handleOpenCreateModal}>
           Ajouter un équipement
         </Button>
       }
@@ -884,7 +884,12 @@ export default function MaterialsManagementPage() {
             {/* Compteur indicatif */}
             <div className="text-xxs text-slate-500 pt-2 border-t border-slate-100 flex items-center justify-between">
               <span>
-                Affichage de <strong className="text-slate-700 font-semibold">{filteredEquipments.length}</strong> référence{filteredEquipments.length > 1 ? 's' : ''} sur <strong className="text-slate-700 font-semibold">{totalCount}</strong> au total
+                Affichage de{' '}
+                <strong className="text-slate-700 font-semibold">
+                  {filteredEquipments.length}
+                </strong>{' '}
+                référence{filteredEquipments.length > 1 ? 's' : ''} sur{' '}
+                <strong className="text-slate-700 font-semibold">{totalCount}</strong> au total
               </span>
               {(searchQuery || categoryFilter || statusFilter !== 'TOUS') && (
                 <span className="text-slate-400 font-medium">Filtres actifs appliqués</span>
@@ -925,9 +930,12 @@ export default function MaterialsManagementPage() {
         ) : filteredEquipments.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 space-y-3">
             <Filter className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="font-medium text-slate-800">Aucun matériel ne correspond aux critères de filtre sélectionnés</p>
+            <p className="font-medium text-slate-800">
+              Aucun matériel ne correspond aux critères de filtre sélectionnés
+            </p>
             <p className="text-xs text-slate-400">
-              {statusFilter !== 'TOUS' && `État : ${statusFilter === 'ACTIF' ? 'Opérationnels' : statusFilter === 'INACTIF' ? 'Hors service / Réformés' : 'En révision'}. `}
+              {statusFilter !== 'TOUS' &&
+                `État : ${statusFilter === 'ACTIF' ? 'Opérationnels' : statusFilter === 'INACTIF' ? 'Hors service / Réformés' : 'En révision'}. `}
               {categoryFilter && `Catégorie : ${categoryFilter}. `}
               {searchQuery && `Recherche : « ${searchQuery} ».`}
             </p>
@@ -950,7 +958,15 @@ export default function MaterialsManagementPage() {
             <Table caption="Inventaire du matériel communal">
               <TableHeader>
                 <TableRow>
-                  <TableHead aria-sort={sortField === 'nom' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'nom'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('nom')}
@@ -970,7 +986,15 @@ export default function MaterialsManagementPage() {
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'categorie' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'categorie'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('categorie')}
@@ -990,7 +1014,15 @@ export default function MaterialsManagementPage() {
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'stock' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'stock'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('stock')}
@@ -1010,7 +1042,15 @@ export default function MaterialsManagementPage() {
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'disponible' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'disponible'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('disponible')}
@@ -1030,7 +1070,15 @@ export default function MaterialsManagementPage() {
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'maintenance' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'maintenance'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('maintenance')}
@@ -1050,7 +1098,15 @@ export default function MaterialsManagementPage() {
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'caution' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'caution'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('caution')}
@@ -1070,7 +1126,15 @@ export default function MaterialsManagementPage() {
                       )}
                     </button>
                   </TableHead>
-                  <TableHead aria-sort={sortField === 'statut' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <TableHead
+                    aria-sort={
+                      sortField === 'statut'
+                        ? sortDirection === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort('statut')}
@@ -1223,7 +1287,9 @@ export default function MaterialsManagementPage() {
                 onSubmit={handleCreateMaintenance}
                 className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3"
               >
-                <h4 className="font-bold text-slate-900">Nouvelle immobilisation pour révision / panne</h4>
+                <h4 className="font-bold text-slate-900">
+                  Nouvelle immobilisation pour révision / panne
+                </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xxs font-semibold text-slate-600 mb-1">
@@ -1280,7 +1346,11 @@ export default function MaterialsManagementPage() {
             ) : maintenanceError ? (
               <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 flex items-center justify-between">
                 <span>{maintenanceError}</span>
-                <Button size="sm" variant="outline" onClick={() => loadMaintenances(selectedEquipment.id)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => loadMaintenances(selectedEquipment.id)}
+                >
                   Réessayer
                 </Button>
               </div>
@@ -1288,12 +1358,15 @@ export default function MaterialsManagementPage() {
               <div className="space-y-4">
                 <div>
                   <h5 className="font-semibold text-slate-700 text-xxs uppercase tracking-wider mb-2">
-                    En cours d’indisponibilité ({maintenances.filter(m => m.statut === 'EN_COURS').length})
+                    En cours d’indisponibilité (
+                    {maintenances.filter(m => m.statut === 'EN_COURS').length})
                   </h5>
                   {maintenances.filter(m => m.statut === 'EN_COURS').length === 0 ? (
                     <div className="p-4 bg-emerald-50/60 rounded-xl border border-emerald-200/80 text-emerald-800 text-xxs flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Toutes les unités sont opérationnelles. Aucune immobilisation en cours.</span>
+                      <span>
+                        Toutes les unités sont opérationnelles. Aucune immobilisation en cours.
+                      </span>
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -1309,11 +1382,14 @@ export default function MaterialsManagementPage() {
                                 <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-xxs">
                                   {m.quantite} unité(s)
                                 </span>
-                                <span className="font-semibold text-slate-800 text-xs">{m.motif}</span>
+                                <span className="font-semibold text-slate-800 text-xs">
+                                  {m.motif}
+                                </span>
                               </div>
                               <p className="text-xxs text-slate-400">
                                 Début : {new Date(m.dateDebut).toLocaleDateString('fr-FR')}
-                                {m.dateFin && ` • Fin prévue : ${new Date(m.dateFin).toLocaleDateString('fr-FR')}`}
+                                {m.dateFin &&
+                                  ` • Fin prévue : ${new Date(m.dateFin).toLocaleDateString('fr-FR')}`}
                               </p>
                             </div>
                             <Button
@@ -1334,7 +1410,8 @@ export default function MaterialsManagementPage() {
                 {maintenances.filter(m => m.statut !== 'EN_COURS').length > 0 && (
                   <div className="pt-3 border-t border-slate-100">
                     <h5 className="font-semibold text-slate-500 text-xxs uppercase tracking-wider mb-2">
-                      Historique des interventions clôturées ({maintenances.filter(m => m.statut !== 'EN_COURS').length})
+                      Historique des interventions clôturées (
+                      {maintenances.filter(m => m.statut !== 'EN_COURS').length})
                     </h5>
                     <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
                       {maintenances
@@ -1345,9 +1422,13 @@ export default function MaterialsManagementPage() {
                             className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xxs flex items-center justify-between text-slate-600"
                           >
                             <div>
-                              <span className="font-medium text-slate-800">{m.quantite} unité(s)</span> &bull; {m.motif}
+                              <span className="font-medium text-slate-800">
+                                {m.quantite} unité(s)
+                              </span>{' '}
+                              &bull; {m.motif}
                               <span className="text-slate-400 block">
-                                Clôturé le {m.dateFin ? new Date(m.dateFin).toLocaleDateString('fr-FR') : '-'}
+                                Clôturé le{' '}
+                                {m.dateFin ? new Date(m.dateFin).toLocaleDateString('fr-FR') : '-'}
                               </span>
                             </div>
                             <span className="px-2 py-0.5 rounded bg-slate-200/70 text-slate-700 text-xxs font-mono">
@@ -1410,7 +1491,9 @@ export default function MaterialsManagementPage() {
                   />
                   <div>
                     <p className="font-bold text-slate-800 text-sm">
-                      {selectedEqForDetails.actif ? 'Matériel actif au catalogue' : 'Matériel inactif / réformé'}
+                      {selectedEqForDetails.actif
+                        ? 'Matériel actif au catalogue'
+                        : 'Matériel inactif / réformé'}
                     </p>
                     <p className="text-slate-500 text-xxs">
                       {selectedEqForDetails.actif
@@ -1431,7 +1514,9 @@ export default function MaterialsManagementPage() {
                       <Power className="w-3.5 h-3.5" />
                     )
                   }
-                  onClick={() => handleToggleActif(selectedEqForDetails, !selectedEqForDetails.actif)}
+                  onClick={() =>
+                    handleToggleActif(selectedEqForDetails, !selectedEqForDetails.actif)
+                  }
                 >
                   {selectedEqForDetails.actif ? 'Désactiver le matériel' : 'Réactiver le matériel'}
                 </Button>
@@ -1440,11 +1525,17 @@ export default function MaterialsManagementPage() {
               {/* Description */}
               {selectedEqForDetails.description ? (
                 <div className="p-3 bg-white border border-slate-200 rounded-xl">
-                  <span className="font-semibold text-slate-700 block mb-1">Description &amp; Spécifications</span>
-                  <p className="text-slate-600 leading-relaxed">{selectedEqForDetails.description}</p>
+                  <span className="font-semibold text-slate-700 block mb-1">
+                    Description &amp; Spécifications
+                  </span>
+                  <p className="text-slate-600 leading-relaxed">
+                    {selectedEqForDetails.description}
+                  </p>
                 </div>
               ) : (
-                <p className="text-slate-400 italic">Aucune description renseignée pour ce matériel.</p>
+                <p className="text-slate-400 italic">
+                  Aucune description renseignée pour ce matériel.
+                </p>
               )}
 
               {/* Métriques et Attributs */}
@@ -1491,7 +1582,9 @@ export default function MaterialsManagementPage() {
                       'Aucune (stock centralisé)'}
                   </p>
                   <p className="text-xxs text-slate-500">
-                    {selectedEqForDetails.defaultRoomId ? `ID: ${selectedEqForDetails.defaultRoomId.substring(0, 8)}...` : 'Non rattaché'}
+                    {selectedEqForDetails.defaultRoomId
+                      ? `ID: ${selectedEqForDetails.defaultRoomId.substring(0, 8)}...`
+                      : 'Non rattaché'}
                   </p>
                 </div>
               </div>
@@ -1571,7 +1664,9 @@ export default function MaterialsManagementPage() {
                   type="number"
                   min="0"
                   value={editFormData.quantiteStock}
-                  onChange={e => setEditFormData({ ...editFormData, quantiteStock: e.target.value })}
+                  onChange={e =>
+                    setEditFormData({ ...editFormData, quantiteStock: e.target.value })
+                  }
                   error={editFormErrors.quantiteStock}
                 />
               </div>
@@ -1580,7 +1675,9 @@ export default function MaterialsManagementPage() {
                 <Select
                   label="Salle de rattachement par défaut (optionnelle)"
                   value={editFormData.defaultRoomId}
-                  onChange={e => setEditFormData({ ...editFormData, defaultRoomId: e.target.value })}
+                  onChange={e =>
+                    setEditFormData({ ...editFormData, defaultRoomId: e.target.value })
+                  }
                   placeholder="Aucune salle (stock centralisé)"
                   options={[
                     { value: '', label: 'Aucune salle (stock centralisé)' },
@@ -1595,7 +1692,9 @@ export default function MaterialsManagementPage() {
                   min="0"
                   step="1"
                   value={editFormData.cautionUnitaireEuros}
-                  onChange={e => setEditFormData({ ...editFormData, cautionUnitaireEuros: e.target.value })}
+                  onChange={e =>
+                    setEditFormData({ ...editFormData, cautionUnitaireEuros: e.target.value })
+                  }
                   error={editFormErrors.cautionUnitaireEuros}
                   placeholder="50"
                   helperText="Sera converti en centimes (ex: 50 € = 5000 centimes)"
@@ -1613,7 +1712,9 @@ export default function MaterialsManagementPage() {
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
                 <div>
                   <span className="font-semibold text-slate-800 block">Statut d’exploitation</span>
-                  <span className="text-slate-500 text-xxs">Activer ou désactiver ce matériel dans le catalogue</span>
+                  <span className="text-slate-500 text-xxs">
+                    Activer ou désactiver ce matériel dans le catalogue
+                  </span>
                 </div>
                 <label className="flex items-center gap-2 cursor-pointer font-bold text-slate-800">
                   <input
@@ -1712,7 +1813,9 @@ export default function MaterialsManagementPage() {
                 type="number"
                 min="0"
                 value={createFormData.quantiteStock}
-                onChange={e => setCreateFormData({ ...createFormData, quantiteStock: e.target.value })}
+                onChange={e =>
+                  setCreateFormData({ ...createFormData, quantiteStock: e.target.value })
+                }
                 error={createFormErrors.quantiteStock}
               />
             </div>
@@ -1721,7 +1824,9 @@ export default function MaterialsManagementPage() {
               <Select
                 label="Salle de rattachement par défaut (optionnelle)"
                 value={createFormData.defaultRoomId}
-                onChange={e => setCreateFormData({ ...createFormData, defaultRoomId: e.target.value })}
+                onChange={e =>
+                  setCreateFormData({ ...createFormData, defaultRoomId: e.target.value })
+                }
                 placeholder="Aucune salle (stock centralisé)"
                 options={[
                   { value: '', label: 'Aucune salle (stock centralisé)' },
@@ -1736,7 +1841,9 @@ export default function MaterialsManagementPage() {
                 min="0"
                 step="1"
                 value={createFormData.cautionUnitaireEuros}
-                onChange={e => setCreateFormData({ ...createFormData, cautionUnitaireEuros: e.target.value })}
+                onChange={e =>
+                  setCreateFormData({ ...createFormData, cautionUnitaireEuros: e.target.value })
+                }
                 error={createFormErrors.cautionUnitaireEuros}
                 placeholder="50"
                 helperText="Enregistré en centimes côté base de données"
@@ -1754,7 +1861,9 @@ export default function MaterialsManagementPage() {
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
               <div>
                 <span className="font-semibold text-slate-800 block">Disponibilité immédiate</span>
-                <span className="text-slate-500 text-xxs">Activer dès à présent dans le catalogue municipal</span>
+                <span className="text-slate-500 text-xxs">
+                  Activer dès à présent dans le catalogue municipal
+                </span>
               </div>
               <label className="flex items-center gap-2 cursor-pointer font-bold text-slate-800">
                 <input

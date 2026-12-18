@@ -37,7 +37,10 @@ export const taskStatusSchema = z.enum([
 ]);
 
 export const createTechnicalTaskSchema = z.object({
-  titre: z.string().min(1, 'Le titre est obligatoire').max(200, 'Titre trop long (max 200 caractères)'),
+  titre: z
+    .string()
+    .min(1, 'Le titre est obligatoire')
+    .max(200, 'Titre trop long (max 200 caractères)'),
   description: z.string().max(3000, 'Description trop longue').optional().nullable(),
   type: taskTypeSchema,
   priorite: taskPrioritySchema.default(TECHNICAL_TASK_PRIORITIES.NORMALE),
@@ -45,8 +48,17 @@ export const createTechnicalTaskSchema = z.object({
   reservation_id: z.string().uuid('Identifiant de réservation invalide').optional().nullable(),
   room_id: z.string().uuid('Identifiant de salle invalide').optional().nullable(),
   damage_id: z.string().uuid('Identifiant de dommage/dégradation invalide').optional().nullable(),
-  assigne_a_user_id: z.string().uuid('Identifiant d’utilisateur assigné invalide').optional().nullable(),
-  date_echeance: z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}/)).optional().nullable(),
+  assigne_a_user_id: z
+    .string()
+    .uuid('Identifiant d’utilisateur assigné invalide')
+    .optional()
+    .nullable(),
+  date_echeance: z
+    .string()
+    .datetime({ offset: true })
+    .or(z.string().regex(/^\d{4}-\d{2}-\d{2}/))
+    .optional()
+    .nullable(),
   rapport: z.string().max(5000, 'Rapport trop long').optional().nullable(),
 });
 
@@ -60,8 +72,18 @@ export const updateTechnicalTaskSchema = z.object({
   room_id: z.string().uuid().optional().nullable(),
   damage_id: z.string().uuid().optional().nullable(),
   assigne_a_user_id: z.string().uuid().optional().nullable(),
-  date_echeance: z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}/)).optional().nullable(),
-  date_cloture: z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}/)).optional().nullable(),
+  date_echeance: z
+    .string()
+    .datetime({ offset: true })
+    .or(z.string().regex(/^\d{4}-\d{2}-\d{2}/))
+    .optional()
+    .nullable(),
+  date_cloture: z
+    .string()
+    .datetime({ offset: true })
+    .or(z.string().regex(/^\d{4}-\d{2}-\d{2}/))
+    .optional()
+    .nullable(),
   rapport: z.string().max(5000).optional().nullable(),
 });
 

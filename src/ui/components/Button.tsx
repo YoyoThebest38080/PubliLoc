@@ -4,13 +4,7 @@ import React from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type ButtonVariant =
-  | 'primary'
-  | 'secondary'
-  | 'outline'
-  | 'ghost'
-  | 'danger'
-  | 'success';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
@@ -36,7 +30,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       type = 'button',
       ...props
     },
-    ref
+    ref,
   ) => {
     const sizeClasses = {
       sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
@@ -51,8 +45,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         'bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 active:scale-[0.99]',
       outline:
         'bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-2xs active:scale-[0.99]',
-      ghost:
-        'bg-transparent hover:bg-slate-100 text-slate-700 active:scale-[0.99]',
+      ghost: 'bg-transparent hover:bg-slate-100 text-slate-700 active:scale-[0.99]',
       danger:
         'bg-rose-600 hover:bg-rose-700 text-white shadow-xs border border-transparent active:scale-[0.99]',
       success:
@@ -69,7 +62,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           'inline-flex items-center justify-center font-medium transition-all select-none cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--theme-ring,var(--theme-primary))] disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',
           sizeClasses,
           variantClasses,
-          className
+          className,
         )}
         {...props}
       >
@@ -80,14 +73,22 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           </>
         ) : (
           <>
-            {leftIcon && <span className="shrink-0" aria-hidden="true">{leftIcon}</span>}
+            {leftIcon && (
+              <span className="shrink-0" aria-hidden="true">
+                {leftIcon}
+              </span>
+            )}
             <span>{children}</span>
-            {rightIcon && <span className="shrink-0" aria-hidden="true">{rightIcon}</span>}
+            {rightIcon && (
+              <span className="shrink-0" aria-hidden="true">
+                {rightIcon}
+              </span>
+            )}
           </>
         )}
       </button>
     );
-  }
+  },
 );
 
 Button.displayName = 'Button';

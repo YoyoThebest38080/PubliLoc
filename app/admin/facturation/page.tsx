@@ -28,7 +28,14 @@ import { Input } from '@/src/ui/components/Input';
 import { Textarea } from '@/src/ui/components/Textarea';
 import { Switch } from '@/src/ui/components/Switch';
 import { Alert } from '@/src/ui/components/Alert';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/src/ui/components/Card';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from '@/src/ui/components/Card';
 
 // Types locaux pour les DTOs backend
 interface InvoiceTemplateDto {
@@ -390,21 +397,24 @@ const PDP_FIELD_DEFINITIONS: Record<string, ProviderFieldDef[]> = {
       label: 'Identifiant Structure Chorus Pro (idStructureCPP)',
       type: 'text',
       placeholder: 'Résolution automatique via SIRET...',
-      helpText: 'Identifiant numérique unique de la structure dans Chorus Pro (résolu via /cpro/structures/v1/rechercher)',
+      helpText:
+        'Identifiant numérique unique de la structure dans Chorus Pro (résolu via /cpro/structures/v1/rechercher)',
     },
     {
       key: 'idUtilisateurCourant',
       label: 'Identifiant Utilisateur Chorus Pro (idUtilisateurCourant)',
       type: 'text',
       placeholder: 'Résolution automatique via compte technique...',
-      helpText: 'Identifiant numérique unique de l’utilisateur technique (résolu via /cpro/utilisateurs/v1/monCompte/recuperer/rattachements)',
+      helpText:
+        'Identifiant numérique unique de l’utilisateur technique (résolu via /cpro/utilisateurs/v1/monCompte/recuperer/rattachements)',
     },
     {
       key: 'codeCoordonneesBancairesFournisseur',
       label: 'Code Coordonnées Bancaires (RIB Chorus Pro)',
       type: 'text',
       placeholder: 'Résolution automatique des coordonnées...',
-      helpText: 'Code du compte bancaire public enregistré sur la structure (/cpro/transverses/v1/recuperer/coordbanc/valides)',
+      helpText:
+        'Code du compte bancaire public enregistré sur la structure (/cpro/transverses/v1/recuperer/coordbanc/valides)',
     },
   ],
   SERES: [
@@ -540,7 +550,8 @@ const PDP_FIELD_DEFINITIONS: Record<string, ProviderFieldDef[]> = {
       type: 'password',
       isSecret: true,
       placeholder: '••••••••',
-      helpText: 'Clé API générée dans Paramètres > Sécurité du compte Odoo (remplace le mot de passe)',
+      helpText:
+        'Clé API générée dans Paramètres > Sécurité du compte Odoo (remplace le mot de passe)',
     },
   ],
 };
@@ -587,7 +598,9 @@ export default function AdminFacturationPage() {
   // --- États Section 2 : Prestataires de paiement ---
   const [providers, setProviders] = useState<PaymentProviderDto[]>([]);
   const [providerForms, setProviderForms] = useState<Record<string, Record<string, string>>>({});
-  const [providerFieldErrors, setProviderFieldErrors] = useState<Record<string, Record<string, string>>>({});
+  const [providerFieldErrors, setProviderFieldErrors] = useState<
+    Record<string, Record<string, string>>
+  >({});
   const [showSecretFields, setShowSecretFields] = useState<Record<string, boolean>>({});
   const [isLoadingProviders, setIsLoadingProviders] = useState(true);
   const [savingProviderId, setSavingProviderId] = useState<string | null>(null);
@@ -627,14 +640,16 @@ export default function AdminFacturationPage() {
   } | null>(null);
 
   // --- Onglet actif pour l'ergonomie ---
-  const [activeTab, setActiveTab] = useState<'template' | 'providers' | 'pdp' | 'toggles'>('template');
+  const [activeTab, setActiveTab] = useState<'template' | 'providers' | 'pdp' | 'toggles'>(
+    'template',
+  );
 
   // 1. Vérification de l'authentification avec motif standard
   useEffect(() => {
     let isMounted = true;
     apiClient
       .get<any>('/api/auth/me')
-      .then((res) => {
+      .then(res => {
         if (isMounted && res.success) {
           const u = res.data?.user || (res.data?.id ? res.data : null);
           setCurrentUser(u);
@@ -692,7 +707,7 @@ export default function AdminFacturationPage() {
       if (res.success && Array.isArray(res.data)) {
         setProviders(res.data);
         const forms: Record<string, Record<string, string>> = {};
-        res.data.forEach((p) => {
+        res.data.forEach(p => {
           const cfg = (p.configuration || {}) as Record<string, unknown>;
           const formValues: Record<string, string> = {};
           Object.entries(cfg).forEach(([k, v]) => {
@@ -701,7 +716,8 @@ export default function AdminFacturationPage() {
           if (!formValues.mode) {
             if (p.code === 'PAYFIP') formValues.mode = 'TEST';
             else if (p.code === 'PAYPAL') formValues.mode = 'sandbox';
-            else if (['STRIPE', 'PAYPLUG', 'ADYEN', 'MOLLIE'].includes(p.code)) formValues.mode = 'test';
+            else if (['STRIPE', 'PAYPLUG', 'ADYEN', 'MOLLIE'].includes(p.code))
+              formValues.mode = 'test';
           }
           forms[p.id] = formValues;
         });
@@ -724,7 +740,7 @@ export default function AdminFacturationPage() {
       if (res.success && Array.isArray(res.data)) {
         setPdpProviders(res.data);
         const forms: Record<string, Record<string, string>> = {};
-        res.data.forEach((p) => {
+        res.data.forEach(p => {
           const cfg = (p.configuration || {}) as Record<string, unknown>;
           const formValues: Record<string, string> = {};
           Object.entries(cfg).forEach(([k, v]) => {
@@ -835,7 +851,9 @@ export default function AdminFacturationPage() {
           message: (res as any).message || 'Gabarit de facturation enregistré avec succès.',
         });
       } else {
-        throw new Error(res.error?.message || (res as any).error || 'Erreur lors de la sauvegarde du gabarit');
+        throw new Error(
+          res.error?.message || (res as any).error || 'Erreur lors de la sauvegarde du gabarit',
+        );
       }
     } catch (err: any) {
       setTemplateFeedback({
@@ -849,14 +867,14 @@ export default function AdminFacturationPage() {
 
   // --- Handlers Section 2 : Prestataires de paiement ---
   const handleProviderFieldChange = (providerId: string, fieldKey: string, value: string) => {
-    setProviderForms((prev) => ({
+    setProviderForms(prev => ({
       ...prev,
       [providerId]: {
         ...(prev[providerId] || {}),
         [fieldKey]: value,
       },
     }));
-    setProviderFieldErrors((prev) => {
+    setProviderFieldErrors(prev => {
       const current = { ...(prev[providerId] || {}) };
       delete current[fieldKey];
       return { ...prev, [providerId]: current };
@@ -864,7 +882,7 @@ export default function AdminFacturationPage() {
   };
 
   const toggleSecretVisibility = (fieldKeyId: string) => {
-    setShowSecretFields((prev) => ({
+    setShowSecretFields(prev => ({
       ...prev,
       [fieldKeyId]: !prev[fieldKeyId],
     }));
@@ -884,7 +902,7 @@ export default function AdminFacturationPage() {
     });
 
     setSavingProviderId(id);
-    setProviderFieldErrors((prev) => ({ ...prev, [id]: {} }));
+    setProviderFieldErrors(prev => ({ ...prev, [id]: {} }));
 
     try {
       const payload = {
@@ -892,22 +910,26 @@ export default function AdminFacturationPage() {
         configuration: cleanedConfig,
       };
 
-      const res = await apiClient.patch<PaymentProviderDto>(`/api/payment-providers/${id}`, payload);
+      const res = await apiClient.patch<PaymentProviderDto>(
+        `/api/payment-providers/${id}`,
+        payload,
+      );
       if (res.success && res.data) {
         const updatedProvider = res.data;
-        setProviders((prev) => prev.map((p) => (p.id === id ? updatedProvider : p)));
+        setProviders(prev => prev.map(p => (p.id === id ? updatedProvider : p)));
         const returnedForm: Record<string, string> = {};
         Object.entries(updatedProvider.configuration || {}).forEach(([k, v]) => {
           returnedForm[k] = v === null || v === undefined ? '' : String(v);
         });
-        setProviderForms((prev) => ({ ...prev, [id]: returnedForm }));
+        setProviderForms(prev => ({ ...prev, [id]: returnedForm }));
         setProvidersFeedback({
           type: 'success',
           message: `Prestataire [${updatedProvider.libelle}] mis à jour avec succès (${updatedProvider.actif ? 'Actif' : 'Inactif'}).`,
           providerId: id,
         });
       } else {
-        const errorMsg = res.error?.message || (res as any).error || 'Échec de mise à jour du prestataire';
+        const errorMsg =
+          res.error?.message || (res as any).error || 'Échec de mise à jour du prestataire';
         const details = (res as any).error?.details;
         if (Array.isArray(details)) {
           const errorsByField: Record<string, string> = {};
@@ -915,7 +937,7 @@ export default function AdminFacturationPage() {
             const fieldKey = d.path?.replace(/^configuration\./, '') || d.path || 'general';
             errorsByField[fieldKey] = d.message || 'Valeur invalide';
           });
-          setProviderFieldErrors((prev) => ({ ...prev, [id]: errorsByField }));
+          setProviderFieldErrors(prev => ({ ...prev, [id]: errorsByField }));
         }
         throw new Error(errorMsg);
       }
@@ -932,14 +954,14 @@ export default function AdminFacturationPage() {
 
   // --- Handlers Section 3 : Plateformes PDP ---
   const handlePdpFieldChange = (pdpId: string, fieldKey: string, value: string) => {
-    setPdpForms((prev) => ({
+    setPdpForms(prev => ({
       ...prev,
       [pdpId]: {
         ...(prev[pdpId] || {}),
         [fieldKey]: value,
       },
     }));
-    setPdpFieldErrors((prev) => {
+    setPdpFieldErrors(prev => {
       const current = { ...(prev[pdpId] || {}) };
       delete current[fieldKey];
       return { ...prev, [pdpId]: current };
@@ -947,7 +969,7 @@ export default function AdminFacturationPage() {
   };
 
   const togglePdpSecretVisibility = (fieldKeyId: string) => {
-    setShowPdpSecretFields((prev) => ({
+    setShowPdpSecretFields(prev => ({
       ...prev,
       [fieldKeyId]: !prev[fieldKeyId],
     }));
@@ -959,7 +981,10 @@ export default function AdminFacturationPage() {
     const targetActif = newActifStatus !== undefined ? newActifStatus : provider.actif;
 
     // Protection front-end : refus d'activation pour les plateformes non disponibles
-    if (targetActif && (provider.disponible === false || UNAVAILABLE_PDP_CODES.includes(provider.code))) {
+    if (
+      targetActif &&
+      (provider.disponible === false || UNAVAILABLE_PDP_CODES.includes(provider.code))
+    ) {
       setPdpFeedback({
         type: 'warning',
         message: `L'activation de la plateforme [${provider.libelle}] est impossible : cette intégration n'est pas disponible pour le moment (absence d'API self-service publique confirmée).`,
@@ -978,7 +1003,7 @@ export default function AdminFacturationPage() {
     });
 
     setSavingPdpId(id);
-    setPdpFieldErrors((prev) => ({ ...prev, [id]: {} }));
+    setPdpFieldErrors(prev => ({ ...prev, [id]: {} }));
 
     try {
       const payload = {
@@ -989,12 +1014,12 @@ export default function AdminFacturationPage() {
       const res = await apiClient.patch<PdpProviderDto>(`/api/pdp-providers/${id}`, payload);
       if (res.success && res.data) {
         const updatedPdp = res.data;
-        setPdpProviders((prev) => prev.map((p) => (p.id === id ? updatedPdp : p)));
+        setPdpProviders(prev => prev.map(p => (p.id === id ? updatedPdp : p)));
         const returnedForm: Record<string, string> = {};
         Object.entries(updatedPdp.configuration || {}).forEach(([k, v]) => {
           returnedForm[k] = v === null || v === undefined ? '' : String(v);
         });
-        setPdpForms((prev) => ({ ...prev, [id]: returnedForm }));
+        setPdpForms(prev => ({ ...prev, [id]: returnedForm }));
         setPdpFeedback({
           type: 'success',
           message: `Plateforme PDP [${updatedPdp.libelle}] mise à jour avec succès (${updatedPdp.actif ? 'Active' : 'Inactive'}).`,
@@ -1003,7 +1028,7 @@ export default function AdminFacturationPage() {
 
         // Si la plateforme devient active et que la transmission globale est inactive, on synchronise
         if (updatedPdp.actif && !billingConfigForm.facturationElectroniqueActive) {
-          setBillingConfigForm((prev) => ({ ...prev, facturationElectroniqueActive: true }));
+          setBillingConfigForm(prev => ({ ...prev, facturationElectroniqueActive: true }));
           void apiClient.patch('/api/billing-config', {
             facturationElectroniqueActive: true,
             pdpConfiguration: {
@@ -1014,7 +1039,8 @@ export default function AdminFacturationPage() {
           });
         }
       } else {
-        const errorMsg = res.error?.message || (res as any).error || 'Échec de mise à jour de la plateforme PDP';
+        const errorMsg =
+          res.error?.message || (res as any).error || 'Échec de mise à jour de la plateforme PDP';
         const details = (res as any).error?.details;
         if (Array.isArray(details)) {
           const errorsByField: Record<string, string> = {};
@@ -1022,7 +1048,7 @@ export default function AdminFacturationPage() {
             const fieldKey = d.path?.replace(/^configuration\./, '') || d.path || 'general';
             errorsByField[fieldKey] = d.message || 'Valeur invalide';
           });
-          setPdpFieldErrors((prev) => ({ ...prev, [id]: errorsByField }));
+          setPdpFieldErrors(prev => ({ ...prev, [id]: errorsByField }));
         }
         throw new Error(errorMsg);
       }
@@ -1044,9 +1070,9 @@ export default function AdminFacturationPage() {
 
     // Contrôle d'activation de la facturation électronique globale
     if (billingConfigForm.facturationElectroniqueActive) {
-      const hasActivePdp = pdpProviders.some((p) => p.actif);
+      const hasActivePdp = pdpProviders.some(p => p.actif);
       const hasConfiguredPdp = pdpProviders.some(
-        (p) => p.configuration && Object.keys(p.configuration).length > 0
+        p => p.configuration && Object.keys(p.configuration).length > 0,
       );
 
       if (!hasActivePdp && !hasConfiguredPdp) {
@@ -1061,7 +1087,7 @@ export default function AdminFacturationPage() {
 
     setIsSavingBillingConfig(true);
     try {
-      const activePdpList = pdpProviders.filter((p) => p.actif).map((p) => p.code);
+      const activePdpList = pdpProviders.filter(p => p.actif).map(p => p.code);
       const payload: Record<string, unknown> = {
         paiementEnLigneActif: billingConfigForm.paiementEnLigneActif,
         suiviPaiementsActif: billingConfigForm.suiviPaiementsActif,
@@ -1082,10 +1108,13 @@ export default function AdminFacturationPage() {
         setBillingConfigWarning((res as any).warning || (res.data as any)?.warning || null);
         setBillingConfigFeedback({
           type: 'success',
-          message: (res as any).message || 'Options et bascules de facturation enregistrées avec succès.',
+          message:
+            (res as any).message || 'Options et bascules de facturation enregistrées avec succès.',
         });
       } else {
-        throw new Error(res.error?.message || (res as any).error || 'Erreur lors de la mise à jour des options');
+        throw new Error(
+          res.error?.message || (res as any).error || 'Erreur lors de la mise à jour des options',
+        );
       }
     } catch (err: any) {
       setBillingConfigFeedback({
@@ -1126,7 +1155,9 @@ export default function AdminFacturationPage() {
             Accès réservé aux administrateurs système
           </h2>
           <p className="text-xs text-slate-600 leading-relaxed">
-            La configuration de la facturation, des prestataires de paiement et des plateformes de dématérialisation électronique (PDP) est strictement réservée au profil <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
+            La configuration de la facturation, des prestataires de paiement et des plateformes de
+            dématérialisation électronique (PDP) est strictement réservée au profil{' '}
+            <span className="font-semibold text-slate-800">ADMINISTRATEUR</span>.
           </p>
           <div className="pt-2">
             <Link href="/connexion">
@@ -1140,7 +1171,7 @@ export default function AdminFacturationPage() {
     );
   }
 
-  const activePdpCount = pdpProviders.filter((p) => p.actif).length;
+  const activePdpCount = pdpProviders.filter(p => p.actif).length;
 
   return (
     <AdminLayout
@@ -1228,7 +1259,9 @@ export default function AdminFacturationPage() {
                   : 'bg-slate-200 text-slate-700'
               }`}
             >
-              {activePdpCount > 0 ? `${activePdpCount} active${activePdpCount > 1 ? 's' : ''}` : pdpProviders.length}
+              {activePdpCount > 0
+                ? `${activePdpCount} active${activePdpCount > 1 ? 's' : ''}`
+                : pdpProviders.length}
             </span>
           </button>
           <button
@@ -1277,7 +1310,8 @@ export default function AdminFacturationPage() {
                       <span>Coordonnées légales &amp; En-tête des factures</span>
                     </CardTitle>
                     <CardDescription>
-                      Ces informations figurent obligatoirement sur les avis des sommes à payer et factures générées par PubliLoc.
+                      Ces informations figurent obligatoirement sur les avis des sommes à payer et
+                      factures générées par PubliLoc.
                     </CardDescription>
                   </div>
                   {template?.updatedAt && (
@@ -1306,8 +1340,8 @@ export default function AdminFacturationPage() {
                           label="Nom de l'entité publique émettrice"
                           placeholder="Ex: Commune de Ma Ville"
                           value={templateForm.nomEntite}
-                          onChange={(e) =>
-                            setTemplateForm((prev) => ({ ...prev, nomEntite: e.target.value }))
+                          onChange={e =>
+                            setTemplateForm(prev => ({ ...prev, nomEntite: e.target.value }))
                           }
                           isRequired
                           helperText="Dénomination légale de la collectivité"
@@ -1317,8 +1351,8 @@ export default function AdminFacturationPage() {
                           label="Numéro SIRET (14 chiffres)"
                           placeholder="Ex: 21000000000010"
                           value={templateForm.siret}
-                          onChange={(e) =>
-                            setTemplateForm((prev) => ({ ...prev, siret: e.target.value }))
+                          onChange={e =>
+                            setTemplateForm(prev => ({ ...prev, siret: e.target.value }))
                           }
                           isRequired
                           maxLength={14}
@@ -1339,8 +1373,8 @@ export default function AdminFacturationPage() {
                             label="Adresse (Ligne 1)"
                             placeholder="Ex: 1 Place de la Mairie"
                             value={templateForm.adresseLigne1}
-                            onChange={(e) =>
-                              setTemplateForm((prev) => ({ ...prev, adresseLigne1: e.target.value }))
+                            onChange={e =>
+                              setTemplateForm(prev => ({ ...prev, adresseLigne1: e.target.value }))
                             }
                             isRequired
                           />
@@ -1349,8 +1383,8 @@ export default function AdminFacturationPage() {
                             label="Complément d'adresse (Optionnel)"
                             placeholder="Ex: CS 50001, Bâtiment B"
                             value={templateForm.adresseLigne2}
-                            onChange={(e) =>
-                              setTemplateForm((prev) => ({ ...prev, adresseLigne2: e.target.value }))
+                            onChange={e =>
+                              setTemplateForm(prev => ({ ...prev, adresseLigne2: e.target.value }))
                             }
                           />
                         </div>
@@ -1361,8 +1395,8 @@ export default function AdminFacturationPage() {
                             label="Code postal"
                             placeholder="Ex: 75001"
                             value={templateForm.codePostal}
-                            onChange={(e) =>
-                              setTemplateForm((prev) => ({ ...prev, codePostal: e.target.value }))
+                            onChange={e =>
+                              setTemplateForm(prev => ({ ...prev, codePostal: e.target.value }))
                             }
                             isRequired
                             maxLength={10}
@@ -1373,8 +1407,8 @@ export default function AdminFacturationPage() {
                               label="Ville"
                               placeholder="Ex: Ma Ville"
                               value={templateForm.ville}
-                              onChange={(e) =>
-                                setTemplateForm((prev) => ({ ...prev, ville: e.target.value }))
+                              onChange={e =>
+                                setTemplateForm(prev => ({ ...prev, ville: e.target.value }))
                               }
                               isRequired
                             />
@@ -1395,8 +1429,8 @@ export default function AdminFacturationPage() {
                           label="Email de contact facturation"
                           placeholder="facturation@collectivite.fr"
                           value={templateForm.emailContact}
-                          onChange={(e) =>
-                            setTemplateForm((prev) => ({ ...prev, emailContact: e.target.value }))
+                          onChange={e =>
+                            setTemplateForm(prev => ({ ...prev, emailContact: e.target.value }))
                           }
                           helperText="Destinataire des réclamations usagers"
                         />
@@ -1405,8 +1439,8 @@ export default function AdminFacturationPage() {
                           label="Téléphone du service financier"
                           placeholder="01 23 45 67 89"
                           value={templateForm.telephoneContact}
-                          onChange={(e) =>
-                            setTemplateForm((prev) => ({ ...prev, telephoneContact: e.target.value }))
+                          onChange={e =>
+                            setTemplateForm(prev => ({ ...prev, telephoneContact: e.target.value }))
                           }
                           helperText="Contact téléphonique direct"
                         />
@@ -1415,8 +1449,8 @@ export default function AdminFacturationPage() {
                           label="IBAN masqué (affichage facture)"
                           placeholder="FR76 •••• •••• •••• •••• •••• 123"
                           value={templateForm.ibanMasque}
-                          onChange={(e) =>
-                            setTemplateForm((prev) => ({ ...prev, ibanMasque: e.target.value }))
+                          onChange={e =>
+                            setTemplateForm(prev => ({ ...prev, ibanMasque: e.target.value }))
                           }
                           helperText="Pour virement administratif (masqué)"
                         />
@@ -1429,8 +1463,8 @@ export default function AdminFacturationPage() {
                         label="Mentions légales de pied de page"
                         placeholder="Ex : Exonération de TVA en application de l'article 261-7-1° du CGI. En cas de non-paiement, poursuites engagées par la Trésorerie Principale."
                         value={templateForm.mentionsLegalesPiedPage}
-                        onChange={(e) =>
-                          setTemplateForm((prev) => ({
+                        onChange={e =>
+                          setTemplateForm(prev => ({
                             ...prev,
                             mentionsLegalesPiedPage: e.target.value,
                           }))
@@ -1452,13 +1486,16 @@ export default function AdminFacturationPage() {
                           type="text"
                           readOnly
                           disabled
-                          value={template?.logoDocumentId || 'Aucun document associé (valeur par défaut)'}
+                          value={
+                            template?.logoDocumentId || 'Aucun document associé (valeur par défaut)'
+                          }
                           className="w-full text-xs font-mono text-slate-500 bg-slate-100/80 border border-slate-200 rounded-lg px-3 py-2 cursor-not-allowed"
                         />
                         <p className="text-xxs text-slate-500 flex items-center gap-1">
                           <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           <span>
-                            Le mécanisme d&apos;upload et d&apos;association documentaire sera raccordé dans un lot ultérieur.
+                            Le mécanisme d&apos;upload et d&apos;association documentaire sera
+                            raccordé dans un lot ultérieur.
                           </span>
                         </p>
                       </div>
@@ -1504,8 +1541,8 @@ export default function AdminFacturationPage() {
                   providersFeedback.type === 'success'
                     ? 'Succès'
                     : providersFeedback.type === 'warning'
-                    ? 'Avertissement de validation'
-                    : 'Erreur'
+                      ? 'Avertissement de validation'
+                      : 'Erreur'
                 }
                 onClose={() => setProvidersFeedback(null)}
               >
@@ -1516,9 +1553,14 @@ export default function AdminFacturationPage() {
             <div className="bg-blue-50/60 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 leading-relaxed flex items-start gap-3">
               <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold mb-0.5">Règle technique d&apos;activation des prestataires :</p>
+                <p className="font-semibold mb-0.5">
+                  Règle technique d&apos;activation des prestataires :
+                </p>
                 <p>
-                  Un prestataire ne peut pas être activé si ses paramètres techniques sont incomplets ou manquants. Renseignez l&apos;ensemble des champs obligatoires et enregistrez la configuration avant de l&apos;activer. Les clés secrètes sont automatiquement masquées.
+                  Un prestataire ne peut pas être activé si ses paramètres techniques sont
+                  incomplets ou manquants. Renseignez l&apos;ensemble des champs obligatoires et
+                  enregistrez la configuration avant de l&apos;activer. Les clés secrètes sont
+                  automatiquement masquées.
                 </p>
               </div>
             </div>
@@ -1529,11 +1571,13 @@ export default function AdminFacturationPage() {
               </div>
             ) : providers.length === 0 ? (
               <Card className="p-8 text-center text-slate-500">
-                <p className="text-sm">Aucun prestataire de paiement disponible dans le catalogue.</p>
+                <p className="text-sm">
+                  Aucun prestataire de paiement disponible dans le catalogue.
+                </p>
               </Card>
             ) : (
               <div className="grid grid-cols-1 gap-6">
-                {providers.map((provider) => {
+                {providers.map(provider => {
                   const id = provider.id;
                   const formValues = providerForms[id] || {};
                   const fieldErrors = providerFieldErrors[id] || {};
@@ -1558,7 +1602,8 @@ export default function AdminFacturationPage() {
                               </span>
                             </div>
                             <CardDescription>
-                              Identifiant technique : <span className="font-mono text-xxs">{provider.id}</span>
+                              Identifiant technique :{' '}
+                              <span className="font-mono text-xxs">{provider.id}</span>
                             </CardDescription>
                           </div>
 
@@ -1601,14 +1646,17 @@ export default function AdminFacturationPage() {
                       <CardContent className="p-5 space-y-4">
                         {fields.length === 0 ? (
                           <p className="text-xs text-slate-500 italic">
-                            Aucun paramètre technique spécifique n&apos;est requis pour ce prestataire.
+                            Aucun paramètre technique spécifique n&apos;est requis pour ce
+                            prestataire.
                           </p>
                         ) : (
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {fields.map((field) => {
+                            {fields.map(field => {
                               const value = formValues[field.key] || '';
                               const fieldError = fieldErrors[field.key];
-                              const isSecretVisible = Boolean(showSecretFields[`${id}-${field.key}`]);
+                              const isSecretVisible = Boolean(
+                                showSecretFields[`${id}-${field.key}`],
+                              );
                               const isFullWidth = field.type === 'textarea' || fields.length === 1;
 
                               return (
@@ -1634,7 +1682,7 @@ export default function AdminFacturationPage() {
                                     <select
                                       id={`field-${id}-${field.key}`}
                                       value={value}
-                                      onChange={(e) =>
+                                      onChange={e =>
                                         handleProviderFieldChange(id, field.key, e.target.value)
                                       }
                                       className={`w-full text-xs px-3 py-2 rounded-xl border transition-colors bg-white focus:outline-none focus:ring-2 ${
@@ -1643,7 +1691,7 @@ export default function AdminFacturationPage() {
                                           : 'border-slate-200 text-slate-800 focus:ring-[var(--theme-primary)]'
                                       }`}
                                     >
-                                      {field.options?.map((opt) => (
+                                      {field.options?.map(opt => (
                                         <option key={opt.value} value={opt.value}>
                                           {opt.label}
                                         </option>
@@ -1654,7 +1702,7 @@ export default function AdminFacturationPage() {
                                       id={`field-${id}-${field.key}`}
                                       rows={3}
                                       value={value}
-                                      onChange={(e) =>
+                                      onChange={e =>
                                         handleProviderFieldChange(id, field.key, e.target.value)
                                       }
                                       placeholder={field.placeholder}
@@ -1668,7 +1716,7 @@ export default function AdminFacturationPage() {
                                         id={`field-${id}-${field.key}`}
                                         type={isSecretVisible ? 'text' : 'password'}
                                         value={value}
-                                        onChange={(e) =>
+                                        onChange={e =>
                                           handleProviderFieldChange(id, field.key, e.target.value)
                                         }
                                         placeholder={field.placeholder}
@@ -1696,7 +1744,7 @@ export default function AdminFacturationPage() {
                                       id={`field-${id}-${field.key}`}
                                       type="text"
                                       value={value}
-                                      onChange={(e) =>
+                                      onChange={e =>
                                         handleProviderFieldChange(id, field.key, e.target.value)
                                       }
                                       placeholder={field.placeholder}
@@ -1711,7 +1759,10 @@ export default function AdminFacturationPage() {
                                   {value === '••••••••' && (
                                     <p className="text-xxs text-emerald-700 flex items-center gap-1 mt-1">
                                       <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                                      <span>Secret masqué déjà configuré. Saisissez une nouvelle clé pour la remplacer.</span>
+                                      <span>
+                                        Secret masqué déjà configuré. Saisissez une nouvelle clé
+                                        pour la remplacer.
+                                      </span>
                                     </p>
                                   )}
 
@@ -1774,8 +1825,8 @@ export default function AdminFacturationPage() {
                   pdpFeedback.type === 'success'
                     ? 'Succès'
                     : pdpFeedback.type === 'warning'
-                    ? 'Avertissement de validation'
-                    : 'Erreur'
+                      ? 'Avertissement de validation'
+                      : 'Erreur'
                 }
                 onClose={() => setPdpFeedback(null)}
               >
@@ -1801,7 +1852,8 @@ export default function AdminFacturationPage() {
                   </span>
                 </div>
                 <p className="text-xs text-slate-600">
-                  Gouverne la transmission automatique des factures émises vers les plateformes partenaires (Chorus Pro / PDP).
+                  Gouverne la transmission automatique des factures émises vers les plateformes
+                  partenaires (Chorus Pro / PDP).
                 </p>
               </div>
 
@@ -1813,7 +1865,7 @@ export default function AdminFacturationPage() {
                   disabled={isSavingBillingConfig}
                   onClick={async () => {
                     const nextStatus = !billingConfigForm.facturationElectroniqueActive;
-                    setBillingConfigForm((prev) => ({
+                    setBillingConfigForm(prev => ({
                       ...prev,
                       facturationElectroniqueActive: nextStatus,
                     }));
@@ -1823,7 +1875,7 @@ export default function AdminFacturationPage() {
                         facturationElectroniqueActive: nextStatus,
                         pdpConfiguration: {
                           mode: 'CATALOGUE_PDP',
-                          plateformesActives: pdpProviders.filter((p) => p.actif).map((p) => p.code),
+                          plateformesActives: pdpProviders.filter(p => p.actif).map(p => p.code),
                           timestamp: new Date().toISOString(),
                         },
                       });
@@ -1834,7 +1886,8 @@ export default function AdminFacturationPage() {
                     } catch (err: any) {
                       setPdpFeedback({
                         type: 'error',
-                        message: err.message || 'Impossible de mettre à jour le commutateur global.',
+                        message:
+                          err.message || 'Impossible de mettre à jour le commutateur global.',
                       });
                     } finally {
                       setIsSavingBillingConfig(false);
@@ -1858,9 +1911,14 @@ export default function AdminFacturationPage() {
             <div className="bg-blue-50/60 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 leading-relaxed flex items-start gap-3">
               <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold mb-0.5">Règle de gestion des plateformes de facturation :</p>
+                <p className="font-semibold mb-0.5">
+                  Règle de gestion des plateformes de facturation :
+                </p>
                 <p>
-                  Chaque plateforme dispose de son propre schéma de connexion sécurisé. Les secrets (mots de passe, clés secrètes PISTE, jetons API) sont chiffrés et masqués. L&apos;activation d&apos;une plateforme exige que tous ses champs obligatoires soient renseignés.
+                  Chaque plateforme dispose de son propre schéma de connexion sécurisé. Les secrets
+                  (mots de passe, clés secrètes PISTE, jetons API) sont chiffrés et masqués.
+                  L&apos;activation d&apos;une plateforme exige que tous ses champs obligatoires
+                  soient renseignés.
                 </p>
               </div>
             </div>
@@ -1875,7 +1933,7 @@ export default function AdminFacturationPage() {
               </Card>
             ) : (
               <div className="grid grid-cols-1 gap-6">
-                {pdpProviders.map((provider) => {
+                {pdpProviders.map(provider => {
                   const id = provider.id;
                   const formValues = pdpForms[id] || {};
                   const fieldErrors = pdpFieldErrors[id] || {};
@@ -1883,8 +1941,7 @@ export default function AdminFacturationPage() {
                   const isSavingThis = savingPdpId === id;
                   const isChorusPro = provider.code === 'CHORUS_PRO';
                   const isAvailable =
-                    provider.disponible !== false &&
-                    !UNAVAILABLE_PDP_CODES.includes(provider.code);
+                    provider.disponible !== false && !UNAVAILABLE_PDP_CODES.includes(provider.code);
 
                   // État replié pour les plateformes sans API self-service (Seres, Tiime, Indy)
                   if (!isAvailable) {
@@ -1909,7 +1966,8 @@ export default function AdminFacturationPage() {
                                 </span>
                               </div>
                               <CardDescription className="text-xxs text-slate-500">
-                                Identifiant technique : <span className="font-mono">{provider.id}</span>
+                                Identifiant technique :{' '}
+                                <span className="font-mono">{provider.id}</span>
                               </CardDescription>
                             </div>
 
@@ -1942,7 +2000,10 @@ export default function AdminFacturationPage() {
                                 Plateforme Agréée DGFiP n°0020 (Docaposte) :
                               </p>
                               <p className="text-slate-600 text-xxs">
-                                Seres opère en marque blanche et flux B2B contractualisés sans API publique en self-service. L&apos;activation sera ouverte dès la formalisation du contrat d&apos;onboarding et la fourniture des accès techniques dédiés par Docaposte.
+                                Seres opère en marque blanche et flux B2B contractualisés sans API
+                                publique en self-service. L&apos;activation sera ouverte dès la
+                                formalisation du contrat d&apos;onboarding et la fourniture des
+                                accès techniques dédiés par Docaposte.
                               </p>
                             </div>
                           )}
@@ -1954,7 +2015,9 @@ export default function AdminFacturationPage() {
                                 Raccordement Tiime via partenaire :
                               </p>
                               <p className="text-slate-600 text-xxs">
-                                Tiime ne propose pas d&apos;API self-service publique directe. Le raccordement nécessite de passer par un intégrateur partenaire certifié pour obtenir un accès OAuth2 conventionné.
+                                Tiime ne propose pas d&apos;API self-service publique directe. Le
+                                raccordement nécessite de passer par un intégrateur partenaire
+                                certifié pour obtenir un accès OAuth2 conventionné.
                               </p>
                             </div>
                           )}
@@ -1966,7 +2029,10 @@ export default function AdminFacturationPage() {
                                 Intégration Indy :
                               </p>
                               <p className="text-slate-600 text-xxs">
-                                Indy est conçu comme un outil tout-en-un pour indépendants sans API publique ouverte aux intégrateurs tiers. L&apos;intégration directe est suspendue dans l&apos;attente d&apos;une solution officielle de connexion.
+                                Indy est conçu comme un outil tout-en-un pour indépendants sans API
+                                publique ouverte aux intégrateurs tiers. L&apos;intégration directe
+                                est suspendue dans l&apos;attente d&apos;une solution officielle de
+                                connexion.
                               </p>
                             </div>
                           )}
@@ -1980,7 +2046,9 @@ export default function AdminFacturationPage() {
                       key={id}
                       id={`pdp-card-${provider.code.toLowerCase().replace('_', '-')}`}
                       className={`border-slate-200 shadow-xs ${
-                        isChorusPro ? 'ring-1 ring-blue-500/20 bg-gradient-to-b from-blue-50/30 to-transparent' : ''
+                        isChorusPro
+                          ? 'ring-1 ring-blue-500/20 bg-gradient-to-b from-blue-50/30 to-transparent'
+                          : ''
                       }`}
                     >
                       <CardHeader className="bg-slate-50/50 border-b border-slate-200 pb-4">
@@ -2000,7 +2068,8 @@ export default function AdminFacturationPage() {
                               )}
                             </div>
                             <CardDescription>
-                              Identifiant technique : <span className="font-mono text-xxs">{provider.id}</span>
+                              Identifiant technique :{' '}
+                              <span className="font-mono text-xxs">{provider.id}</span>
                             </CardDescription>
                           </div>
 
@@ -2050,7 +2119,8 @@ export default function AdminFacturationPage() {
                                 <div className="flex items-center gap-2">
                                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                                   <span>
-                                    <strong>Homologation validée :</strong> Transmission testée et certifiée conforme contre le bac à sable PISTE / Chorus Pro.
+                                    <strong>Homologation validée :</strong> Transmission testée et
+                                    certifiée conforme contre le bac à sable PISTE / Chorus Pro.
                                   </span>
                                 </div>
                                 <Button
@@ -2058,7 +2128,11 @@ export default function AdminFacturationPage() {
                                   size="sm"
                                   className="h-7 text-xxs border-emerald-300 text-emerald-800 hover:bg-emerald-100 shrink-0"
                                   onClick={async () => {
-                                    handlePdpFieldChange(id, 'validationEnConditionsReelles', 'false');
+                                    handlePdpFieldChange(
+                                      id,
+                                      'validationEnConditionsReelles',
+                                      'false',
+                                    );
                                   }}
                                 >
                                   Révoquer
@@ -2070,10 +2144,14 @@ export default function AdminFacturationPage() {
                                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                                   <div>
                                     <p className="font-bold text-amber-900">
-                                      Transmission non validée en conditions réelles (Bac à sable PISTE)
+                                      Transmission non validée en conditions réelles (Bac à sable
+                                      PISTE)
                                     </p>
                                     <p className="text-amber-800 mt-0.5">
-                                      Tant que le raccordement technique n&apos;a pas fait l&apos;objet d&apos;un dépôt d&apos;essai réussi sur l&apos;environnement de qualification PISTE (Sandbox), les flux de facturation ne sont pas certifiés.
+                                      Tant que le raccordement technique n&apos;a pas fait
+                                      l&apos;objet d&apos;un dépôt d&apos;essai réussi sur
+                                      l&apos;environnement de qualification PISTE (Sandbox), les
+                                      flux de facturation ne sont pas certifiés.
                                     </p>
                                   </div>
                                 </div>
@@ -2083,7 +2161,11 @@ export default function AdminFacturationPage() {
                                     size="sm"
                                     className="h-7 text-xxs font-semibold bg-white border-amber-400 text-amber-900 hover:bg-amber-100"
                                     onClick={async () => {
-                                      handlePdpFieldChange(id, 'validationEnConditionsReelles', 'true');
+                                      handlePdpFieldChange(
+                                        id,
+                                        'validationEnConditionsReelles',
+                                        'true',
+                                      );
                                     }}
                                   >
                                     <FileCheck2 className="w-3.5 h-3.5 mr-1 text-emerald-600" />
@@ -2096,11 +2178,22 @@ export default function AdminFacturationPage() {
                             <div className="p-3 bg-blue-50/80 border border-blue-200 rounded-xl text-xxs text-blue-900 leading-relaxed space-y-1">
                               <p className="font-bold flex items-center gap-1">
                                 <Info className="w-3.5 h-3.5 text-blue-700 shrink-0" />
-                                Authentification à deux niveaux distincts (Spécification DGFiP / AIFE) :
+                                Authentification à deux niveaux distincts (Spécification DGFiP /
+                                AIFE) :
                               </p>
                               <p>
-                                (1) <strong>Portail PISTE</strong> : Couple Client ID &amp; Client Secret OAuth 2.0 (scope <code className="font-mono bg-blue-100 px-1 py-0.5 rounded">openid</code>).
-                                (2) <strong>Chorus Pro</strong> : Compte technique habilité sur la fiche structure de la commune, transmis encodé en Base64 dans l&apos;en-tête <code className="font-mono bg-blue-100 px-1 py-0.5 rounded">cpro-account</code>.
+                                (1) <strong>Portail PISTE</strong> : Couple Client ID &amp; Client
+                                Secret OAuth 2.0 (scope{' '}
+                                <code className="font-mono bg-blue-100 px-1 py-0.5 rounded">
+                                  openid
+                                </code>
+                                ). (2) <strong>Chorus Pro</strong> : Compte technique habilité sur
+                                la fiche structure de la commune, transmis encodé en Base64 dans
+                                l&apos;en-tête{' '}
+                                <code className="font-mono bg-blue-100 px-1 py-0.5 rounded">
+                                  cpro-account
+                                </code>
+                                .
                               </p>
                             </div>
                           </div>
@@ -2108,18 +2201,26 @@ export default function AdminFacturationPage() {
 
                         {provider.code === 'SERES' && (
                           <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-xl text-xxs text-amber-900 leading-relaxed">
-                            <p className="font-semibold mb-0.5">Plateforme Agréée DGFiP n°0020 (Docaposte) :</p>
+                            <p className="font-semibold mb-0.5">
+                              Plateforme Agréée DGFiP n°0020 (Docaposte) :
+                            </p>
                             <p>
-                              Ces paramètres sont génériques et provisoires. Ils seront ajustés dès contractualisation et réception du dossier d&apos;onboarding technique transmis par les équipes Docaposte.
+                              Ces paramètres sont génériques et provisoires. Ils seront ajustés dès
+                              contractualisation et réception du dossier d&apos;onboarding technique
+                              transmis par les équipes Docaposte.
                             </p>
                           </div>
                         )}
 
                         {provider.code === 'TIIME' && (
                           <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xxs text-slate-700 leading-relaxed">
-                            <p className="font-semibold mb-0.5">Raccordement Tiime via partenaire :</p>
+                            <p className="font-semibold mb-0.5">
+                              Raccordement Tiime via partenaire :
+                            </p>
                             <p>
-                              Tiime ne propose pas d&apos;API self-service publique. Le raccordement nécessite de renseigner l&apos;identifiant et le jeton d&apos;accès délivrés par un intégrateur partenaire certifié.
+                              Tiime ne propose pas d&apos;API self-service publique. Le raccordement
+                              nécessite de renseigner l&apos;identifiant et le jeton d&apos;accès
+                              délivrés par un intégrateur partenaire certifié.
                             </p>
                           </div>
                         )}
@@ -2128,25 +2229,33 @@ export default function AdminFacturationPage() {
                           <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xxs text-slate-700 leading-relaxed">
                             <p className="font-semibold mb-0.5">Intégration Indy :</p>
                             <p>
-                              Indy est positionné comme un outil intégré pour indépendants sans API publique ouverte en self-service. Renseignez la clé ou le jeton de connexion transmis pour votre dossier.
+                              Indy est positionné comme un outil intégré pour indépendants sans API
+                              publique ouverte en self-service. Renseignez la clé ou le jeton de
+                              connexion transmis pour votre dossier.
                             </p>
                           </div>
                         )}
 
                         {provider.code === 'ODOO' && (
                           <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xxs text-slate-700 leading-relaxed space-y-1">
-                            <p className="font-semibold mb-0.5">Instance Odoo (Offre Custom requise) :</p>
+                            <p className="font-semibold mb-0.5">
+                              Instance Odoo (Offre Custom requise) :
+                            </p>
                             <p>
-                              L&apos;API externe Odoo nécessite une offre Odoo <em>Custom</em> (non disponible sur One App Free / Standard). Utilisez une clé API générée dans Sécurité du compte Odoo.
+                              L&apos;API externe Odoo nécessite une offre Odoo <em>Custom</em> (non
+                              disponible sur One App Free / Standard). Utilisez une clé API générée
+                              dans Sécurité du compte Odoo.
                             </p>
                           </div>
                         )}
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {fields.map((field) => {
+                          {fields.map(field => {
                             const value = formValues[field.key] || '';
                             const fieldError = fieldErrors[field.key];
-                            const isSecretVisible = Boolean(showPdpSecretFields[`${id}-${field.key}`]);
+                            const isSecretVisible = Boolean(
+                              showPdpSecretFields[`${id}-${field.key}`],
+                            );
                             const isFullWidth = field.type === 'textarea' || fields.length === 1;
 
                             return (
@@ -2172,7 +2281,7 @@ export default function AdminFacturationPage() {
                                   <select
                                     id={`field-pdp-${id}-${field.key}`}
                                     value={value}
-                                    onChange={(e) =>
+                                    onChange={e =>
                                       handlePdpFieldChange(id, field.key, e.target.value)
                                     }
                                     className={`w-full text-xs px-3 py-2 rounded-xl border transition-colors bg-white focus:outline-none focus:ring-2 ${
@@ -2181,7 +2290,7 @@ export default function AdminFacturationPage() {
                                         : 'border-slate-200 text-slate-800 focus:ring-[var(--theme-primary)]'
                                     }`}
                                   >
-                                    {field.options?.map((opt) => (
+                                    {field.options?.map(opt => (
                                       <option key={opt.value} value={opt.value}>
                                         {opt.label}
                                       </option>
@@ -2192,7 +2301,7 @@ export default function AdminFacturationPage() {
                                     id={`field-pdp-${id}-${field.key}`}
                                     rows={3}
                                     value={value}
-                                    onChange={(e) =>
+                                    onChange={e =>
                                       handlePdpFieldChange(id, field.key, e.target.value)
                                     }
                                     placeholder={field.placeholder}
@@ -2206,7 +2315,7 @@ export default function AdminFacturationPage() {
                                       id={`field-pdp-${id}-${field.key}`}
                                       type={isSecretVisible ? 'text' : 'password'}
                                       value={value}
-                                      onChange={(e) =>
+                                      onChange={e =>
                                         handlePdpFieldChange(id, field.key, e.target.value)
                                       }
                                       placeholder={field.placeholder}
@@ -2218,7 +2327,9 @@ export default function AdminFacturationPage() {
                                     />
                                     <button
                                       type="button"
-                                      onClick={() => togglePdpSecretVisibility(`${id}-${field.key}`)}
+                                      onClick={() =>
+                                        togglePdpSecretVisibility(`${id}-${field.key}`)
+                                      }
                                       className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
                                       title={isSecretVisible ? 'Masquer' : 'Afficher la clé'}
                                     >
@@ -2234,7 +2345,7 @@ export default function AdminFacturationPage() {
                                     id={`field-pdp-${id}-${field.key}`}
                                     type="text"
                                     value={value}
-                                    onChange={(e) =>
+                                    onChange={e =>
                                       handlePdpFieldChange(id, field.key, e.target.value)
                                     }
                                     placeholder={field.placeholder}
@@ -2249,7 +2360,10 @@ export default function AdminFacturationPage() {
                                 {value === '••••••••' && (
                                   <p className="text-xxs text-emerald-700 flex items-center gap-1 mt-1">
                                     <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                                    <span>Secret masqué déjà configuré. Saisissez une nouvelle clé pour la remplacer.</span>
+                                    <span>
+                                      Secret masqué déjà configuré. Saisissez une nouvelle clé pour
+                                      la remplacer.
+                                    </span>
                                   </p>
                                 )}
 
@@ -2315,7 +2429,8 @@ export default function AdminFacturationPage() {
             )}
 
             {(billingConfigWarning ||
-              (!billingConfigForm.paiementEnLigneActif && !billingConfigForm.suiviPaiementsActif)) && (
+              (!billingConfigForm.paiementEnLigneActif &&
+                !billingConfigForm.suiviPaiementsActif)) && (
               <div
                 id="banner-warning-no-tracking"
                 className="p-4 rounded-xl border border-amber-300 bg-amber-50/90 text-amber-950 flex items-start gap-3 shadow-xs"
@@ -2337,10 +2452,13 @@ export default function AdminFacturationPage() {
               <CardHeader className="bg-slate-50/50 border-b border-slate-200 pb-4">
                 <CardTitle className="text-base text-slate-900 flex items-center gap-2">
                   <Power className="w-4 h-4 text-[var(--theme-primary)]" />
-                  <span>Bascules d&apos;activation des modules de paiement &amp; dématérialisation</span>
+                  <span>
+                    Bascules d&apos;activation des modules de paiement &amp; dématérialisation
+                  </span>
                 </CardTitle>
                 <CardDescription>
-                  Activez ou désactivez les canaux de règlement usagers et le raccordement aux plateformes de facturation électronique.
+                  Activez ou désactivez les canaux de règlement usagers et le raccordement aux
+                  plateformes de facturation électronique.
                 </CardDescription>
               </CardHeader>
 
@@ -2356,8 +2474,8 @@ export default function AdminFacturationPage() {
                       <Switch
                         id="switch-paiement-en-ligne"
                         checked={billingConfigForm.paiementEnLigneActif}
-                        onChange={(checked) =>
-                          setBillingConfigForm((prev) => ({
+                        onChange={checked =>
+                          setBillingConfigForm(prev => ({
                             ...prev,
                             paiementEnLigneActif: checked,
                           }))
@@ -2372,8 +2490,8 @@ export default function AdminFacturationPage() {
                       <Switch
                         id="switch-suivi-paiements"
                         checked={billingConfigForm.suiviPaiementsActif}
-                        onChange={(checked) =>
-                          setBillingConfigForm((prev) => ({
+                        onChange={checked =>
+                          setBillingConfigForm(prev => ({
                             ...prev,
                             suiviPaiementsActif: checked,
                           }))
@@ -2388,8 +2506,8 @@ export default function AdminFacturationPage() {
                       <Switch
                         id="switch-facturation-electronique"
                         checked={billingConfigForm.facturationElectroniqueActive}
-                        onChange={(checked) =>
-                          setBillingConfigForm((prev) => ({
+                        onChange={checked =>
+                          setBillingConfigForm(prev => ({
                             ...prev,
                             facturationElectroniqueActive: checked,
                           }))
@@ -2409,12 +2527,15 @@ export default function AdminFacturationPage() {
                           </span>
                         </div>
                         <span className="text-xxs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">
-                          {activePdpCount} active{activePdpCount > 1 ? 's' : ''} sur {pdpProviders.length}
+                          {activePdpCount} active{activePdpCount > 1 ? 's' : ''} sur{' '}
+                          {pdpProviders.length}
                         </span>
                       </div>
 
                       <p className="text-xs text-blue-900 leading-relaxed">
-                        La configuration JSON brute a été remplacée par un catalogue typé conforme aux standards DGFiP. Renseignez directement les identifiants techniques dans l&apos;onglet dédié pour chaque plateforme cible.
+                        La configuration JSON brute a été remplacée par un catalogue typé conforme
+                        aux standards DGFiP. Renseignez directement les identifiants techniques dans
+                        l&apos;onglet dédié pour chaque plateforme cible.
                       </p>
 
                       <div className="pt-1">

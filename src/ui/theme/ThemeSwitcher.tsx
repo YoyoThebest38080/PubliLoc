@@ -19,12 +19,12 @@ export function ThemeSwitcher({ className = '' }: { className?: string }) {
       if (success) {
         toast.success(
           'Thème municipal mis à jour',
-          `Le thème « ${themeName} » a été activé et enregistré en base de données.`
+          `Le thème « ${themeName} » a été activé et enregistré en base de données.`,
         );
       } else {
         toast.info(
           'Aperçu temporaire activé',
-          `Le thème « ${themeName} » est affiché en prévisualisation.`
+          `Le thème « ${themeName} » est affiché en prévisualisation.`,
         );
       }
     } catch {
@@ -39,7 +39,9 @@ export function ThemeSwitcher({ className = '' }: { className?: string }) {
       <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
         <div className="flex items-center gap-2">
           <Palette className="w-4 h-4 text-[var(--theme-primary)]" aria-hidden="true" />
-          <span>Sélection rapide de l&apos;identité visuelle ({availableThemes.length} thèmes)</span>
+          <span>
+            Sélection rapide de l&apos;identité visuelle ({availableThemes.length} thèmes)
+          </span>
         </div>
         <span className="text-xxs text-slate-400 font-normal">
           Cliquez pour activer et enregistrer
@@ -47,7 +49,7 @@ export function ThemeSwitcher({ className = '' }: { className?: string }) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {availableThemes.map((theme) => {
+        {availableThemes.map(theme => {
           const isSelected = theme.id === currentTheme.id;
           const isLoading = loadingId === theme.id;
 
@@ -97,12 +99,8 @@ export function ThemeSwitcher({ className = '' }: { className?: string }) {
                   ) : null}
                 </div>
 
-                <h4 className="text-xs font-bold text-slate-900 tracking-tight">
-                  {theme.name}
-                </h4>
-                <p className="text-xxs text-slate-500 line-clamp-1 mt-0.5">
-                  {theme.subtitle}
-                </p>
+                <h4 className="text-xs font-bold text-slate-900 tracking-tight">{theme.name}</h4>
+                <p className="text-xxs text-slate-500 line-clamp-1 mt-0.5">{theme.subtitle}</p>
               </div>
 
               <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-xxs text-slate-400">

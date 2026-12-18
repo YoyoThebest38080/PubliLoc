@@ -183,12 +183,12 @@ describe('RGPD Export Unit Tests (Phase 17)', () => {
   ];
 
   const mockAuthRepo: IAuthRepository = {
-    findByEmail: async (email) => {
+    findByEmail: async email => {
       if (email === mockUser1.user.email) return mockUser1;
       if (email === mockUser2.user.email) return mockUser2;
       return null;
     },
-    findById: async (id) => {
+    findById: async id => {
       if (id === userId1) return mockUser1;
       if (id === userId2) return mockUser2;
       return null;
@@ -200,7 +200,7 @@ describe('RGPD Export Unit Tests (Phase 17)', () => {
   };
 
   const mockReservationsRepo: Partial<IReservationsRepository> = {
-    findByUserId: async (uid) => {
+    findByUserId: async uid => {
       if (uid === userId1) {
         return { items: mockReservations as any, total: mockReservations.length };
       }
@@ -209,7 +209,7 @@ describe('RGPD Export Unit Tests (Phase 17)', () => {
   };
 
   const mockDocumentsRepo: Partial<IDocumentsRepository> = {
-    findAll: async (filters) => {
+    findAll: async filters => {
       if (filters?.uploader_user_id === userId1) {
         return mockDocuments;
       }
@@ -218,7 +218,7 @@ describe('RGPD Export Unit Tests (Phase 17)', () => {
   };
 
   const mockSignaturesRepo: Partial<ISignaturesRepository> = {
-    findBySignedByUserId: async (uid) => {
+    findBySignedByUserId: async uid => {
       if (uid === userId1) {
         return mockSignatures;
       }
@@ -230,7 +230,7 @@ describe('RGPD Export Unit Tests (Phase 17)', () => {
     mockAuthRepo,
     mockReservationsRepo as any,
     mockDocumentsRepo as any,
-    mockSignaturesRepo as any
+    mockSignaturesRepo as any,
   );
 
   const controller = new AuthController(service);
@@ -293,7 +293,7 @@ describe('RGPD Export Unit Tests (Phase 17)', () => {
         (err: unknown) => {
           assert.ok(err instanceof NotFoundError);
           return true;
-        }
+        },
       );
     });
   });
@@ -319,8 +319,14 @@ describe('RGPD Export Unit Tests (Phase 17)', () => {
       assert.strictEqual(res.status, 200);
 
       // En-têtes RGPD
-      assert.strictEqual(res.headers.get('cache-control'), 'private, no-cache, no-store, must-revalidate');
-      assert.strictEqual(res.headers.get('content-disposition'), `attachment; filename="export-rgpd-${userId1}.json"`);
+      assert.strictEqual(
+        res.headers.get('cache-control'),
+        'private, no-cache, no-store, must-revalidate',
+      );
+      assert.strictEqual(
+        res.headers.get('content-disposition'),
+        `attachment; filename="export-rgpd-${userId1}.json"`,
+      );
 
       const json = await res.json();
       assert.strictEqual(json.success, true);

@@ -158,7 +158,7 @@ describe('Tariffs Zod Schemas Unit Tests', () => {
       assert.throws(() =>
         roomTariffBatchQuerySchema.parse({
           roomIds: 'not-a-uuid',
-        })
+        }),
       );
     });
 
@@ -168,7 +168,7 @@ describe('Tariffs Zod Schemas Unit Tests', () => {
         roomTariffBatchQuerySchema.parse({
           roomIds: id1,
           userProfileTypes: 'INVALID_PROFILE',
-        })
+        }),
       );
     });
   });

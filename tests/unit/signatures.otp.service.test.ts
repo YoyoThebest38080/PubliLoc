@@ -84,7 +84,9 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
     updated_at: new Date('2026-01-01'),
   };
 
-  const createMockDocsRepo = (doc: DocumentEntity | null = dummyDocument): IDocumentsRepository => ({
+  const createMockDocsRepo = (
+    doc: DocumentEntity | null = dummyDocument,
+  ): IDocumentsRepository => ({
     create: async () => dummyDocument,
     findById: async (id: string) => (id === doc?.id ? doc : null),
     findByReference: async () => null,
@@ -93,7 +95,9 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
     updateVerificationStatus: async () => doc,
   });
 
-  const createMockSignaturesRepo = (existingSig: SignatureEntity | null = null): {
+  const createMockSignaturesRepo = (
+    existingSig: SignatureEntity | null = null,
+  ): {
     repo: ISignaturesRepository;
     createdSignatures: CreateSignatureInput[];
   } => {
@@ -143,7 +147,9 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
     const consumedSessions: string[] = [];
 
     const repo: ISignatureOtpRepository = {
-      createSession: async (input: CreateSignatureOtpSessionInput): Promise<SignatureOtpSessionEntity> => {
+      createSession: async (
+        input: CreateSignatureOtpSessionInput,
+      ): Promise<SignatureOtpSessionEntity> => {
         const session: SignatureOtpSessionEntity = {
           id: `session-${sessions.length + 1}`,
           document_id: input.documentId,
@@ -159,14 +165,17 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         sessions.push(session);
         return session;
       },
-      findActiveSession: async (documentId: string, userId: string): Promise<SignatureOtpSessionEntity | null> => {
+      findActiveSession: async (
+        documentId: string,
+        userId: string,
+      ): Promise<SignatureOtpSessionEntity | null> => {
         const found = sessions
-          .filter((s) => s.document_id === documentId && s.user_id === userId && !s.consumed_at)
+          .filter(s => s.document_id === documentId && s.user_id === userId && !s.consumed_at)
           .sort((a, b) => b.created_at.getTime() - a.created_at.getTime());
         return found[0] || null;
       },
       incrementAttempts: async (sessionId: string): Promise<number> => {
-        const session = sessions.find((s) => s.id === sessionId);
+        const session = sessions.find(s => s.id === sessionId);
         if (session) {
           session.attempts_count += 1;
           return session.attempts_count;
@@ -174,7 +183,7 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         return 1;
       },
       consumeSession: async (sessionId: string): Promise<void> => {
-        const session = sessions.find((s) => s.id === sessionId);
+        const session = sessions.find(s => s.id === sessionId);
         if (session) {
           session.consumed_at = new Date();
           consumedSessions.push(sessionId);
@@ -182,7 +191,7 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
       },
       invalidatePreviousSessions: async (documentId: string, userId: string): Promise<void> => {
         invalidations.push({ documentId, userId });
-        sessions.forEach((s) => {
+        sessions.forEach(s => {
           if (s.document_id === documentId && s.user_id === userId && !s.consumed_at) {
             s.consumed_at = new Date();
           }
@@ -230,9 +239,13 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         updated_at: new Date(),
       },
     }),
-    createUser: async () => { throw new Error('Not implemented'); },
+    createUser: async () => {
+      throw new Error('Not implemented');
+    },
     updateLastLogin: async () => {},
-    updatePassword: async () => { throw new Error('Not implemented'); },
+    updatePassword: async () => {
+      throw new Error('Not implemented');
+    },
     roleExists: async () => true,
   });
 
@@ -274,17 +287,17 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         mockDocs,
         mockOtp.repo,
         mockAuth,
-        async () => mockNotifier.sender
+        async () => mockNotifier.sender,
       );
 
-      const result = await service.requestOtp(
-        { documentId: 'doc-uuid-1' },
-        dummyCitoyen
-      );
+      const result = await service.requestOtp({ documentId: 'doc-uuid-1' }, dummyCitoyen);
 
       assert.strictEqual(result.documentId, 'doc-uuid-1');
       assert.strictEqual(result.maxAttempts, 3);
-      assert.strictEqual(result.recipientEmailObfuscated, obfuscateEmail('citoyen.dupont@publiloc.fr'));
+      assert.strictEqual(
+        result.recipientEmailObfuscated,
+        obfuscateEmail('citoyen.dupont@publiloc.fr'),
+      );
       assert(result.message.includes('code de confirmation'));
 
       // Check session in repository
@@ -327,7 +340,7 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         mockDocs,
         mockOtp.repo,
         mockAuth,
-        async () => mockNotifier.sender
+        async () => mockNotifier.sender,
       );
 
       await service.requestOtp({ documentId: 'doc-uuid-1' }, dummyCitoyen);
@@ -369,12 +382,12 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         mockDocs,
         mockOtp.repo,
         mockAuth,
-        async () => mockNotifier.sender
+        async () => mockNotifier.sender,
       );
 
       await assert.rejects(
         async () => service.requestOtp({ documentId: 'doc-uuid-1' }, dummyCitoyen),
-        (err: any) => err instanceof ConflictError
+        (err: any) => err instanceof ConflictError,
       );
     });
   });
@@ -407,7 +420,7 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         mockDocs,
         mockOtp.repo,
         mockAuth,
-        async () => mockNotifier.sender
+        async () => mockNotifier.sender,
       );
 
       const sig = await service.verifyOtpAndSign(
@@ -417,7 +430,7 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
           ip: '192.168.1.50',
           userAgent: 'Mozilla/5.0 TestBrowser',
         },
-        dummyCitoyen
+        dummyCitoyen,
       );
 
       assert.strictEqual(sig.methode_signature, 'ELECTRONIQUE_OTP');
@@ -447,20 +460,20 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         mockDocs,
         mockOtp.repo,
         mockAuth,
-        async () => mockNotifier.sender
+        async () => mockNotifier.sender,
       );
 
       await assert.rejects(
         async () =>
           service.verifyOtpAndSign(
             { documentId: 'doc-uuid-1', code: '123456', ip: '1.2.3.4' },
-            dummyCitoyen
+            dummyCitoyen,
           ),
         (err: any) => {
           assert(err instanceof ValidationError);
           assert(err.message.includes('Aucun code OTP actif'));
           return true;
-        }
+        },
       );
     });
 
@@ -491,20 +504,17 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         mockDocs,
         mockOtp.repo,
         mockAuth,
-        async () => mockNotifier.sender
+        async () => mockNotifier.sender,
       );
 
       await assert.rejects(
         async () =>
-          service.verifyOtpAndSign(
-            { documentId: 'doc-uuid-1', code, ip: '1.2.3.4' },
-            dummyCitoyen
-          ),
+          service.verifyOtpAndSign({ documentId: 'doc-uuid-1', code, ip: '1.2.3.4' }, dummyCitoyen),
         (err: any) => {
           assert(err instanceof ValidationError);
           assert(err.message.includes('expiré'));
           return true;
-        }
+        },
       );
 
       // Expired session should be consumed to avoid replay
@@ -538,7 +548,7 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         mockDocs,
         mockOtp.repo,
         mockAuth,
-        async () => mockNotifier.sender
+        async () => mockNotifier.sender,
       );
 
       // 1st wrong attempt -> 2 attempts remaining
@@ -546,13 +556,13 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         async () =>
           service.verifyOtpAndSign(
             { documentId: 'doc-uuid-1', code: '000000', ip: '1.2.3.4' },
-            dummyCitoyen
+            dummyCitoyen,
           ),
         (err: any) => {
           assert(err instanceof ValidationError);
           assert(err.message.includes('2 tentative(s)'));
           return true;
-        }
+        },
       );
       assert.strictEqual(session.attempts_count, 1);
 
@@ -561,13 +571,13 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         async () =>
           service.verifyOtpAndSign(
             { documentId: 'doc-uuid-1', code: '111111', ip: '1.2.3.4' },
-            dummyCitoyen
+            dummyCitoyen,
           ),
         (err: any) => {
           assert(err instanceof ValidationError);
           assert(err.message.includes('1 tentative(s)'));
           return true;
-        }
+        },
       );
       assert.strictEqual(session.attempts_count, 2);
 
@@ -576,13 +586,13 @@ describe('SignaturesService ELECTRONIQUE_OTP Unit Tests', () => {
         async () =>
           service.verifyOtpAndSign(
             { documentId: 'doc-uuid-1', code: '222222', ip: '1.2.3.4' },
-            dummyCitoyen
+            dummyCitoyen,
           ),
         (err: any) => {
           assert(err instanceof ValidationError);
           assert(err.message.includes('Le nombre maximal de 3 tentatives est atteint'));
           return true;
-        }
+        },
       );
       assert.strictEqual(session.attempts_count, 3);
       assert(mockOtp.consumedSessions.includes('session-attempt-test'));

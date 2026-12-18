@@ -79,12 +79,13 @@ describe('iCalendar Export Unit Tests (RFC 5545)', () => {
       const escaped = escapeIcalText(input);
       assert.strictEqual(
         escaped,
-        'Texte avec\\, virgule\\; point-virgule\\\\ antislash\\net saut de ligne'
+        'Texte avec\\, virgule\\; point-virgule\\\\ antislash\\net saut de ligne',
       );
     });
 
     it('devrait replier (line fold) les lignes dépassant 75 octets avec CRLF + espace', () => {
-      const longLine = 'SUMMARY:Ceci est une description exceptionnellement longue qui dépasse largement la limite autorisée par le standard RFC 5545';
+      const longLine =
+        'SUMMARY:Ceci est une description exceptionnellement longue qui dépasse largement la limite autorisée par le standard RFC 5545';
       const folded = foldIcalLine(longLine);
 
       assert.ok(folded.includes('\r\n '));
@@ -100,22 +101,22 @@ describe('iCalendar Export Unit Tests (RFC 5545)', () => {
   });
 
   describe('3. Construction du lieu (Nom de la salle et adresse)', () => {
-    it('devrait combiner le nom de la salle, l\'adresse, le code postal et la ville', () => {
+    it("devrait combiner le nom de la salle, l'adresse, le code postal et la ville", () => {
       const location = buildLocationString(validReservation.reservationRooms[0]);
       assert.strictEqual(
         location,
-        "Salle Polyvalente \"Le Manège\", 12 Avenue des Lilas, 38080 L'Isle-d'Abeau"
+        'Salle Polyvalente "Le Manège", 12 Avenue des Lilas, 38080 L\'Isle-d\'Abeau',
       );
     });
 
-    it('devrait gérer l\'absence d\'adresse détaillée avec repli sur la configuration communale transmise', () => {
+    it("devrait gérer l'absence d'adresse détaillée avec repli sur la configuration communale transmise", () => {
       const location = buildLocationString(
         {
           roomNom: 'Salle du Conseil',
           dateDebut: '2026-10-15T09:00:00.000Z',
           dateFin: '2026-10-15T12:00:00.000Z',
         },
-        { codePostal: '69001', nomCommune: 'Ville de Lyon' }
+        { codePostal: '69001', nomCommune: 'Ville de Lyon' },
       );
       assert.strictEqual(location, 'Salle du Conseil, 69001 Ville de Lyon');
 
@@ -152,7 +153,7 @@ describe('iCalendar Export Unit Tests (RFC 5545)', () => {
         assert.strictEqual(
           isReservationEligibleForIcal(st),
           false,
-          `Le statut ${st} ne doit pas être éligible à l'export iCal`
+          `Le statut ${st} ne doit pas être éligible à l'export iCal`,
         );
       }
     });
@@ -169,27 +170,27 @@ describe('iCalendar Export Unit Tests (RFC 5545)', () => {
     });
   });
 
-  describe('5. Contrôle d\'accès RBAC et étanchéité des données usager', () => {
-    it('devrait autoriser l\'usager propriétaire de la réservation', () => {
+  describe("5. Contrôle d'accès RBAC et étanchéité des données usager", () => {
+    it("devrait autoriser l'usager propriétaire de la réservation", () => {
       assert.doesNotThrow(() => {
         validateReservationOwnership(validReservation, currentUserId);
       });
     });
 
-    it('devrait rejeter une tentative d\'export d\'une réservation appartenant à un tiers', () => {
+    it("devrait rejeter une tentative d'export d'une réservation appartenant à un tiers", () => {
       assert.throws(() => {
         validateReservationOwnership(validReservation, otherUserId);
       }, /Accès refusé : la réservation RES-2026-0042 n'appartient pas à l'usager authentifié/);
     });
 
-    it('devrait rejeter un export si aucun identifiant usager n\'est fourni', () => {
+    it("devrait rejeter un export si aucun identifiant usager n'est fourni", () => {
       assert.throws(() => {
         validateReservationOwnership(validReservation, '');
       }, /Accès refusé/);
     });
   });
 
-  describe('6. Génération complète d\'un fichier .ics individuel', () => {
+  describe("6. Génération complète d'un fichier .ics individuel", () => {
     it('devrait produire un document iCalendar conforme RFC 5545 avec toutes les métadonnées requises', () => {
       const ics = generateReservationIcal(validReservation, currentUserId, {
         nomCommune: 'Commune de Valmont',
@@ -198,7 +199,9 @@ describe('iCalendar Export Unit Tests (RFC 5545)', () => {
 
       // Structure globale VCALENDAR
       assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'));
-      assert.ok(ics.includes('PRODID:-//PubliLoc//Gestion Salles Communales Commune de Valmont//FR\r\n'));
+      assert.ok(
+        ics.includes('PRODID:-//PubliLoc//Gestion Salles Communales Commune de Valmont//FR\r\n'),
+      );
       assert.ok(ics.includes('VERSION:2.0\r\n'));
       assert.ok(ics.includes('CALSCALE:GREGORIAN\r\n'));
       assert.ok(ics.includes('METHOD:PUBLISH\r\n'));
@@ -219,7 +222,7 @@ describe('iCalendar Export Unit Tests (RFC 5545)', () => {
       assert.ok(unfoldedIcs.includes("38080 L'Isle-d'Abeau"));
     });
 
-    it('devrait générer un VEVENT distinct pour chaque créneau d\'une réservation multi-salles', () => {
+    it("devrait générer un VEVENT distinct pour chaque créneau d'une réservation multi-salles", () => {
       const multiSlotReservation: IcalReservation = {
         ...validReservation,
         reservationRooms: [
@@ -255,8 +258,8 @@ describe('iCalendar Export Unit Tests (RFC 5545)', () => {
     });
   });
 
-  describe('7. Export global de toutes les réservations éligibles de l\'usager', () => {
-    it('devrait inclure toutes les réservations VALIDEE et TERMINEE de l\'usager et filtrer les autres', () => {
+  describe("7. Export global de toutes les réservations éligibles de l'usager", () => {
+    it("devrait inclure toutes les réservations VALIDEE et TERMINEE de l'usager et filtrer les autres", () => {
       const mixedReservations: IcalReservation[] = [
         validReservation, // VALIDEE, appartient à l'usager -> INCLUS
         {
@@ -318,7 +321,7 @@ describe('iCalendar Export Unit Tests (RFC 5545)', () => {
       assert.strictEqual(veventCount, 2);
     });
 
-    it('devrait lever une erreur si aucune réservation éligible n\'est trouvée pour l\'usager', () => {
+    it("devrait lever une erreur si aucune réservation éligible n'est trouvée pour l'usager", () => {
       const nonEligibleList: IcalReservation[] = [
         {
           ...validReservation,
@@ -338,7 +341,7 @@ describe('iCalendar Export Unit Tests (RFC 5545)', () => {
       assert.strictEqual(fileName, 'publiloc-reservation-res-2026-0042.ics');
     });
 
-    it('devrait générer un nom de fichier horodaté pour l\'export global', () => {
+    it("devrait générer un nom de fichier horodaté pour l'export global", () => {
       const fileName = buildIcalFileName('global');
       assert.ok(fileName.startsWith('publiloc-mes-reservations-'));
       assert.ok(fileName.endsWith('.ics'));

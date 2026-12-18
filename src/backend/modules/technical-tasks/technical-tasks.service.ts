@@ -37,22 +37,20 @@ import { logger } from '../../utils/logger';
 import { JwtUserPayload } from '../auth/auth.types';
 
 export class TechnicalTasksService {
-  constructor(
-    private repository: ITechnicalTasksRepository = technicalTasksRepository
-  ) {}
+  constructor(private repository: ITechnicalTasksRepository = technicalTasksRepository) {}
 
   /**
    * Création manuelle d'une tâche technique par un gestionnaire ou administrateur
    */
   async createTask(
     input: CreateTechnicalTaskInput,
-    user?: JwtUserPayload
+    user?: JwtUserPayload,
   ): Promise<TechnicalTaskEntity> {
     const parseResult = createTechnicalTaskSchema.safeParse(input);
     if (!parseResult.success) {
       throw new ValidationError(
         'Données invalides pour la création de la tâche technique',
-        parseResult.error.flatten()
+        parseResult.error.flatten(),
       );
     }
 
@@ -98,7 +96,7 @@ export class TechnicalTasksService {
    * Liste filtrée et paginée des tâches techniques
    */
   async getAllTasks(
-    options: TechnicalTaskFilterOptions = {}
+    options: TechnicalTaskFilterOptions = {},
   ): Promise<{ tasks: TechnicalTaskWithDetails[]; total: number }> {
     return this.repository.findAll(options);
   }
@@ -109,13 +107,13 @@ export class TechnicalTasksService {
   async updateTask(
     id: string,
     input: UpdateTechnicalTaskInput,
-    user?: JwtUserPayload
+    user?: JwtUserPayload,
   ): Promise<TechnicalTaskEntity> {
     const parseResult = updateTechnicalTaskSchema.safeParse(input);
     if (!parseResult.success) {
       throw new ValidationError(
         'Données invalides pour la mise à jour de la tâche technique',
-        parseResult.error.flatten()
+        parseResult.error.flatten(),
       );
     }
 
@@ -157,14 +155,11 @@ export class TechnicalTasksService {
     id: string,
     newStatus: TechnicalTaskStatus,
     rapport?: string | null,
-    user?: JwtUserPayload
+    user?: JwtUserPayload,
   ): Promise<TechnicalTaskEntity> {
     const parseResult = changeTaskStatusSchema.safeParse({ statut: newStatus, rapport });
     if (!parseResult.success) {
-      throw new ValidationError(
-        'Statut de tâche invalide',
-        parseResult.error.flatten()
-      );
+      throw new ValidationError('Statut de tâche invalide', parseResult.error.flatten());
     }
 
     const existing = await this.repository.findById(id);
@@ -250,7 +245,7 @@ export class TechnicalTasksService {
       if (existing) {
         logger.info(
           `Tâche PREPARATION_SALLE déjà existante pour la réservation ${reservation.reference} et la salle ${room.room_id}, sautée.`,
-          { context: 'TechnicalTasksService.generatePreparationTasksForReservation' }
+          { context: 'TechnicalTasksService.generatePreparationTasksForReservation' },
         );
         continue;
       }
@@ -272,13 +267,10 @@ export class TechnicalTasksService {
 
       generated.push(task);
 
-      logger.info(
-        `Tâche PREPARATION_SALLE générée automatiquement pour ${reservation.reference}`,
-        {
-          context: 'TechnicalTasksService.generatePreparationTasksForReservation',
-          meta: { taskId: task.id, roomId: room.room_id, reservationId: reservation.id },
-        }
-      );
+      logger.info(`Tâche PREPARATION_SALLE générée automatiquement pour ${reservation.reference}`, {
+        context: 'TechnicalTasksService.generatePreparationTasksForReservation',
+        meta: { taskId: task.id, roomId: room.room_id, reservationId: reservation.id },
+      });
     }
 
     return generated;
@@ -313,7 +305,7 @@ export class TechnicalTasksService {
       if (existing) {
         logger.info(
           `Tâche NETTOYAGE déjà existante pour la réservation ${reservation.reference} et la salle ${room.room_id}, sautée.`,
-          { context: 'TechnicalTasksService.generateCleaningTasksForReservation' }
+          { context: 'TechnicalTasksService.generateCleaningTasksForReservation' },
         );
         continue;
       }
@@ -335,13 +327,10 @@ export class TechnicalTasksService {
 
       generated.push(task);
 
-      logger.info(
-        `Tâche NETTOYAGE générée automatiquement pour ${reservation.reference}`,
-        {
-          context: 'TechnicalTasksService.generateCleaningTasksForReservation',
-          meta: { taskId: task.id, roomId: room.room_id, reservationId: reservation.id },
-        }
-      );
+      logger.info(`Tâche NETTOYAGE générée automatiquement pour ${reservation.reference}`, {
+        context: 'TechnicalTasksService.generateCleaningTasksForReservation',
+        meta: { taskId: task.id, roomId: room.room_id, reservationId: reservation.id },
+      });
     }
 
     return generated;
@@ -373,7 +362,7 @@ export class TechnicalTasksService {
     if (existing) {
       logger.info(
         `Tâche REPARATION_DOMMAGE déjà existante pour la dégradation ${degradation.id}, sautée.`,
-        { context: 'TechnicalTasksService.generateDamageTask' }
+        { context: 'TechnicalTasksService.generateDamageTask' },
       );
       return existing;
     }
@@ -428,7 +417,7 @@ export class TechnicalTasksService {
       {
         context: 'TechnicalTasksService.generateDamageTask',
         meta: { taskId: task.id, degradationId: degradation.id, priorite },
-      }
+      },
     );
 
     return task;

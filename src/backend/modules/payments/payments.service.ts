@@ -23,11 +23,7 @@ import {
   PAYMENT_STATUSES,
 } from './payments.types';
 import { paymentsRepository } from './payments.repository';
-import {
-  BadRequestError,
-  NotFoundError,
-  ForbiddenError,
-} from '../../errors/app-error';
+import { BadRequestError, NotFoundError, ForbiddenError } from '../../errors/app-error';
 import { JwtUserPayload, USER_ROLES } from '../auth/auth.types';
 import { logger } from '../../utils/logger';
 
@@ -45,11 +41,13 @@ export class PaymentsService {
   async createPayment(
     input: CreatePaymentDto,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<PaymentWithDetails> {
     // 1. Contrôle préalable du montant
     if (input.montantCentimes <= 0) {
-      throw new BadRequestError('Le montant du paiement doit être strictement supérieur à 0 centime.');
+      throw new BadRequestError(
+        'Le montant du paiement doit être strictement supérieur à 0 centime.',
+      );
     }
 
     // 2. Vérification de l'existence et du statut de la facture cible
@@ -60,19 +58,19 @@ export class PaymentsService {
 
     if (invoice.statut === 'PAYEE') {
       throw new BadRequestError(
-        `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est déjà intégralement réglée (statut "PAYEE").`
+        `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est déjà intégralement réglée (statut "PAYEE").`,
       );
     }
 
     if (invoice.statut === 'ANNULEE') {
       throw new BadRequestError(
-        `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est annulée (statut "ANNULEE").`
+        `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est annulée (statut "ANNULEE").`,
       );
     }
 
     if (invoice.statut !== 'EMISE' && invoice.statut !== 'EN_RETARD') {
       throw new BadRequestError(
-        `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est au statut "${invoice.statut}". Seules les factures au statut "EMISE" ou "EN_RETARD" peuvent recevoir des règlements.`
+        `Impossible d'enregistrer un paiement : la facture [${invoice.reference}] est au statut "${invoice.statut}". Seules les factures au statut "EMISE" ou "EN_RETARD" peuvent recevoir des règlements.`,
       );
     }
 
@@ -83,7 +81,7 @@ export class PaymentsService {
     if (newSum > invoice.montant_ttc_centimes) {
       const soldeRestant = invoice.montant_ttc_centimes - currentSum;
       throw new BadRequestError(
-        `Le montant du paiement (${input.montantCentimes} cts) excède le solde restant dû (${soldeRestant} cts) pour la facture [${invoice.reference}] dont le montant total est de ${invoice.montant_ttc_centimes} cts.`
+        `Le montant du paiement (${input.montantCentimes} cts) excède le solde restant dû (${soldeRestant} cts) pour la facture [${invoice.reference}] dont le montant total est de ${invoice.montant_ttc_centimes} cts.`,
       );
     }
 
@@ -123,12 +121,12 @@ export class PaymentsService {
   async getPayments(
     user: JwtUserPayload,
     filters?: PaymentQueryFilters,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<PaymentWithDetails[]> {
     if (user.role === USER_ROLES.CITOYEN) {
       if (!filters?.invoiceId) {
         throw new BadRequestError(
-          "L'identifiant de la facture (invoiceId) est requis pour consulter les règlements."
+          "L'identifiant de la facture (invoiceId) est requis pour consulter les règlements.",
         );
       }
 
@@ -139,7 +137,7 @@ export class PaymentsService {
       }
 
       if (invoice.reservation_user_id !== user.sub) {
-        logger.warn('Tentative d\'accès non autorisée aux paiements d\'une facture tierce', {
+        logger.warn("Tentative d'accès non autorisée aux paiements d'une facture tierce", {
           context: 'PaymentsService.getPayments',
           correlationId: options?.correlationId,
           meta: {
@@ -149,7 +147,7 @@ export class PaymentsService {
           },
         });
         throw new ForbiddenError(
-          "Accès refusé : vous n'êtes pas autorisé à consulter les règlements de cette facture car vous n'êtes pas le titulaire de la réservation associée."
+          "Accès refusé : vous n'êtes pas autorisé à consulter les règlements de cette facture car vous n'êtes pas le titulaire de la réservation associée.",
         );
       }
 
@@ -183,7 +181,7 @@ export class PaymentsService {
   async getPaymentById(
     id: string,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<PaymentWithDetails> {
     const payment = await this.repo.getPaymentById(id);
     if (!payment) {
@@ -191,7 +189,7 @@ export class PaymentsService {
     }
 
     if (user.role === USER_ROLES.CITOYEN && payment.reservation_user_id !== user.sub) {
-      logger.warn('Tentative d\'accès non autorisée à un règlement individuel', {
+      logger.warn("Tentative d'accès non autorisée à un règlement individuel", {
         context: 'PaymentsService.getPaymentById',
         correlationId: options?.correlationId,
         meta: {
@@ -201,7 +199,7 @@ export class PaymentsService {
         },
       });
       throw new ForbiddenError(
-        "Accès refusé : vous n'êtes pas autorisé à consulter ce règlement car vous n'êtes pas le titulaire de la réservation associée."
+        "Accès refusé : vous n'êtes pas autorisé à consulter ce règlement car vous n'êtes pas le titulaire de la réservation associée.",
       );
     }
 

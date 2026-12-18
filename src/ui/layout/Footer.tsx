@@ -92,7 +92,8 @@ export function Footer() {
             {commune.horairesAccueil.length > 0 ? (
               commune.horairesAccueil.map((slot, idx) => (
                 <li key={idx}>
-                  <strong className="text-slate-900 font-semibold">{slot.jours} :</strong> {slot.heures}
+                  <strong className="text-slate-900 font-semibold">{slot.jours} :</strong>{' '}
+                  {slot.heures}
                 </li>
               ))
             ) : (
@@ -115,27 +116,42 @@ export function Footer() {
           </h4>
           <ul className="space-y-2 text-xxs">
             <li>
-              <Link href="/salles" className="text-slate-600 hover:text-[var(--theme-primary)] hover:underline transition-colors">
+              <Link
+                href="/salles"
+                className="text-slate-600 hover:text-[var(--theme-primary)] hover:underline transition-colors"
+              >
                 Catalogue complet des salles
               </Link>
             </li>
             <li>
-              <Link href="/calendrier" className="text-slate-600 hover:text-[var(--theme-primary)] hover:underline transition-colors">
+              <Link
+                href="/calendrier"
+                className="text-slate-600 hover:text-[var(--theme-primary)] hover:underline transition-colors"
+              >
                 Calendrier prévisionnel des disponibilités
               </Link>
             </li>
             <li>
-              <Link href="/inscription" className="text-slate-600 hover:text-[var(--theme-primary)] hover:underline transition-colors">
+              <Link
+                href="/inscription"
+                className="text-slate-600 hover:text-[var(--theme-primary)] hover:underline transition-colors"
+              >
                 Créer un compte particulier ou association
               </Link>
             </li>
             <li>
-              <Link href="/gestionnaire/materiel" className="text-slate-600 hover:text-[var(--theme-primary)] hover:underline transition-colors">
+              <Link
+                href="/gestionnaire/materiel"
+                className="text-slate-600 hover:text-[var(--theme-primary)] hover:underline transition-colors"
+              >
                 Matériel et sonorisation prêtés
               </Link>
             </li>
             <li>
-              <Link href="/reglement-interieur" className="text-slate-600 hover:text-[var(--theme-primary)] hover:underline transition-colors">
+              <Link
+                href="/reglement-interieur"
+                className="text-slate-600 hover:text-[var(--theme-primary)] hover:underline transition-colors"
+              >
                 Tarifs, cautions et modalités
               </Link>
             </li>
@@ -149,27 +165,42 @@ export function Footer() {
           </h4>
           <ul className="space-y-2 text-xxs text-slate-600">
             <li>
-              <Link href="/mentions-legales" className="hover:text-[var(--theme-primary)] hover:underline transition-colors">
+              <Link
+                href="/mentions-legales"
+                className="hover:text-[var(--theme-primary)] hover:underline transition-colors"
+              >
                 Mentions Légales &amp; Éditeur
               </Link>
             </li>
             <li>
-              <Link href="/donnees-personnelles" className="hover:text-[var(--theme-primary)] hover:underline transition-colors">
+              <Link
+                href="/donnees-personnelles"
+                className="hover:text-[var(--theme-primary)] hover:underline transition-colors"
+              >
                 Données Personnelles &amp; RGPD
               </Link>
             </li>
             <li>
-              <Link href="/accessibilite" className="hover:text-[var(--theme-primary)] hover:underline transition-colors">
+              <Link
+                href="/accessibilite"
+                className="hover:text-[var(--theme-primary)] hover:underline transition-colors"
+              >
                 Déclaration d&apos;Accessibilité (RGAA 4.1)
               </Link>
             </li>
             <li>
-              <Link href="/reglement-interieur" className="hover:text-[var(--theme-primary)] hover:underline transition-colors">
+              <Link
+                href="/reglement-interieur"
+                className="hover:text-[var(--theme-primary)] hover:underline transition-colors"
+              >
                 Règlement intérieur des salles municipales
               </Link>
             </li>
             <li>
-              <Link href="/admin" className="text-[var(--theme-primary)] font-medium hover:underline">
+              <Link
+                href="/admin"
+                className="text-[var(--theme-primary)] font-medium hover:underline"
+              >
                 Administration PubliLoc (8 Thèmes)
               </Link>
             </li>
@@ -179,7 +210,9 @@ export function Footer() {
           <div className="mt-4 flex items-center gap-2.5 bg-white border border-emerald-300/80 p-2.5 rounded-lg shadow-2xs text-slate-700">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
             <span className="text-xxs leading-tight">
-              Accessibilité : <strong className="font-semibold text-slate-900">{accessibilityLabel}</strong> (RGAA 4.1)
+              Accessibilité :{' '}
+              <strong className="font-semibold text-slate-900">{accessibilityLabel}</strong> (RGAA
+              4.1)
             </span>
           </div>
         </div>
@@ -189,12 +222,16 @@ export function Footer() {
       <div className="border-t border-slate-200/80 bg-slate-100/90 py-4 px-4 sm:px-8 text-xxs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-center sm:text-left">
-            &copy; 2026 PubliLoc &mdash; Système d&apos;Information et de Réservation Communale de {commune.nomCommune}. Tous droits réservés.
+            &copy; 2026 PubliLoc &mdash; Système d&apos;Information et de Réservation Communale de{' '}
+            {commune.nomCommune}. Tous droits réservés.
           </p>
           <div className="flex items-center gap-1.5 shrink-0">
             <span>Conception &amp; Réalisation :</span>
             <span className="font-semibold text-slate-800 hover:text-[var(--theme-primary)] transition-colors inline-flex items-center gap-1">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]" aria-hidden="true" />
+              <span
+                className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]"
+                aria-hidden="true"
+              />
               LTechnologie &amp; Conseil
             </span>
           </div>

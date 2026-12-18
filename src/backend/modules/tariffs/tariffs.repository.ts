@@ -36,14 +36,17 @@ export interface ITariffsRepository {
   deactivateSeason(id: string): Promise<TariffSeasonEntity | null>;
 
   // --- Tarifs Salles ---
-  findAllRoomTariffs(roomId: string, filters?: { actifOnly?: boolean; userProfileType?: UserProfileType }): Promise<RoomTariffWithSeason[]>;
+  findAllRoomTariffs(
+    roomId: string,
+    filters?: { actifOnly?: boolean; userProfileType?: UserProfileType },
+  ): Promise<RoomTariffWithSeason[]>;
   findRoomTariffById(id: string): Promise<RoomTariffWithSeason | null>;
   findConflictingRoomTariff(
     roomId: string,
     userProfileType: UserProfileType,
     uniteTarification: RoomTariffUnit,
     seasonId: string | null,
-    excludeId?: string
+    excludeId?: string,
   ): Promise<RoomTariffEntity | null>;
   createRoomTariff(data: CreateRoomTariffInput): Promise<RoomTariffEntity>;
   updateRoomTariff(id: string, data: UpdateRoomTariffInput): Promise<RoomTariffEntity | null>;
@@ -52,45 +55,51 @@ export interface ITariffsRepository {
     roomId: string,
     userProfileType: UserProfileType,
     dateStr: string,
-    uniteTarification: RoomTariffUnit
+    uniteTarification: RoomTariffUnit,
   ): Promise<RoomTariffWithSeason | null>;
   resolveApplicableRoomTariffsGrid(
     roomId: string,
     userProfileType?: UserProfileType,
     dateStr?: string,
-    uniteTarification?: RoomTariffUnit
+    uniteTarification?: RoomTariffUnit,
   ): Promise<RoomTariffWithSeason[]>;
   resolveApplicableRoomTariffsBatch(
     roomIds: string[],
     userProfileTypes?: UserProfileType[],
     dateStr?: string,
-    uniteTarification?: RoomTariffUnit
+    uniteTarification?: RoomTariffUnit,
   ): Promise<RoomTariffWithSeason[]>;
 
   // --- Tarifs Équipements ---
-  findAllEquipmentTariffs(equipmentId: string, filters?: { actifOnly?: boolean; userProfileType?: UserProfileType }): Promise<EquipmentTariffWithSeason[]>;
+  findAllEquipmentTariffs(
+    equipmentId: string,
+    filters?: { actifOnly?: boolean; userProfileType?: UserProfileType },
+  ): Promise<EquipmentTariffWithSeason[]>;
   findEquipmentTariffById(id: string): Promise<EquipmentTariffWithSeason | null>;
   findConflictingEquipmentTariff(
     equipmentId: string,
     userProfileType: UserProfileType,
     uniteTarification: EquipmentTariffUnit,
     seasonId: string | null,
-    excludeId?: string
+    excludeId?: string,
   ): Promise<EquipmentTariffEntity | null>;
   createEquipmentTariff(data: CreateEquipmentTariffInput): Promise<EquipmentTariffEntity>;
-  updateEquipmentTariff(id: string, data: UpdateEquipmentTariffInput): Promise<EquipmentTariffEntity | null>;
+  updateEquipmentTariff(
+    id: string,
+    data: UpdateEquipmentTariffInput,
+  ): Promise<EquipmentTariffEntity | null>;
   deactivateEquipmentTariff(id: string): Promise<EquipmentTariffEntity | null>;
   resolveApplicableEquipmentTariff(
     equipmentId: string,
     userProfileType: UserProfileType,
     dateStr: string,
-    uniteTarification: EquipmentTariffUnit
+    uniteTarification: EquipmentTariffUnit,
   ): Promise<EquipmentTariffWithSeason | null>;
   resolveApplicableEquipmentTariffsGrid(
     equipmentId: string,
     userProfileType?: UserProfileType,
     dateStr?: string,
-    uniteTarification?: EquipmentTariffUnit
+    uniteTarification?: EquipmentTariffUnit,
   ): Promise<EquipmentTariffWithSeason[]>;
 }
 
@@ -99,7 +108,10 @@ export class TariffsRepository implements ITariffsRepository {
   // 1. GESTION DES SAISONS TARIFAIRES (tariff_seasons)
   // ===========================================================================
 
-  async findAllSeasons(filters?: { actifOnly?: boolean; search?: string }): Promise<TariffSeasonEntity[]> {
+  async findAllSeasons(filters?: {
+    actifOnly?: boolean;
+    search?: string;
+  }): Promise<TariffSeasonEntity[]> {
     const conditions: string[] = [];
     const values: unknown[] = [];
     let idx = 1;
@@ -192,7 +204,10 @@ export class TariffsRepository implements ITariffsRepository {
     return res.rows[0];
   }
 
-  async updateSeason(id: string, data: UpdateTariffSeasonInput): Promise<TariffSeasonEntity | null> {
+  async updateSeason(
+    id: string,
+    data: UpdateTariffSeasonInput,
+  ): Promise<TariffSeasonEntity | null> {
     const updates: string[] = [];
     const values: unknown[] = [id];
     let idx = 2;
@@ -261,7 +276,7 @@ export class TariffsRepository implements ITariffsRepository {
 
   async findAllRoomTariffs(
     roomId: string,
-    filters?: { actifOnly?: boolean; userProfileType?: UserProfileType }
+    filters?: { actifOnly?: boolean; userProfileType?: UserProfileType },
   ): Promise<RoomTariffWithSeason[]> {
     const conditions: string[] = ['rt.room_id = $1'];
     const values: unknown[] = [roomId];
@@ -341,7 +356,7 @@ export class TariffsRepository implements ITariffsRepository {
     userProfileType: UserProfileType,
     uniteTarification: RoomTariffUnit,
     seasonId: string | null,
-    excludeId?: string
+    excludeId?: string,
   ): Promise<RoomTariffEntity | null> {
     const conditions = [
       'room_id = $1',
@@ -447,7 +462,10 @@ export class TariffsRepository implements ITariffsRepository {
     return res.rows[0];
   }
 
-  async updateRoomTariff(id: string, data: UpdateRoomTariffInput): Promise<RoomTariffEntity | null> {
+  async updateRoomTariff(
+    id: string,
+    data: UpdateRoomTariffInput,
+  ): Promise<RoomTariffEntity | null> {
     const updates: string[] = [];
     const values: unknown[] = [id];
     let idx = 2;
@@ -548,7 +566,7 @@ export class TariffsRepository implements ITariffsRepository {
     roomId: string,
     userProfileType: UserProfileType,
     dateStr: string,
-    uniteTarification: RoomTariffUnit
+    uniteTarification: RoomTariffUnit,
   ): Promise<RoomTariffWithSeason | null> {
     const sql = `
       SELECT 
@@ -601,7 +619,7 @@ export class TariffsRepository implements ITariffsRepository {
     roomId: string,
     userProfileType?: UserProfileType,
     dateStr?: string,
-    uniteTarification?: RoomTariffUnit
+    uniteTarification?: RoomTariffUnit,
   ): Promise<RoomTariffWithSeason[]> {
     const targetDate = dateStr || new Date().toISOString().split('T')[0];
 
@@ -665,7 +683,7 @@ export class TariffsRepository implements ITariffsRepository {
     roomIds: string[],
     userProfileTypes?: UserProfileType[],
     dateStr?: string,
-    uniteTarification?: RoomTariffUnit
+    uniteTarification?: RoomTariffUnit,
   ): Promise<RoomTariffWithSeason[]> {
     if (!roomIds || roomIds.length === 0) {
       return [];
@@ -734,7 +752,7 @@ export class TariffsRepository implements ITariffsRepository {
 
   async findAllEquipmentTariffs(
     equipmentId: string,
-    filters?: { actifOnly?: boolean; userProfileType?: UserProfileType }
+    filters?: { actifOnly?: boolean; userProfileType?: UserProfileType },
   ): Promise<EquipmentTariffWithSeason[]> {
     const conditions: string[] = ['et.equipment_id = $1'];
     const values: unknown[] = [equipmentId];
@@ -814,7 +832,7 @@ export class TariffsRepository implements ITariffsRepository {
     userProfileType: UserProfileType,
     uniteTarification: EquipmentTariffUnit,
     seasonId: string | null,
-    excludeId?: string
+    excludeId?: string,
   ): Promise<EquipmentTariffEntity | null> {
     const conditions = [
       'equipment_id = $1',
@@ -920,7 +938,10 @@ export class TariffsRepository implements ITariffsRepository {
     return res.rows[0];
   }
 
-  async updateEquipmentTariff(id: string, data: UpdateEquipmentTariffInput): Promise<EquipmentTariffEntity | null> {
+  async updateEquipmentTariff(
+    id: string,
+    data: UpdateEquipmentTariffInput,
+  ): Promise<EquipmentTariffEntity | null> {
     const updates: string[] = [];
     const values: unknown[] = [id];
     let idx = 2;
@@ -1021,7 +1042,7 @@ export class TariffsRepository implements ITariffsRepository {
     equipmentId: string,
     userProfileType: UserProfileType,
     dateStr: string,
-    uniteTarification: EquipmentTariffUnit
+    uniteTarification: EquipmentTariffUnit,
   ): Promise<EquipmentTariffWithSeason | null> {
     const sql = `
       SELECT 
@@ -1074,7 +1095,7 @@ export class TariffsRepository implements ITariffsRepository {
     equipmentId: string,
     userProfileType?: UserProfileType,
     dateStr?: string,
-    uniteTarification?: EquipmentTariffUnit
+    uniteTarification?: EquipmentTariffUnit,
   ): Promise<EquipmentTariffWithSeason[]> {
     const targetDate = dateStr || new Date().toISOString().split('T')[0];
 

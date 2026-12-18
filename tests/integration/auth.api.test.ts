@@ -57,7 +57,13 @@ describe('Auth API Integration Tests (PostgreSQL Cloud SQL)', () => {
       success: boolean;
       data: {
         token: string;
-        user: { id: string; email: string; roleId: string; statut: string; password_hash?: unknown };
+        user: {
+          id: string;
+          email: string;
+          roleId: string;
+          statut: string;
+          password_hash?: unknown;
+        };
       };
     };
 
@@ -82,7 +88,7 @@ describe('Auth API Integration Tests (PostgreSQL Cloud SQL)', () => {
     // Vérification directe en base PostgreSQL
     const dbCheck = await query<{ password_hash: string; email: string; role_id: string }>(
       'SELECT password_hash, email, role_id FROM users WHERE id = $1',
-      [createdUserId]
+      [createdUserId],
     );
     assert.strictEqual(dbCheck.rows.length, 1);
     assert.notStrictEqual(dbCheck.rows[0].password_hash, testPassword);
@@ -124,10 +130,9 @@ describe('Auth API Integration Tests (PostgreSQL Cloud SQL)', () => {
     const createdAttackerId = body.data.user.id;
 
     // Vérification directe en base PostgreSQL Cloud SQL
-    const dbCheck = await query<{ role_id: string }>(
-      'SELECT role_id FROM users WHERE id = $1',
-      [createdAttackerId]
-    );
+    const dbCheck = await query<{ role_id: string }>('SELECT role_id FROM users WHERE id = $1', [
+      createdAttackerId,
+    ]);
     assert.strictEqual(dbCheck.rows.length, 1);
     assert.strictEqual(dbCheck.rows[0].role_id, 'CITOYEN');
     assert.notStrictEqual(dbCheck.rows[0].role_id, 'ADMINISTRATEUR');

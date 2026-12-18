@@ -8,11 +8,7 @@
  */
 
 import { query } from '../../database/pool';
-import {
-  CommuneConfigEntity,
-  OpeningHoursSlot,
-  UpdateCommuneConfigInput,
-} from './commune.types';
+import { CommuneConfigEntity, OpeningHoursSlot, UpdateCommuneConfigInput } from './commune.types';
 
 export interface AuditLogParams {
   action: string;
@@ -53,7 +49,7 @@ export class CommuneRepository {
          accessibilite_texte,
          COALESCE(accessibilite_statut, 'partiellement_conforme') AS accessibilite_statut
        FROM commune_config
-       WHERE id = 1;`
+       WHERE id = 1;`,
     );
 
     if (res.rows.length === 0) {
@@ -162,7 +158,7 @@ export class CommuneRepository {
         JSON.stringify(params.details),
         params.ipAddress || '127.0.0.1',
         params.userAgent || 'PubliLoc API',
-      ]
+      ],
     );
   }
 }

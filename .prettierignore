@@ -8,3 +8,9 @@ coverage
 !.env.example
 package-lock.json
 bun.lock
+src/backend/config/
+src/backend/middlewares/
+next.config.ts
+app/layout.tsx
+app/not-found.tsx
+app/globals.css

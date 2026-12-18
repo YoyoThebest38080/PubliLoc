@@ -32,9 +32,7 @@ import {
   UploadResult,
   DownloadUrlResult,
 } from '../../src/backend/services/storage/storage.interface';
-import {
-  ITileCacheRepository,
-} from '../../src/backend/modules/tiles/tiles.repository';
+import { ITileCacheRepository } from '../../src/backend/modules/tiles/tiles.repository';
 import {
   TileCacheEntry,
   CreateTileCacheInput,

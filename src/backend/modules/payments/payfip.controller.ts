@@ -58,7 +58,7 @@ export class PayfipController {
           returnUrl: parsed.data.return_url,
         },
         user,
-        { correlationId, originUrl }
+        { correlationId, originUrl },
       );
 
       const response = NextResponse.json(
@@ -66,7 +66,7 @@ export class PayfipController {
           success: true,
           data: result,
         },
-        { status: HttpStatus.CREATED }
+        { status: HttpStatus.CREATED },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -105,17 +105,15 @@ export class PayfipController {
         });
       }
 
-      const idop =
-        (url.searchParams.get('idop') ||
-          url.searchParams.get('idOp') ||
-          body.idop ||
-          body.idOp) as string;
+      const idop = (url.searchParams.get('idop') ||
+        url.searchParams.get('idOp') ||
+        body.idop ||
+        body.idOp) as string;
 
-      const resultat =
-        (url.searchParams.get('resultat') ||
-          body.resultat ||
-          url.searchParams.get('res') ||
-          body.res) as string;
+      const resultat = (url.searchParams.get('resultat') ||
+        body.resultat ||
+        url.searchParams.get('res') ||
+        body.res) as string;
 
       const refdet = (url.searchParams.get('refdet') || body.refdet) as string | undefined;
       const montant = url.searchParams.get('montant') || (body.montant as string | undefined);
@@ -129,7 +127,7 @@ export class PayfipController {
           montant,
           token,
         },
-        { correlationId }
+        { correlationId },
       );
 
       const response = NextResponse.json(
@@ -137,7 +135,7 @@ export class PayfipController {
           success: true,
           data: result,
         },
-        { status: HttpStatus.OK }
+        { status: HttpStatus.OK },
       );
 
       return withCorrelationHeader(response, correlationId);
@@ -175,7 +173,7 @@ export class PayfipController {
           success: true,
           data: status,
         },
-        { status: HttpStatus.OK }
+        { status: HttpStatus.OK },
       );
 
       return withCorrelationHeader(response, correlationId);

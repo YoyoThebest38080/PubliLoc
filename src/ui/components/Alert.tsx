@@ -11,13 +11,7 @@ export interface AlertProps {
   className?: string;
 }
 
-export function Alert({
-  variant = 'info',
-  title,
-  children,
-  onClose,
-  className = '',
-}: AlertProps) {
+export function Alert({ variant = 'info', title, children, onClose, className = '' }: AlertProps) {
   const getIcon = () => {
     switch (variant) {
       case 'success':

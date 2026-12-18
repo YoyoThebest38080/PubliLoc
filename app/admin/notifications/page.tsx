@@ -23,7 +23,14 @@ import { Button } from '@/src/ui/components/Button';
 import { Input } from '@/src/ui/components/Input';
 import { Textarea } from '@/src/ui/components/Textarea';
 import { Alert } from '@/src/ui/components/Alert';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/src/ui/components/Card';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from '@/src/ui/components/Card';
 import { StatusBadge } from '@/src/ui/components/StatusBadge';
 
 interface NotificationConfigResponse {
@@ -67,9 +74,11 @@ export default function AdminNotificationsPage() {
 
   // Formulaire de test
   const [testTo, setTestTo] = useState<string>('');
-  const [testSubject, setTestSubject] = useState<string>('[PubliLoc] Test de notification administrative');
+  const [testSubject, setTestSubject] = useState<string>(
+    '[PubliLoc] Test de notification administrative',
+  );
   const [testText, setTestText] = useState<string>(
-    'Ceci est un courriel de test généré depuis la console d\'administration de PubliLoc.'
+    "Ceci est un courriel de test généré depuis la console d'administration de PubliLoc.",
   );
 
   // États d'interaction
@@ -98,16 +107,16 @@ export default function AdminNotificationsPage() {
       cfg.port !== undefined && cfg.port !== null && cfg.port !== ''
         ? String(cfg.port)
         : cfg.secure === true || String(cfg.secure) === 'true'
-        ? '465'
-        : '587'
+          ? '465'
+          : '587',
     );
     setSmtpSecure(cfg.secure === true || String(cfg.secure) === 'true');
     setSmtpUser(
       typeof cfg.user === 'string'
         ? cfg.user
         : typeof cfg.username === 'string'
-        ? cfg.username
-        : ''
+          ? cfg.username
+          : '',
     );
     // Le mot de passe n'est jamais réaffiché après enregistrement (reste vide)
     setSmtpPassword('');
@@ -120,20 +129,20 @@ export default function AdminNotificationsPage() {
     let isMounted = true;
     apiClient
       .get<any>('/api/auth/me')
-      .then((res) => {
+      .then(res => {
         if (!isMounted) return;
         if (res.success && res.data) {
           const u = res.data?.user || (res.data?.id ? res.data : null);
           const role = u?.roleId || u?.role || null;
           setCurrentUser(u);
           if (u?.email) {
-            setTestTo((prev) => prev || u.email);
+            setTestTo(prev => prev || u.email);
           }
 
           if (role === 'ADMINISTRATEUR') {
             apiClient
               .get<NotificationConfigResponse>('/api/notification-config')
-              .then((cRes) => {
+              .then(cRes => {
                 if (!isMounted) return;
                 if (cRes.success && cRes.data) {
                   applyConfigToState(cRes.data);
@@ -185,7 +194,10 @@ export default function AdminNotificationsPage() {
     } catch (err: unknown) {
       setStatusMessage({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Erreur réseau lors du chargement de la configuration.',
+        text:
+          err instanceof Error
+            ? err.message
+            : 'Erreur réseau lors du chargement de la configuration.',
       });
     } finally {
       setIsLoadingConfig(false);
@@ -285,7 +297,9 @@ export default function AdminNotificationsPage() {
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="text-center space-y-3">
             <RefreshCw className="w-8 h-8 animate-spin text-[var(--theme-primary)] mx-auto" />
-            <p className="text-sm text-slate-500 font-medium">Vérification des droits d&apos;accès...</p>
+            <p className="text-sm text-slate-500 font-medium">
+              Vérification des droits d&apos;accès...
+            </p>
           </div>
         </div>
       </AdminLayout>
@@ -303,14 +317,18 @@ export default function AdminNotificationsPage() {
               <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
                 <ShieldAlert className="w-6 h-6" />
               </div>
-              <CardTitle className="text-xl text-rose-950 font-bold">Accès Strictement Réservé</CardTitle>
+              <CardTitle className="text-xl text-rose-950 font-bold">
+                Accès Strictement Réservé
+              </CardTitle>
               <CardDescription className="text-rose-700 mt-1">
-                La configuration du service de notifications est exclusivement réservée aux administrateurs généraux de la commune.
+                La configuration du service de notifications est exclusivement réservée aux
+                administrateurs généraux de la commune.
               </CardDescription>
             </CardHeader>
             <CardContent className="text-center pt-2 pb-6">
               <p className="text-xs text-slate-600 mb-6">
-                Votre profil actuel ({userRole || 'Non authentifié'}) ne dispose pas des privilèges nécessaires pour consulter ou modifier les passerelles d&apos;envoi de courriels.
+                Votre profil actuel ({userRole || 'Non authentifié'}) ne dispose pas des privilèges
+                nécessaires pour consulter ou modifier les passerelles d&apos;envoi de courriels.
               </p>
               <div className="flex justify-center gap-3">
                 <Link
@@ -363,7 +381,9 @@ export default function AdminNotificationsPage() {
               onClick={fetchConfig}
               disabled={isLoadingConfig || isSavingConfig}
             >
-              <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${isLoadingConfig ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`w-3.5 h-3.5 mr-1.5 ${isLoadingConfig ? 'animate-spin' : ''}`}
+              />
               Actualiser
             </Button>
             <Link
@@ -379,9 +399,7 @@ export default function AdminNotificationsPage() {
         {/* Message de notification d'état */}
         {statusMessage && (
           <div id="notif-status-banner">
-            <Alert
-              variant={statusMessage.type === 'error' ? 'error' : 'success'}
-            >
+            <Alert variant={statusMessage.type === 'error' ? 'error' : 'success'}>
               <p className="text-xs font-medium">{statusMessage.text}</p>
             </Alert>
           </div>
@@ -397,7 +415,8 @@ export default function AdminNotificationsPage() {
                   <span>Fournisseur d&apos;Envoi Actif</span>
                 </CardTitle>
                 <CardDescription>
-                  Sélectionnez le fournisseur responsable de la transmission des courriels (confirmations de réservation, conventions, rappels).
+                  Sélectionnez le fournisseur responsable de la transmission des courriels
+                  (confirmations de réservation, conventions, rappels).
                 </CardDescription>
               </div>
               <div className="flex items-center gap-2">
@@ -422,16 +441,14 @@ export default function AdminNotificationsPage() {
                   <select
                     id={providerSelectId}
                     value={selectedProvider}
-                    onChange={(e) => setSelectedProvider(e.target.value)}
+                    onChange={e => setSelectedProvider(e.target.value)}
                     className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)] focus:border-transparent bg-white font-medium"
                     disabled={isLoadingConfig || isSavingConfig}
                   >
                     <option value="log">
                       Journal applicatif / Log (Mode Développement / Démo / Test)
                     </option>
-                    <option value="smtp">
-                      Serveur SMTP Réel (Envoi effectif de courriels)
-                    </option>
+                    <option value="smtp">Serveur SMTP Réel (Envoi effectif de courriels)</option>
                   </select>
                   <p className="text-xxs text-slate-500 mt-2">
                     {selectedProvider === 'smtp'
@@ -444,13 +461,18 @@ export default function AdminNotificationsPage() {
                   <div className="flex items-start gap-3">
                     <Server className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="text-xs font-bold text-slate-800">Architecture Indépendante du Fournisseur</h4>
+                      <h4 className="text-xs font-bold text-slate-800">
+                        Architecture Indépendante du Fournisseur
+                      </h4>
                       <p className="text-xxs text-slate-600 mt-1 leading-relaxed">
-                        L&apos;interface standard <code>INotificationSender</code> garantit une portabilité totale sur tout environnement (serveur bare-metal, VM ou conteneur cloud) sans dépendance propriétaire.
+                        L&apos;interface standard <code>INotificationSender</code> garantit une
+                        portabilité totale sur tout environnement (serveur bare-metal, VM ou
+                        conteneur cloud) sans dépendance propriétaire.
                       </p>
                       {configData?.updatedAt && (
                         <p className="text-xxs text-slate-400 mt-2">
-                          Dernière mise à jour : {new Date(configData.updatedAt).toLocaleString('fr-FR')}
+                          Dernière mise à jour :{' '}
+                          {new Date(configData.updatedAt).toLocaleString('fr-FR')}
                         </p>
                       )}
                     </div>
@@ -460,7 +482,10 @@ export default function AdminNotificationsPage() {
 
               {/* Champs de configuration dédiés au fournisseur SMTP */}
               {selectedProvider === 'smtp' && (
-                <div id="smtp-configuration-fields" className="border-t border-slate-200 pt-6 space-y-5">
+                <div
+                  id="smtp-configuration-fields"
+                  className="border-t border-slate-200 pt-6 space-y-5"
+                >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
                     <div>
                       <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -468,7 +493,8 @@ export default function AdminNotificationsPage() {
                         <span>Paramètres de Connexion SMTP</span>
                       </h3>
                       <p className="text-xxs text-slate-500 mt-0.5">
-                        Renseignez les paramètres de liaison vers votre serveur de messagerie sortant.
+                        Renseignez les paramètres de liaison vers votre serveur de messagerie
+                        sortant.
                       </p>
                     </div>
                     {hasStoredPassword && (
@@ -485,7 +511,7 @@ export default function AdminNotificationsPage() {
                       label="Hôte SMTP (Serveur)"
                       type="text"
                       value={smtpHost}
-                      onChange={(e) => setSmtpHost(e.target.value)}
+                      onChange={e => setSmtpHost(e.target.value)}
                       placeholder="smtp.votredomaine.fr ou mail.gandi.net"
                       helperText="Nom d'hôte ou adresse IP du serveur sortant"
                       isRequired
@@ -498,7 +524,7 @@ export default function AdminNotificationsPage() {
                         label="Port SMTP"
                         type="number"
                         value={smtpPort}
-                        onChange={(e) => setSmtpPort(e.target.value)}
+                        onChange={e => setSmtpPort(e.target.value)}
                         placeholder="587"
                         helperText="587 (STARTTLS) ou 465 (SSL/TLS)"
                         isRequired
@@ -515,7 +541,7 @@ export default function AdminNotificationsPage() {
                         <select
                           id={smtpSecureId}
                           value={smtpSecure ? 'true' : 'false'}
-                          onChange={(e) => {
+                          onChange={e => {
                             const secure = e.target.value === 'true';
                             setSmtpSecure(secure);
                             if (secure && smtpPort === '587') {
@@ -541,7 +567,7 @@ export default function AdminNotificationsPage() {
                       label="Identifiant / Compte SMTP"
                       type="text"
                       value={smtpUser}
-                      onChange={(e) => setSmtpUser(e.target.value)}
+                      onChange={e => setSmtpUser(e.target.value)}
                       placeholder="contact@commune.fr"
                       helperText="Nom d'utilisateur pour l'authentification SMTP (optionnel si relais ouvert)"
                       disabled={isLoadingConfig || isSavingConfig}
@@ -552,7 +578,7 @@ export default function AdminNotificationsPage() {
                       label="Mot de passe SMTP"
                       type="password"
                       value={smtpPassword}
-                      onChange={(e) => setSmtpPassword(e.target.value)}
+                      onChange={e => setSmtpPassword(e.target.value)}
                       placeholder={
                         hasStoredPassword
                           ? '•••••••••••• (Inchangé si laissé vide)'
@@ -569,7 +595,7 @@ export default function AdminNotificationsPage() {
                       label="Adresse d'expédition (From)"
                       type="text"
                       value={smtpFrom}
-                      onChange={(e) => setSmtpFrom(e.target.value)}
+                      onChange={e => setSmtpFrom(e.target.value)}
                       placeholder="PubliLoc <ne-pas-repondre@commune.fr>"
                       helperText="Nom d'affichage et adresse email apparaissant comme expéditeur auprès des usagers"
                       isRequired
@@ -606,7 +632,8 @@ export default function AdminNotificationsPage() {
               <span>Test d&apos;Envoi Immédiat</span>
             </CardTitle>
             <CardDescription>
-              Vérifiez la chaîne de transmission sans créer de réservation. Le message sera traité par le fournisseur actif ({selectedProvider.toUpperCase()}).
+              Vérifiez la chaîne de transmission sans créer de réservation. Le message sera traité
+              par le fournisseur actif ({selectedProvider.toUpperCase()}).
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleSendTest}>
@@ -623,7 +650,7 @@ export default function AdminNotificationsPage() {
                     id={testToId}
                     type="email"
                     value={testTo}
-                    onChange={(e) => setTestTo(e.target.value)}
+                    onChange={e => setTestTo(e.target.value)}
                     placeholder="admin@commune.fr"
                     required
                     disabled={isSendingTest}
@@ -640,7 +667,7 @@ export default function AdminNotificationsPage() {
                     id={testSubjectId}
                     type="text"
                     value={testSubject}
-                    onChange={(e) => setTestSubject(e.target.value)}
+                    onChange={e => setTestSubject(e.target.value)}
                     placeholder="[PubliLoc] Test de notification"
                     required
                     disabled={isSendingTest}
@@ -658,7 +685,7 @@ export default function AdminNotificationsPage() {
                 <Textarea
                   id={testTextId}
                   value={testText}
-                  onChange={(e) => setTestText(e.target.value)}
+                  onChange={e => setTestText(e.target.value)}
                   rows={3}
                   required
                   disabled={isSendingTest}
@@ -720,7 +747,8 @@ export default function AdminNotificationsPage() {
               <span>Déclencheurs d&apos;Événements &amp; Automatismes Métier</span>
             </CardTitle>
             <CardDescription>
-              Vue d&apos;ensemble des événements du cycle de vie des réservations connectés aux notifications automatiques.
+              Vue d&apos;ensemble des événements du cycle de vie des réservations connectés aux
+              notifications automatiques.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6">
@@ -739,7 +767,10 @@ export default function AdminNotificationsPage() {
                     </span>
                   </div>
                   <p className="text-xxs text-slate-600 mt-1">
-                    Déclenché automatiquement lors de l&apos;instruction favorable dans <code>ReservationsService.validerReservation</code>. Transmet le récapitulatif complet des dates, montants et informe de la disponibilité de la convention d&apos;occupation temporaire.
+                    Déclenché automatiquement lors de l&apos;instruction favorable dans{' '}
+                    <code>ReservationsService.validerReservation</code>. Transmet le récapitulatif
+                    complet des dates, montants et informe de la disponibilité de la convention
+                    d&apos;occupation temporaire.
                   </p>
                 </div>
               </div>
@@ -758,7 +789,8 @@ export default function AdminNotificationsPage() {
                     </span>
                   </div>
                   <p className="text-xxs text-slate-500 mt-1">
-                    Prévu au cahier des charges : notification récapitulative des formalités d&apos;accès, de caution et consignes de sécurité.
+                    Prévu au cahier des charges : notification récapitulative des formalités
+                    d&apos;accès, de caution et consignes de sécurité.
                   </p>
                 </div>
               </div>

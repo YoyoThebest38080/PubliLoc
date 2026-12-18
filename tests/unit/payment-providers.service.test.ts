@@ -72,7 +72,7 @@ describe('PaymentProvidersService — Tests Unitaires', () => {
   it('Lecture par ID : retourne le DTO si le prestataire existe', async () => {
     const mockRepo: IPaymentProvidersRepository = {
       findAll: async () => [],
-      findById: async (id) => (id === mockProviderPayfip.id ? mockProviderPayfip : null),
+      findById: async id => (id === mockProviderPayfip.id ? mockProviderPayfip : null),
       findByCode: async () => null,
       update: async () => null,
       recordAuditLog: async () => {},
@@ -104,7 +104,7 @@ describe('PaymentProvidersService — Tests Unitaires', () => {
         assert(err instanceof NotFoundError);
         assert.match((err as NotFoundError).message, /Prestataire de paiement introuvable/);
         return true;
-      }
+      },
     );
   });
 
@@ -124,7 +124,7 @@ describe('PaymentProvidersService — Tests Unitaires', () => {
       (err: unknown) => {
         assert(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 
@@ -145,16 +145,16 @@ describe('PaymentProvidersService — Tests Unitaires', () => {
         service.updateProvider(
           mockProviderPayfip.id,
           { actif: true },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof BadRequestError);
         assert.match(
           (err as BadRequestError).message,
-          /L'activation du prestataire de paiement .* est impossible avec une configuration vide/
+          /L'activation du prestataire de paiement .* est impossible avec une configuration vide/,
         );
         return true;
-      }
+      },
     );
 
     // Tentative d'activer avec actif = true et configuration explicitement vide
@@ -163,16 +163,16 @@ describe('PaymentProvidersService — Tests Unitaires', () => {
         service.updateProvider(
           mockProviderPayfip.id,
           { actif: true, configuration: {} },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof BadRequestError);
         assert.match(
           (err as BadRequestError).message,
-          /Veuillez renseigner les paramètres requis avant activation/
+          /Veuillez renseigner les paramètres requis avant activation/,
         );
         return true;
-      }
+      },
     );
   });
 
@@ -193,7 +193,7 @@ describe('PaymentProvidersService — Tests Unitaires', () => {
           updated_at: new Date('2026-09-14T09:30:00.000Z'),
         };
       },
-      recordAuditLog: async (params) => {
+      recordAuditLog: async params => {
         recordedAudit = params;
       },
     };
@@ -216,7 +216,7 @@ describe('PaymentProvidersService — Tests Unitaires', () => {
         adminUser: mockAdminUser,
         correlationId: 'cid-test-audit',
         ipAddress: '192.168.1.50',
-      }
+      },
     );
 
     assert.strictEqual(result.actif, true);
@@ -259,7 +259,7 @@ describe('PaymentProvidersService — Tests Unitaires', () => {
     const result = await service.updateProvider(
       mockProviderPayfip.id,
       { actif: false },
-      { adminUser: mockAdminUser }
+      { adminUser: mockAdminUser },
     );
 
     assert.strictEqual(result.actif, false);
@@ -285,12 +285,12 @@ describe('PaymentProvidersService — Tests Unitaires', () => {
         service.updateProvider(
           mockProviderPayfip.id,
           { configuration: {} },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof BadRequestError);
         return true;
-      }
+      },
     );
   });
 
@@ -311,7 +311,7 @@ describe('PaymentProvidersService — Tests Unitaires', () => {
       (err: unknown) => {
         assert(err instanceof ValidationError);
         return true;
-      }
+      },
     );
 
     // Tentative de modification du code (interdit)
@@ -320,16 +320,13 @@ describe('PaymentProvidersService — Tests Unitaires', () => {
         service.updateProvider(
           mockProviderPayfip.id,
           { code: 'STRIPE' } as unknown as { actif: boolean },
-          { adminUser: mockAdminUser }
+          { adminUser: mockAdminUser },
         ),
       (err: unknown) => {
         assert(err instanceof ValidationError);
-        assert.match(
-          JSON.stringify((err as ValidationError).details),
-          /Unrecognized key|code/
-        );
+        assert.match(JSON.stringify((err as ValidationError).details), /Unrecognized key|code/);
         return true;
-      }
+      },
     );
   });
 });

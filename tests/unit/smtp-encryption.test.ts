@@ -76,7 +76,11 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
       const enc1 = encryptSecret(secret);
       const enc2 = encryptSecret(secret);
 
-      assert.notStrictEqual(enc1, enc2, 'Deux chiffrements successifs doivent produire des cryptogrammes distincts');
+      assert.notStrictEqual(
+        enc1,
+        enc2,
+        'Deux chiffrements successifs doivent produire des cryptogrammes distincts',
+      );
       assert.strictEqual(decryptSecret(enc1), secret);
       assert.strictEqual(decryptSecret(enc2), secret);
     });
@@ -186,13 +190,16 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
             assert.strictEqual((err as AppError).code, 'ENCRYPTION_KEY_MISSING');
             assert.strictEqual((err as AppError).statusCode, 500);
             return true;
-          }
+          },
         );
 
-        assert.ok(loggedErrors.length > 0, 'Une erreur explicite doit être consignée dans le logger');
+        assert.ok(
+          loggedErrors.length > 0,
+          'Une erreur explicite doit être consignée dans le logger',
+        );
         assert.ok(
           JSON.stringify(loggedErrors[0]).includes('APP_ENCRYPTION_KEY'),
-          'Le message de log doit mentionner APP_ENCRYPTION_KEY'
+          'Le message de log doit mentionner APP_ENCRYPTION_KEY',
         );
       } finally {
         logger.error = originalLoggerError;
@@ -217,7 +224,7 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
             assert.strictEqual((err as AppError).code, 'ENCRYPTION_KEY_INVALID');
             assert.strictEqual((err as AppError).statusCode, 500);
             return true;
-          }
+          },
         );
 
         assert.ok(loggedErrors.length > 0);
@@ -234,7 +241,7 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
           assert.ok(err instanceof AppError);
           assert.strictEqual((err as AppError).code, 'ENCRYPTION_KEY_INVALID');
           return true;
-        }
+        },
       );
     });
   });
@@ -251,7 +258,7 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
           assert.strictEqual((err as AppError).code, 'DECRYPTION_FAILED');
           assert.strictEqual((err as AppError).statusCode, 500);
           return true;
-        }
+        },
       );
     });
 
@@ -270,7 +277,7 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
           assert.ok(err instanceof AppError);
           assert.strictEqual((err as AppError).code, 'DECRYPTION_FAILED');
           return true;
-        }
+        },
       );
     });
 
@@ -281,7 +288,7 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
           assert.ok(err instanceof AppError);
           assert.strictEqual((err as AppError).code, 'DECRYPTION_MALFORMED_TOKEN');
           return true;
-        }
+        },
       );
     });
   });
@@ -299,7 +306,7 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
           updated_at: new Date(),
           updated_by_user_id: null,
         }),
-        update: async (fields) => {
+        update: async fields => {
           savedInDb = {
             id: 1,
             notification_provider: fields.notification_provider || 'smtp',
@@ -309,7 +316,7 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
           };
           return savedInDb;
         },
-        recordAuditLog: async (log) => {
+        recordAuditLog: async log => {
           recordedAuditLogs.push(log);
         },
       };
@@ -328,8 +335,13 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
           },
         },
         {
-          adminUser: { sub: 'admin-id-1', email: 'dpo@ville.fr', role: 'ADMINISTRATEUR', statut: 'ACTIF' },
-        }
+          adminUser: {
+            sub: 'admin-id-1',
+            email: 'dpo@ville.fr',
+            role: 'ADMINISTRATEUR',
+            statut: 'ACTIF',
+          },
+        },
       );
 
       // 1. En base : le mot de passe doit impérativement être chiffré
@@ -337,7 +349,7 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
       const dbPassword = (savedInDb as any).notification_config.password;
       assert.ok(
         typeof dbPassword === 'string' && dbPassword.startsWith(ENCRYPTION_PREFIX),
-        'Le mot de passe en base de données doit être chiffré avec enc:v1:'
+        'Le mot de passe en base de données doit être chiffré avec enc:v1:',
       );
       assert.strictEqual(decryptSecret(dbPassword), 'MonSecretEnClair123!');
 
@@ -368,7 +380,7 @@ describe('Chiffrement du Mot de Passe SMTP au Repos (AES-256-GCM)', () => {
           updated_at: new Date(),
           updated_by_user_id: null,
         }),
-        update: async (fields) => {
+        update: async fields => {
           savedInDb = {
             id: 1,
             notification_provider: fields.notification_provider || 'smtp',

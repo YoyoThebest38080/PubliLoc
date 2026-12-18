@@ -44,23 +44,28 @@ export function getEncryptionKey(overrideKey?: string | Buffer): Buffer {
       throw new AppError(
         `Clé de chiffrement invalide : 32 octets requis (reçu : ${overrideKey.length} octets).`,
         HttpStatus.INTERNAL_SERVER_ERROR,
-        'ENCRYPTION_KEY_INVALID'
+        'ENCRYPTION_KEY_INVALID',
       );
     }
     return overrideKey;
   }
 
-  const rawKey = (overrideKey !== undefined ? overrideKey : process.env.APP_ENCRYPTION_KEY || '').trim();
+  const rawKey = (
+    overrideKey !== undefined ? overrideKey : process.env.APP_ENCRYPTION_KEY || ''
+  ).trim();
 
   if (!rawKey) {
-    logger.error('Échec de chiffrement : variable d’environnement APP_ENCRYPTION_KEY absente ou vide', {
-      context: 'EncryptionService.getEncryptionKey',
-      meta: { variableName: 'APP_ENCRYPTION_KEY' },
-    });
+    logger.error(
+      'Échec de chiffrement : variable d’environnement APP_ENCRYPTION_KEY absente ou vide',
+      {
+        context: 'EncryptionService.getEncryptionKey',
+        meta: { variableName: 'APP_ENCRYPTION_KEY' },
+      },
+    );
     throw new AppError(
       'La clé maîtresse de chiffrement applicatif (APP_ENCRYPTION_KEY) est absente ou vide.',
       HttpStatus.INTERNAL_SERVER_ERROR,
-      'ENCRYPTION_KEY_MISSING'
+      'ENCRYPTION_KEY_MISSING',
     );
   }
 
@@ -98,7 +103,7 @@ export function getEncryptionKey(overrideKey?: string | Buffer): Buffer {
     throw new AppError(
       `Format de clé maîtresse (APP_ENCRYPTION_KEY) invalide : 32 octets requis (fournir 64 caractères hexadécimaux, une clé base64 valide de 32 octets, ou une chaîne de 32 octets).`,
       HttpStatus.INTERNAL_SERVER_ERROR,
-      'ENCRYPTION_KEY_INVALID'
+      'ENCRYPTION_KEY_INVALID',
     );
   }
 
@@ -147,7 +152,7 @@ export function encryptSecret(plainText: string, keyOverride?: string | Buffer):
     throw new AppError(
       'Échec du chiffrement du secret applicatif.',
       HttpStatus.INTERNAL_SERVER_ERROR,
-      'ENCRYPTION_FAILED'
+      'ENCRYPTION_FAILED',
     );
   }
 }
@@ -178,7 +183,7 @@ export function decryptSecret(cipherText: string, keyOverride?: string | Buffer)
     throw new AppError(
       'Structure du jeton chiffré invalide (format attendu : enc:v1:<iv>:<tag>:<ciphertext>).',
       HttpStatus.INTERNAL_SERVER_ERROR,
-      'DECRYPTION_MALFORMED_TOKEN'
+      'DECRYPTION_MALFORMED_TOKEN',
     );
   }
 
@@ -194,7 +199,7 @@ export function decryptSecret(cipherText: string, keyOverride?: string | Buffer)
     throw new AppError(
       'En-têtes de chiffrement corrompus ou invalides.',
       HttpStatus.INTERNAL_SERVER_ERROR,
-      'DECRYPTION_CORRUPTED_HEADERS'
+      'DECRYPTION_CORRUPTED_HEADERS',
     );
   }
 
@@ -214,7 +219,7 @@ export function decryptSecret(cipherText: string, keyOverride?: string | Buffer)
     throw new AppError(
       'Échec du déchiffrement du secret : clé incorrecte ou données altérées (échec d’intégrité GCM).',
       HttpStatus.INTERNAL_SERVER_ERROR,
-      'DECRYPTION_FAILED'
+      'DECRYPTION_FAILED',
     );
   }
 }
@@ -225,7 +230,7 @@ export function decryptSecret(cipherText: string, keyOverride?: string | Buffer)
  */
 export function encryptNotificationConfig(
   config: Record<string, unknown>,
-  keyOverride?: string | Buffer
+  keyOverride?: string | Buffer,
 ): Record<string, unknown> {
   const result: Record<string, unknown> = { ...config };
 
@@ -248,7 +253,7 @@ export function encryptNotificationConfig(
  */
 export function decryptNotificationConfig(
   config: Record<string, unknown>,
-  keyOverride?: string | Buffer
+  keyOverride?: string | Buffer,
 ): Record<string, unknown> {
   const result: Record<string, unknown> = { ...config };
 

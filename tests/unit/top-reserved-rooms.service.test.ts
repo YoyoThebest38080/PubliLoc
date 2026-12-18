@@ -223,7 +223,7 @@ describe('RoomsService — Top des Salles les Plus Réservées (Étape 15)', () 
         assert(err instanceof ValidationError);
         assert.match((err as Error).message, /postérieure/);
         return true;
-      }
+      },
     );
   });
 
@@ -243,7 +243,7 @@ describe('RoomsService — Top des Salles les Plus Réservées (Étape 15)', () 
       (err: unknown) => {
         assert(err instanceof ValidationError);
         return true;
-      }
+      },
     );
   });
 

@@ -163,4 +163,3 @@ export interface TopReservedRoomsResponse {
   topSalles: TopReservedRoomItem[];
   allSalles: TopReservedRoomItem[];
 }
-

@@ -23,7 +23,10 @@ export const passwordSchema = z
   .max(100, 'Le mot de passe ne peut pas dépasser 100 caractères')
   .regex(/[A-Z]/, 'Le mot de passe doit contenir au moins une lettre majuscule')
   .regex(/[a-z]/, 'Le mot de passe doit contenir au moins une lettre minuscule')
-  .regex(/[0-9]|[^A-Za-z0-9]/, 'Le mot de passe doit contenir au moins un chiffre ou caractère spécial');
+  .regex(
+    /[0-9]|[^A-Za-z0-9]/,
+    'Le mot de passe doit contenir au moins un chiffre ou caractère spécial',
+  );
 
 /**
  * Schéma d'inscription usager
@@ -40,7 +43,7 @@ export const registerSchema = z.object({
   password: passwordSchema,
   consentRgpd: z
     .boolean({ error: 'Le consentement RGPD est obligatoire' })
-    .refine((val) => val === true, {
+    .refine(val => val === true, {
       message: 'Vous devez accepter le traitement de vos données conformément au RGPD',
     }),
   // Champs optionnels pour création concomitante du profil usager
@@ -80,10 +83,7 @@ export const loginSchema = z.object({
   password: z
     .string({ error: 'Le mot de passe est obligatoire' })
     .min(1, 'Le mot de passe est obligatoire'),
-  mfaCode: z
-    .string()
-    .trim()
-    .optional(),
+  mfaCode: z.string().trim().optional(),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -126,7 +126,9 @@ export type MfaEnableInput = z.infer<typeof mfaEnableSchema>;
  */
 export const mfaDisableSchema = z.object({
   currentPassword: z
-    .string({ error: 'Le mot de passe actuel est obligatoire pour désactiver la double authentification' })
+    .string({
+      error: 'Le mot de passe actuel est obligatoire pour désactiver la double authentification',
+    })
     .min(1, 'Le mot de passe actuel est obligatoire'),
 });
 

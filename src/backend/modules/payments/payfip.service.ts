@@ -51,7 +51,7 @@ export class PayfipService {
   constructor(
     private client: IPayfipClient = payfipClient,
     private paymentsRepo: IPaymentsRepository = paymentsRepository,
-    private paymentProviders: IPaymentProvidersInternalReader = paymentProvidersService
+    private paymentProviders: IPaymentProvidersInternalReader = paymentProvidersService,
   ) {}
 
   /**
@@ -67,7 +67,7 @@ export class PayfipService {
   public buildAbsoluteNotificationUrl(
     baseNotifConfig: string | undefined,
     tokenSecurite: string,
-    originUrl?: string
+    originUrl?: string,
   ): string {
     let baseUrl = (baseNotifConfig || '').trim();
 
@@ -88,7 +88,7 @@ export class PayfipService {
 
     if (finalUrl.length > 250) {
       throw new BadRequestError(
-        `L'URL de notification PayFiP dépasse la limite réglementaire DGFiP de 250 caractères (${finalUrl.length} caractères). Veuillez raccourcir le domaine ou le chemin configuré.`
+        `L'URL de notification PayFiP dépasse la limite réglementaire DGFiP de 250 caractères (${finalUrl.length} caractères). Veuillez raccourcir le domaine ou le chemin configuré.`,
       );
     }
 
@@ -101,7 +101,7 @@ export class PayfipService {
   public buildReturnUrl(
     returnUrlConfig: string | undefined,
     inputReturnUrl?: string,
-    originUrl?: string
+    originUrl?: string,
   ): string {
     if (inputReturnUrl && inputReturnUrl.trim()) {
       return inputReturnUrl.trim();
@@ -126,84 +126,71 @@ export class PayfipService {
   async initiatePayment(
     input: PayfipInitiateDto,
     user: JwtUserPayload,
-    options?: { correlationId?: string; originUrl?: string }
+    options?: { correlationId?: string; originUrl?: string },
   ): Promise<PayfipInitiateResult> {
     // 1. Contrôle d'activation globale du paiement en ligne sur la commune
     const configRes = await query<{ paiement_en_ligne_actif: boolean }>(
-      'SELECT paiement_en_ligne_actif FROM commune_config WHERE id = 1 LIMIT 1;'
+      'SELECT paiement_en_ligne_actif FROM commune_config WHERE id = 1 LIMIT 1;',
     );
     if (!configRes.rows[0]?.paiement_en_ligne_actif) {
       throw new BadRequestError(
-        'Le télépaiement en ligne est actuellement désactivé par la commune.'
+        'Le télépaiement en ligne est actuellement désactivé par la commune.',
       );
     }
 
     // 2. Contrôle d'activation du prestataire PayFiP via le point d'interception interne
-    const provider = await this.paymentProviders.getInternalDecryptedConfig(
-      'PAYFIP',
-      { requireActive: true }
-    );
+    const provider = await this.paymentProviders.getInternalDecryptedConfig('PAYFIP', {
+      requireActive: true,
+    });
     if (!provider || !provider.actif) {
       throw new BadRequestError(
-        "Le prestataire de télépaiement PayFiP (DGFiP) n'est pas activé sur cette commune."
+        "Le prestataire de télépaiement PayFiP (DGFiP) n'est pas activé sur cette commune.",
       );
     }
 
     const payfipConf = provider.configuration || {};
     const numcli =
-      (payfipConf.numcli as string) ||
-      (payfipConf.identifiantClient as string) ||
-      '999999';
-    const mode =
-      payfipConf.mode === 'PRODUCTION' ? 'PRODUCTION' : 'TEST';
+      (payfipConf.numcli as string) || (payfipConf.identifiantClient as string) || '999999';
+    const mode = payfipConf.mode === 'PRODUCTION' ? 'PRODUCTION' : 'TEST';
     const saisie = (payfipConf.saisie as 'T' | 'W') || 'T';
 
     // 3. Vérification de l'existence et du statut de la facture
-    const invoice = await this.paymentsRepo.getInvoiceSummaryForPayment(
-      input.invoiceId
-    );
+    const invoice = await this.paymentsRepo.getInvoiceSummaryForPayment(input.invoiceId);
     if (!invoice) {
       throw new NotFoundError(`La facture [${input.invoiceId}] n'existe pas.`);
     }
 
     if (invoice.statut === 'PAYEE') {
       throw new BadRequestError(
-        `Impossible d'initier un paiement : la facture [${invoice.reference}] est déjà intégralement réglée.`
+        `Impossible d'initier un paiement : la facture [${invoice.reference}] est déjà intégralement réglée.`,
       );
     }
 
     if (invoice.statut === 'ANNULEE') {
       throw new BadRequestError(
-        `Impossible d'initier un paiement : la facture [${invoice.reference}] est annulée.`
+        `Impossible d'initier un paiement : la facture [${invoice.reference}] est annulée.`,
       );
     }
 
     if (invoice.statut !== 'EMISE' && invoice.statut !== 'EN_RETARD') {
       throw new BadRequestError(
-        `Impossible d'initier un paiement : la facture [${invoice.reference}] est au statut "${invoice.statut}".`
+        `Impossible d'initier un paiement : la facture [${invoice.reference}] est au statut "${invoice.statut}".`,
       );
     }
 
     // 4. Contrôle d'autorisation RBAC :
     // Un citoyen ne peut payer que sa propre facture
-    if (
-      user.role === USER_ROLES.CITOYEN &&
-      invoice.reservation_user_id !== user.sub
-    ) {
-      throw new ForbiddenError(
-        "Accès refusé : vous n'êtes pas le titulaire de cette facture."
-      );
+    if (user.role === USER_ROLES.CITOYEN && invoice.reservation_user_id !== user.sub) {
+      throw new ForbiddenError("Accès refusé : vous n'êtes pas le titulaire de cette facture.");
     }
 
     // 5. Calcul du solde restant dû
-    const sumValide = await this.paymentsRepo.getSumValidePaymentsByInvoiceId(
-      input.invoiceId
-    );
+    const sumValide = await this.paymentsRepo.getSumValidePaymentsByInvoiceId(input.invoiceId);
     const soldeRestant = invoice.montant_ttc_centimes - sumValide;
 
     if (soldeRestant <= 0) {
       throw new BadRequestError(
-        `Le solde restant dû pour la facture [${invoice.reference}] est nul.`
+        `Le solde restant dû pour la facture [${invoice.reference}] est nul.`,
       );
     }
 
@@ -214,7 +201,7 @@ export class PayfipService {
        WHERE invoice_id = $1
        ORDER BY created_at DESC
        LIMIT 1;`,
-      [invoice.id]
+      [invoice.id],
     );
 
     const existingTx = existingTxRes.rows[0];
@@ -247,13 +234,13 @@ export class PayfipService {
     const urlcli = this.buildReturnUrl(
       payfipConf.url_retour as string | undefined,
       input.returnUrl,
-      options?.originUrl
+      options?.originUrl,
     );
 
     const urlnotif = this.buildAbsoluteNotificationUrl(
       payfipConf.url_notification as string | undefined,
       tokenSecurite,
-      options?.originUrl
+      options?.originUrl,
     );
 
     // 8. Appel SOAP au web service DGFiP (obtention du vrai idOp)
@@ -297,7 +284,7 @@ export class PayfipService {
         mode,
         creerResult.redirectUrl,
         tokenSecurite,
-      ]
+      ],
     );
 
     const tx = insertRes.rows[0];
@@ -331,12 +318,12 @@ export class PayfipService {
    */
   async handleNotification(
     payload: PayfipNotificationPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<PayfipNotificationResult> {
     const rawIdOp = payload.idop || (payload as unknown as Record<string, unknown>).idOp;
     if (!rawIdOp || typeof rawIdOp !== 'string') {
       throw new BadRequestError(
-        "L'identifiant d'opération PayFiP (idop) est requis pour la confirmation."
+        "L'identifiant d'opération PayFiP (idop) est requis pour la confirmation.",
       );
     }
 
@@ -350,20 +337,17 @@ export class PayfipService {
       // 1. Recherche et verrouillage de la transaction PayFiP
       const txRes = await client.query<PayfipTransactionEntity>(
         `SELECT * FROM payfip_transactions WHERE id_op = $1 FOR UPDATE;`,
-        [idOp]
+        [idOp],
       );
       const tx = txRes.rows[0];
       if (!tx) {
-        throw new NotFoundError(
-          `Transaction PayFiP [${idOp}] introuvable.`
-        );
+        throw new NotFoundError(`Transaction PayFiP [${idOp}] introuvable.`);
       }
 
       // 2. Vérification de sécurité supplémentaire (jeton par transaction ou global déchiffré)
-      const prov = await this.paymentProviders.getInternalDecryptedConfig(
-        'PAYFIP',
-        { txClient: client as unknown as { query: typeof query } }
-      );
+      const prov = await this.paymentProviders.getInternalDecryptedConfig('PAYFIP', {
+        txClient: client as unknown as { query: typeof query },
+      });
       const provConf = prov?.configuration || {};
       const secretTokenGlobal =
         (provConf.secret_token as string) || (provConf.webhook_token as string);
@@ -375,16 +359,13 @@ export class PayfipService {
         (receivedToken && receivedToken === tx.token_securite);
 
       if (!isValidToken) {
-        logger.warn(
-          'Rejet de notification PayFiP : signature ou jeton non vérifiable',
-          {
-            context: 'PayfipService.handleNotification',
-            correlationId: options?.correlationId,
-            meta: { idOp, hasReceivedToken: Boolean(receivedToken) },
-          }
-        );
+        logger.warn('Rejet de notification PayFiP : signature ou jeton non vérifiable', {
+          context: 'PayfipService.handleNotification',
+          correlationId: options?.correlationId,
+          meta: { idOp, hasReceivedToken: Boolean(receivedToken) },
+        });
         throw new UnauthorizedError(
-          "Authentification de la notification PayFiP échouée : jeton de sécurité invalide ou manquant."
+          'Authentification de la notification PayFiP échouée : jeton de sécurité invalide ou manquant.',
         );
       }
 
@@ -406,9 +387,7 @@ export class PayfipService {
 
       // 4. Seule source de vérité : interrogation directe de la DGFiP (Point 3)
       const numcli =
-        (provConf.numcli as string) ||
-        (provConf.identifiantClient as string) ||
-        '999999';
+        (provConf.numcli as string) || (provConf.identifiantClient as string) || '999999';
 
       const detail = await this.client.recupererDetailPaiementSecurise({
         idOp,
@@ -427,16 +406,13 @@ export class PayfipService {
       // Si le résultat n'est pas encore connu par PayFiP
       if (!resCode) {
         throw new BadRequestError(
-          `Le résultat de la transaction PayFiP [${idOp}] n'est pas encore disponible auprès de la DGFiP.`
+          `Le résultat de la transaction PayFiP [${idOp}] n'est pas encore disponible auprès de la DGFiP.`,
         );
       }
 
       // 5. Traitement selon code résultat DGFiP certifié
       // 'P' (Payé carte) ou 'V' (Validé prélèvement) = Succès
-      if (
-        resCode === PAYFIP_RESULT_CODES.PAYE ||
-        resCode === PAYFIP_RESULT_CODES.VALIDE
-      ) {
+      if (resCode === PAYFIP_RESULT_CODES.PAYE || resCode === PAYFIP_RESULT_CODES.VALIDE) {
         // Enregistrement via le repository existant
         const payment = await this.paymentsRepo.createPaymentTransaction(
           {
@@ -448,7 +424,7 @@ export class PayfipService {
             statut: PAYMENT_STATUSES.VALIDE,
             datePaiement: new Date().toISOString(),
           },
-          tx.user_id || ''
+          tx.user_id || '',
         );
 
         // Mise à jour de la transaction PayFiP
@@ -460,12 +436,7 @@ export class PayfipService {
                completed_at = CURRENT_TIMESTAMP,
                updated_at = CURRENT_TIMESTAMP
            WHERE id = $4;`,
-          [
-            PAYFIP_TRANSACTION_STATUSES.CONFIRME,
-            resCode,
-            payment.id,
-            tx.id,
-          ]
+          [PAYFIP_TRANSACTION_STATUSES.CONFIRME, resCode, payment.id, tx.id],
         );
 
         await client.query('COMMIT');
@@ -502,7 +473,7 @@ export class PayfipService {
              completed_at = CURRENT_TIMESTAMP,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $3;`,
-        [finalStatus, resCode, tx.id]
+        [finalStatus, resCode, tx.id],
       );
 
       // La facture n'est pas modifiée, préservant son statut (EMISE / EN_RETARD)
@@ -514,7 +485,7 @@ export class PayfipService {
           context: 'PayfipService.handleNotification',
           correlationId: options?.correlationId,
           meta: { idOp: tx.id_op, invoiceId: tx.invoice_id, finalStatus },
-        }
+        },
       );
 
       return {
@@ -541,7 +512,7 @@ export class PayfipService {
   async getTransactionStatus(
     idOp: string,
     user: JwtUserPayload,
-    options?: { correlationId?: string }
+    options?: { correlationId?: string },
   ): Promise<PayfipStatusResult> {
     if (!idOp || typeof idOp !== 'string') {
       throw new BadRequestError("L'identifiant d'opération (idOp) est requis.");
@@ -558,7 +529,7 @@ export class PayfipService {
        JOIN invoices i ON i.id = t.invoice_id
        WHERE t.id_op = $1
        LIMIT 1;`,
-      [idOp.trim()]
+      [idOp.trim()],
     );
 
     let tx = res.rows[0];
@@ -569,7 +540,7 @@ export class PayfipService {
     // Contrôle d'accès : le citoyen ne peut consulter que ses propres transactions
     if (user.role === USER_ROLES.CITOYEN && tx.user_id !== user.sub) {
       throw new ForbiddenError(
-        "Accès refusé : vous n'êtes pas autorisé à consulter cette transaction."
+        "Accès refusé : vous n'êtes pas autorisé à consulter cette transaction.",
       );
     }
 
@@ -579,9 +550,7 @@ export class PayfipService {
         const prov = await this.paymentProviders.getInternalDecryptedConfig('PAYFIP');
         const provConf = prov?.configuration || {};
         const numcli =
-          (provConf.numcli as string) ||
-          (provConf.identifiantClient as string) ||
-          '999999';
+          (provConf.numcli as string) || (provConf.identifiantClient as string) || '999999';
 
         const detail = await this.client.recupererDetailPaiementSecurise({
           idOp: tx.id_op,
@@ -604,7 +573,7 @@ export class PayfipService {
               resultat: resCode,
               token: tx.token_securite,
             },
-            { correlationId: options?.correlationId }
+            { correlationId: options?.correlationId },
           );
 
           // Recharger l'état rafraîchi
@@ -619,7 +588,7 @@ export class PayfipService {
              JOIN invoices i ON i.id = t.invoice_id
              WHERE t.id_op = $1
              LIMIT 1;`,
-            [idOp.trim()]
+            [idOp.trim()],
           );
           if (refreshed.rows[0]) {
             tx = refreshed.rows[0];
@@ -631,7 +600,7 @@ export class PayfipService {
           {
             context: 'PayfipService.getTransactionStatus',
             meta: { idOp: tx.id_op, err: (err as any)?.message },
-          }
+          },
         );
       }
     }

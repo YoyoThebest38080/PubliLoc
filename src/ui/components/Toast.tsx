@@ -46,35 +46,35 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         }, duration);
       }
     },
-    [idPrefix, removeToast]
+    [idPrefix, removeToast],
   );
 
   const success = useCallback(
     (title: string, description?: string) => {
       showToast({ type: 'success', title, description });
     },
-    [showToast]
+    [showToast],
   );
 
   const error = useCallback(
     (title: string, description?: string) => {
       showToast({ type: 'error', title, description, duration: 7000 });
     },
-    [showToast]
+    [showToast],
   );
 
   const info = useCallback(
     (title: string, description?: string) => {
       showToast({ type: 'info', title, description });
     },
-    [showToast]
+    [showToast],
   );
 
   const warning = useCallback(
     (title: string, description?: string) => {
       showToast({ type: 'warning', title, description, duration: 6000 });
     },
-    [showToast]
+    [showToast],
   );
 
   return (
